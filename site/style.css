@@ -74,7 +74,7 @@ article { scroll-margin: 90px }
   background: linear-gradient(90deg, var(--frost) 0, var(--frost) 220px, transparent 360px), linear-gradient(0deg, var(--frost) 0, var(--frost) 170px, transparent 330px), light-dark(rgb(255 255 255 / .16), rgb(255 255 255 / .03));
   box-shadow: 0 0 0 .5px rgb(0 0 0 / .08), 0 30px 70px rgb(0 0 0 / .13) }
 .glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(135deg, light-dark(#fff, rgb(255 255 255 / .45)), light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .1)) 40%, light-dark(#fff, rgb(255 255 255 / .35))); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
-.index { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 24px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent }
+.index { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 24px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent }
 #index p { padding: 18px 14px 6px; font-size: 14px; color: var(--soft) }
 #index a { display: flex; align-items: center; min-height: 38px; padding: 4px 14px; border-radius: 14px; text-decoration: none; font-size: 15px; line-height: 1.35 }
 #index a:not([aria-current]):hover { background: color-mix(in srgb, currentColor 6%, transparent) }
@@ -105,6 +105,24 @@ article { scroll-margin: 90px }
 .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none }
 .stage .feel-toasts { position: absolute; bottom: -8px }
 .dur { display: grid; gap: 14px; width: 100%; padding: 20px }.dur div { display: grid; grid-template-columns: 1fr auto; gap: 4px }.dur i { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 8px; background: var(--line) }.dur b { position: absolute; inset-block: 0; border-radius: 8px; background: var(--feel-accent) }
+
+.browse { display: flex; flex-direction: column; min-height: 0 }
+#side { align-self: flex-start; margin: 16px 0 0 14px }#side button { padding: 0 15px }
+.name { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center }
+
+/* กรอบมือถือและหน้าต่างเบราว์เซอร์ในเดโม */
+.phone, .browser { position: relative; overflow: hidden; background: light-dark(#fbfbf9, #202020); box-shadow: 0 0 0 .5px rgb(0 0 0 / .15), 0 14px 36px rgb(0 0 0 / .16) }
+.phone { width: 158px; height: 262px; margin-bottom: 36px; border-radius: 30px; border: 5px solid light-dark(#22221f, #050505); font-size: 14px }
+.phone .feel-btn { min-height: 44px; padding: 0 14px; font-size: 14px }
+.browser { width: 100%; height: 250px; border-radius: 18px; font-size: 15px }
+.url { display: flex; gap: 8px; align-items: center; height: 44px; padding: 0 12px 0 2px; border-bottom: 1px solid var(--line) }
+.url button, .rowbtn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer }
+.url span { flex: 1; padding: 4px 14px; border-radius: 99px; background: var(--bg); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.touch { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: color-mix(in srgb, var(--feel-accent) 45%, transparent); border: 2px solid var(--feel-accent); pointer-events: none }
+.tap-row { position: relative; overflow: hidden; border-radius: 16px }
+.tap-row > div:last-child { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 16px; border-radius: 16px; background: light-dark(#fff, #2a2a2a); touch-action: pan-y; user-select: none; -webkit-user-select: none }
+.tap-row > div:first-child { position: absolute; inset: 1px 1px 1px 40%; display: flex; justify-content: flex-end }.tap-row > div:first-child button { width: 90px; padding-left: 16px; border-radius: 0 15px 15px 0; border: 0; background: var(--feel-danger); color: #fff; font-weight: 550; cursor: pointer }
+.keys { display: grid; gap: 4px }.keys button { min-width: 0; padding: 0; border: 0; border-radius: 6px; background: light-dark(#fff, #3a3a3a); box-shadow: 0 1px 1px rgb(0 0 0 / .2); cursor: pointer }
 
 footer { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; padding: 28px max(16px, calc((100vw - 1240px) / 2)); font-size: 15px; color: var(--soft) }
 footer a { display: inline-block; padding: 6px 0; margin-right: 20px }

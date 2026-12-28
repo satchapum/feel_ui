@@ -1,12 +1,14 @@
 import * as feel from '../src/index.js';
 import { COMPONENTS, sourceOf } from './components.js';
-import { DEMOS } from './demos.js';
+import { DEMOS as SHARED } from './demos.js';
+import { PLATFORM_DEMOS } from './demos-platform.js';
 import { getLang, setLang, t, translate, word } from './i18n.js';
-import { GROUPS, PRINCIPLES } from './principles.js';
+import { GROUPS, platformOf, PRINCIPLES } from './principles.js';
 
 const $ = (q, e = document) => e.querySelector(q);
 const pick = pair => getLang() === 'th' ? pair[1] : pair[0];
 const el = (tag, text, attrs = {}) => { const e = document.createElement(tag); e.textContent = text; for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+const DEMOS = { ...SHARED, ...PLATFORM_DEMOS };
 const byId = Object.fromEntries(PRINCIPLES.map(([id, group, name, desc, when, code, src]) => [id, { id, group, name, desc, when, code, src }]));
 const partOf = id => COMPONENTS.filter(c => c.from.includes(id));
 /** ป้ายตามด้วยลิงก์หลายตัว */
@@ -89,6 +91,7 @@ const show = (id, go = true) => {
   now = id;
   $('#pname').textContent = p.name;
   $('#pdesc').textContent = pick(p.desc);
+  $('#pside').textContent = { mobile: t('Mobile', 'มือถือ'), web: t('Web browser', 'เว็บบราวเซอร์'), both: t('Mobile and web', 'ทั้งมือถือและเว็บ') }[platformOf([id, p.group])];
   $('#pwhen').textContent = pick(p.when);
   linkRow($('#puse'), '', [...partOf(id).map(c => [c.name, `#${c.id}`]), [t('Source', 'ต้นทาง'), p.src]]);
   $('#pcode code').textContent = p.code;
@@ -102,18 +105,31 @@ const show = (id, go = true) => {
   showCode(false);
   mount(go);
 };
+// กรองตามฝั่ง: ข้อที่ใช้ได้ทั้งสองฝั่งแสดงเสมอ
+let side = 'all';
+const fits = p => side === 'all' || ['both', side].includes(platformOf(p));
+const onSide = () => PRINCIPLES.filter(fits);
+const setSide = v => {
+  side = v;
+  $('#side').value = v;
+  drawIndex();
+  show(onSide().some(p => p[0] === now) ? now : PRINCIPLES.find(p => p[1] === v)[0], false);
+};
+$('#side').addEventListener('feel-change', e => setSide(e.detail.value));
 const step = by => {
-  const i = PRINCIPLES.findIndex(p => p[0] === now), n = PRINCIPLES.length;
-  history.replaceState(null, '', `#${PRINCIPLES[(i + by + n) % n][0]}`);
-  show(PRINCIPLES[(i + by + n) % n][0]);
+  const list = onSide(), n = list.length, id = list[(list.findIndex(p => p[0] === now) + by + n) % n][0];
+  history.replaceState(null, '', `#${id}`);
+  show(id);
 };
 $('#prev').onclick = () => step(-1);
 $('#next').onclick = () => step(1);
 $('#play').onclick = () => { if (code) showCode(false); run?.(); };
 $('#showcode').onclick = () => showCode(!code);
 $('#mode').addEventListener('feel-change', e => { on = e.detail.value === '1'; showCode(false); mount(true); });
-const drawIndex = () => $('#index').replaceChildren(...GROUPS.flatMap(([g, name]) => [
-  el('p', pick(name)), ...PRINCIPLES.filter(p => p[1] === g).map(p => el('a', p[2], { href: `#${p[0]}` }))]));
+const drawIndex = () => $('#index').replaceChildren(...GROUPS.flatMap(([g, name]) => {
+  const list = onSide().filter(p => p[1] === g);
+  return list.length ? [el('p', pick(name)), ...list.map(p => el('a', p[2], { href: `#${p[0]}` }))] : [];
+}));
 
 // ---------- ค้นหา ----------
 const plain = s => s.toLowerCase().replace(/[’']/g, '');
@@ -149,6 +165,8 @@ const draw = () => {
   $('#h2').textContent = t('Why they feel right', 'ทำไมถึงรู้สึกดี');
   $('#plead').textContent = t('Play each principle, then switch it off to feel the difference.', 'เล่นแต่ละหลักการ แล้วลองปิดดูว่าต่างกันแค่ไหน');
   toneLabel();
+  const [all, mobile, web] = $('#side').querySelectorAll('button'); all.textContent = t('All', 'ทั้งหมด'); mobile.textContent = t('Mobile', 'มือถือ'); web.textContent = t('Web', 'เว็บ');
+  label('#side', t('Platform', 'ฝั่งที่ใช้'));
   const [off, use] = $('#mode').querySelectorAll('button'); off.textContent = t('Without', 'ไม่ใช้'); use.textContent = t('With', 'ใช้');
   label('#mode', t('Compare', 'เปรียบเทียบ')); label('#prev', t('Previous principle', 'หลักการก่อนหน้า')); label('#next', t('Next principle', 'หลักการถัดไป')); label('#play', t('Play demo', 'เล่นเดโม')); label('#sclose', t('Close', 'ปิด'));
   $('#scopy').textContent = t('Copy code', 'คัดลอกโค้ด');
@@ -162,7 +180,7 @@ const route = () => {
   const id = location.hash.slice(1), c = COMPONENTS.find(v => v.id === id);
   if (c) return openSheet(c);
   if (sheet.open) sheet.close();
-  if (byId[id]) { $('.glass').scrollIntoView({ behavior: 'instant' }); show(id); }
+  if (byId[id]) { if (!fits([id, byId[id].group])) setSide('all'); $('.glass').scrollIntoView({ behavior: 'instant' }); show(id); }
 };
 addEventListener('hashchange', route);
 draw();

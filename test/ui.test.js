@@ -28,7 +28,7 @@ const text = (locator, value) => locator.filter({ hasText: value }).waitFor({ ti
 describe('feel ui', { concurrency: 4 }, () => {
   ui('ทุกหลักการมีเดโม ลิงก์ภายในถูกต้อง และแปลครบ', async page => {
     const r = await page.evaluate(async () => {
-      const { PRINCIPLES } = await import('/site/principles.js'), { DEMOS } = await import('/site/demos.js'), { COMPONENTS } = await import('/site/components.js');
+      const { PRINCIPLES } = await import('/site/principles.js'), DEMOS = { ...(await import('/site/demos.js')).DEMOS, ...(await import('/site/demos-platform.js')).PLATFORM_DEMOS }, { COMPONENTS } = await import('/site/components.js');
       const ids = new Set([...PRINCIPLES.map(p => p[0]), ...COMPONENTS.map(c => c.id)]);
       const thai = /[\u0e00-\u0e7f]/, pair = ([en, th]) => en && th && !thai.test(en);
       return {
@@ -59,7 +59,7 @@ describe('feel ui', { concurrency: 4 }, () => {
       }
       return { bad, seen: new Set(seen).size };
     }, lang);
-    assert.deepEqual(r, { bad: [], seen: 37 });
+    assert.deepEqual(r, { bad: [], seen: 51 });
     await page.waitForTimeout(1500);
   });
 
@@ -71,6 +71,52 @@ describe('feel ui', { concurrency: 4 }, () => {
     await page.reload();
     assert.equal(await page.getAttribute('html', 'lang'), 'th');
     assert.match(await page.locator('#c-calendar .feel-calendar__head').innerText(), /2570/);
+  });
+
+  ui('กรองฝั่งมือถือและเว็บ: รายการ ปุ่มถัดไป และลิงก์ข้ามฝั่ง', async page => {
+    const ids = () => page.$$eval('#index a', a => a.map(e => e.hash.slice(1)));
+    await page.click('#side [value=mobile]');
+    let now = await ids();
+    assert.ok(now.includes('thumb') && now.includes('squash') && !now.includes('hover') && !now.includes('frequency'));
+    await page.click('#index a[href="#peek"]');
+    await text(page.locator('#pside'), 'Mobile');
+    await page.click('#next');
+    assert.equal(await page.innerText('#pname'), 'How long should it take');
+    await page.click('#index a[href="#peek"]');
+    await page.click('#side [value=web]');
+    now = await ids();
+    assert.ok(now.includes('hover') && !now.includes('peek'));
+    assert.equal(await page.innerText('#pname'), 'Hover is a bonus');
+    await page.goto(`${url}#thumb`);
+    await text(page.locator('#pname'), 'Thumb zone');
+    assert.equal(await page.getAttribute('#side', 'value'), 'all');
+  });
+
+  ui('เดโมฝั่งมือถือและเว็บ: ปัด ดึงแผ่น พิมพ์แป้นตัวเลข และย้อนกลับ', async page => {
+    const stage = page.locator('#stage'), go = async id => { await page.goto(`${url}#${id}`); await page.waitForTimeout(250); };
+    const drag = async (sel, dx, dy) => {
+      const b = await stage.locator(sel).first().boundingBox(), x = b.x + b.width * .4, y = b.y + Math.min(20, b.height / 2);
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 6 }); await page.mouse.up();
+    };
+    await go('swipe');
+    await page.waitForTimeout(900);
+    const rows = await stage.locator('.tap-row').count();
+    await drag('.tap-row > div:last-child', -90, 0);
+    await page.waitForTimeout(400);
+    await stage.locator('.tap-row button', { hasText: 'Delete' }).first().click();
+    assert.equal(await stage.locator('.tap-row').count(), rows - 1);
+    await go('bottomsheet');
+    await page.waitForTimeout(1800);
+    await drag('.sheet', 0, 130);
+    await stage.locator('.sheet[data-shut]').waitFor({ state: 'attached' });
+    await go('keypad');
+    for (const k of '0815') await stage.locator('.keys button', { hasText: k }).first().click();
+    assert.match(await stage.locator('output').innerText(), /0815/);
+    await go('url');
+    await stage.getByRole('radio', { name: 'Board' }).click();
+    assert.match(await stage.locator('.url span').innerText(), /view=board/);
+    await stage.getByRole('button', { name: 'Back' }).click();
+    assert.match(await stage.locator('.url span').innerText(), /view=list/);
   });
 
   ui('สลับโทน: ทั้งหน้าเปลี่ยนตาม และจำไว้', async page => {
@@ -184,6 +230,7 @@ describe('feel ui', { concurrency: 4 }, () => {
     assert.equal(await btn.isDisabled(), true);
     await page.click('.feel-toast__action');
     assert.equal(await btn.isDisabled(), false);
+    await page.mouse.move(5, 300); // ชี้ค้างบน toast จะหยุดนับเวลา
     assert.deepEqual(await page.evaluate(async () => {
       const { toast } = await import('/src/index.js'), why = [];
       for (let i = 0; i < 4; i++) toast(`${i}`, { duration: 600, onClose: r => why.push(`${i} ${r}`) });

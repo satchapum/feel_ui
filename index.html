@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>feel ui component library</title>
-<meta name="claude:search" content="A minimal gallery of small live UI components on a pale raked-sand canvas: slider, calendar, menu, table, upload, toast and more, each with code to copy. Below them, a clear glass panel plays 36 UX and animation principles, with a switch to compare using each one against ignoring it. English with a Thai option, light with a dark option. Similar to a component showcase or Laws of UX.">
+<meta name="claude:search" content="A minimal gallery of small live UI components on a pale raked-sand canvas: slider, calendar, menu, table, upload, toast and more, each with code to copy. Below them, a clear glass panel plays 50 UX and animation principles for mobile and web, with a filter for each,, with a switch to compare using each one against ignoring it. English with a Thai option, light with a dark option. Similar to a component showcase or Laws of UX.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Geist:wght@400;500;550;600&display=swap">
 <link rel="stylesheet" href="src/feel.css">
@@ -25,12 +25,15 @@
     <h2 id="h2"></h2>
     <p class="lead" id="plead"></p>
     <div class="glass feel-glass">
-      <nav class="index" id="index" aria-labelledby="h2"></nav>
+      <div class="browse">
+        <feel-segmented id="side" value="all"><button value="all"></button><button value="mobile"></button><button value="web"></button></feel-segmented>
+        <nav class="index" id="index" aria-labelledby="h2"></nav>
+      </div>
       <div class="view">
         <div id="stage" class="stage"></div>
         <div class="code" id="pcode" hidden><pre><code></code></pre></div>
         <div class="say">
-          <h3 id="pname"></h3>
+          <div class="name"><h3 id="pname"></h3><span class="feel-badge" id="pside"></span></div>
           <p id="pdesc"></p>
           <p class="soft" id="pwhen"></p>
           <p class="soft" id="puse"></p>

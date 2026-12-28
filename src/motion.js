@@ -101,14 +101,16 @@ export function rubberDrag(el, { axis = 'x', min = 0, max = 0, value = 0, onEnd 
 
   if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
   el.style.touchAction = axis === 'x' ? 'pan-y' : 'pan-x';
-  on('pointerdown', e => { if (e.button) return; el.setPointerCapture(e.pointerId); from = at(e); origin = value; });
+  // เบราว์เซอร์อาจเริ่มลากรูปที่อยู่ข้างใต้ แล้วตัดการลากของเรา จึงกันไว้ทั้งหน้าระหว่างลาก
+  const block = e => e.preventDefault();
+  on('pointerdown', e => { if (e.button) return; el.setPointerCapture(e.pointerId); from = at(e); origin = value; document.addEventListener('dragstart', block); });
   on('pointermove', e => { if (from !== null) put(value = origin + at(e) - from); });
-  const end = () => { if (from === null) return; from = null; settle(value); };
+  const end = () => { if (from === null) return; from = null; document.removeEventListener('dragstart', block); settle(value); };
   on('pointerup', end); on('pointercancel', end);
   on('keydown', e => { if (e.key === back || e.key === next) { e.preventDefault(); settle(value + (e.key === next ? 24 : -24)); } });
   put(value = clamp(value));
 
-  return { get value() { return value; }, set: settle, destroy: () => off.abort() };
+  return { get value() { return value; }, set: settle, destroy: () => { off.abort(); document.removeEventListener('dragstart', block); } };
 }
 
 /**

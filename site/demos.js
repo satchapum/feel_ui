@@ -12,12 +12,12 @@ const P = {
   send: '<path d="M4 12l16-8-5 16-4-6z"/>', dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19z"/>', bin: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
 };
-const ic = (n, a = '') => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${a}>${P[n]}</svg>`;
+export const ic = (n, a = '') => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${a}>${P[n]}</svg>`;
 const OUT = 'cubic-bezier(.23,1,.32,1)', INOUT = 'cubic-bezier(.77,0,.175,1)';
-const sk = w => `<span class="sk" style="width:${w}"></span>`;
+export const sk = w => `<span class="sk" style="width:${w}"></span>`;
 const wait = w => `<span class="feel-skeleton" style="width:${w}"></span>`;
-const note = v => `<div class="note" role="status">${v}</div>`;
-const hill = '<img src="site/img/dusk.jpg" alt="" style="width:100%;height:100%;display:block;object-fit:cover">';
+export const note = v => `<div class="note" role="status">${v}</div>`;
+export const hill = '<img src="site/img/dusk.jpg" alt="" style="width:100%;height:100%;display:block;object-fit:cover">';
 let uid = 0;
 
 export const DEMOS = {

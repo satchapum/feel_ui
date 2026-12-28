@@ -6,8 +6,15 @@ export const GROUPS = [
   ['micro', ['Micro-interactions', 'ลูกเล่นของชิ้นส่วน']],
   ['law', ['Laws of UX', 'กฎ UX']],
   ['layout', ['Layout and attention', 'การจัดวางและสายตา']],
+  ['mobile', ['Made for touch', 'สำหรับหน้าจอสัมผัส']],
+  ['web', ['Made for the browser', 'สำหรับเว็บบราวเซอร์']],
   ['guide', ['Reference', 'ตารางอ้างอิง']],
 ];
+// ฝั่งที่ใช้: กลุ่ม mobile และ web เป็นของฝั่งนั้น ข้อใน ONLY เป็นของฝั่งเดียว ที่เหลือใช้ได้ทั้งสองฝั่ง
+const ONLY = { rubber: 'mobile', frequency: 'web', mobile: 'mobile', web: 'web' };
+/** 'mobile' | 'web' | 'both' */
+export const platformOf = ([id, group]) => ONLY[id] ?? ONLY[group] ?? 'both';
+
 // [id, กลุ่ม, ชื่อ, [คำอธิบายอังกฤษ, ไทย], [ใช้เมื่อไรอังกฤษ, ไทย], โค้ด, แหล่งอ้างอิง]
 export const PRINCIPLES = [
 ['squash','motion','Squash & stretch',
@@ -285,6 +292,119 @@ toast('Deleted', { undo() {
   <a>News</a> <a>Help</a>
   <a>Account</a>      <!-- matters -->
 </nav>`,L+'serial-position-effect/'],
+['shift','layout','Hold the space',
+  ["Late images push the page down just as you go to click. Reserve their space first. Press play and watch the button.", "รูปที่โหลดช้าจะดันหน้าเลื่อนลงตอนกำลังจะกดพอดี ให้จองที่ไว้ก่อน กดเล่นแล้วดูที่ปุ่ม"],
+  ["Images, ads, embeds, banners. Matters on phones too.", "รูป โฆษณา สิ่งที่ฝังมา แบนเนอร์ สำคัญบนมือถือไม่แพ้กัน"],
+  `<img src="photo.jpg" width="1200" height="800">
+
+img { width: 100%; height: auto }
+/* the browser keeps a 3:2 gap */`,'https://web.dev/articles/cls'],
+['thumb','mobile','Thumb zone',
+  ["Most people steer a phone with one thumb. The bottom is easy to reach and the top corners are a stretch, so put the main action low.", "คนส่วนใหญ่ใช้นิ้วโป้งนิ้วเดียวคุมมือถือ ด้านล่างเอื้อมง่าย ส่วนมุมบนต้องยืดนิ้ว จึงควรวางปุ่มหลักไว้ล่าง"],
+  ["Main buttons, tab bars, search on tall phones.", "ปุ่มหลัก แถบเมนู ช่องค้นหาบนมือถือจอยาว"],
+  `.actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px;
+}`,'https://www.smashingmagazine.com/2016/09/the-thumb-zone-designing-for-mobile-users/'],
+['swipe','mobile','Gestures need a button too',
+  ["A swipe is fast once you know it, but nobody can see it. Keep a visible button that does the same thing. Drag the row, or press the dots.", "การปัดเร็วมากเมื่อรู้ว่ามี แต่ไม่มีใครมองเห็น จึงต้องมีปุ่มที่ทำเรื่องเดียวกันให้เห็นด้วย ลองลากแถวหรือกดจุดสามจุด"],
+  ["Mail lists, chats, to-dos. WCAG 2.2 also asks for a way without dragging.", "รายการอีเมล แชต งานที่ต้องทำ และ WCAG 2.2 ก็กำหนดให้มีทางเลือกที่ไม่ต้องลาก"],
+  `<li>
+  Lunch on Friday
+  <button aria-label="Actions">⋯</button>
+</li>
+<!-- swipe and button open the same actions -->`,'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html'],
+['bottomsheet','mobile','Sheets follow the finger',
+  ["A bottom sheet should move with your finger and close when you pull it down, not only through a small cross at the top.", "แผ่นจากด้านล่างควรขยับตามนิ้วและปิดเมื่อดึงลง ไม่ใช่ปิดได้แค่กากบาทเล็ก ๆ ด้านบน"],
+  ["Filters, share menus, details over a map. Keep a close button as well.", "ตัวกรอง เมนูแชร์ รายละเอียดบนแผนที่ และควรมีปุ่มปิดไว้ด้วย"],
+  `rubberDrag(sheet, {
+  axis: 'y', min: 0, max: sheet.offsetHeight,
+  onEnd: y => y > 80 && close(),
+});`,'https://www.nngroup.com/articles/bottom-sheet/'],
+['refresh','mobile','Pull to refresh',
+  ["Pulling a list down asks for something new. Show the pull, then the wait, then what arrived. Drag the list down.", "ดึงรายการลงคือการขอของใหม่ ให้เห็นทั้งตอนดึง ตอนรอ และสิ่งที่เข้ามา ลองลากรายการลง"],
+  ["Feeds, inboxes, order status.", "ฟีด กล่องข้อความ สถานะคำสั่งซื้อ"],
+  `.feed {
+  overflow-y: auto;
+  /* your own refresh, not the browser's */
+  overscroll-behavior-y: contain;
+}`,'https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior'],
+['safe','mobile','Safe areas',
+  ["Phones have rounded corners, a camera cutout and a home bar. Let colour run to the edge, but keep content clear of them.", "มือถือมีมุมโค้ง ช่องกล้อง และแถบโฮม ปล่อยให้สีเต็มขอบจอได้ แต่ต้องกันเนื้อหาให้พ้น"],
+  ["Full-screen pages, fixed headers and bottom bars.", "หน้าเต็มจอ ส่วนหัวและแถบล่างที่ตรึงไว้"],
+  `<meta name="viewport" content="width=device-width,
+  initial-scale=1, viewport-fit=cover">
+
+.bar {
+  padding-bottom: max(12px,
+    env(safe-area-inset-bottom));
+}`,'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env'],
+['keypad','mobile','The right keyboard',
+  ["Asking for a number? Open the number pad. Its keys are bigger and there is nothing to switch. Type 0815 both ways.", "ถ้าขอตัวเลขก็เปิดแป้นตัวเลขให้เลย ปุ่มใหญ่กว่าและไม่ต้องสลับแป้น ลองพิมพ์ 0815 ทั้งสองแบบ"],
+  ["Phone numbers, codes, prices, email, search.", "เบอร์โทร รหัส ราคา อีเมล ช่องค้นหา"],
+  `<input type="tel" autocomplete="tel">
+<input inputmode="numeric"
+       autocomplete="one-time-code">
+<input type="email" autocomplete="email">`,'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode'],
+['peek','mobile','Let the next one peek',
+  ["If cards end exactly at the edge, the row looks finished. Show a slice of the next card and people know to swipe.", "ถ้าการ์ดจบพอดีขอบจอ แถวนั้นจะดูเหมือนหมดแล้ว ให้โผล่ใบถัดไปมานิดหนึ่ง คนจะรู้ว่าปัดต่อได้"],
+  ["Sideways rows, onboarding, photo strips.", "แถวที่เลื่อนข้าง หน้าแนะนำการใช้งาน แถบรูป"],
+  `.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 82%;  /* not 100% */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}`,'https://www.nngroup.com/articles/illusion-of-completeness/'],
+['hover','web','Hover is a bonus',
+  ["Hover can add emphasis, but never hide something behind it. Touch screens and keyboards have no hover. Try to find Delete.", "hover ใช้เสริมได้ แต่อย่าซ่อนของสำคัญไว้ข้างหลัง เพราะจอสัมผัสและคีย์บอร์ดไม่มี hover ลองหาปุ่มลบดู"],
+  ["Row actions, tooltips, image overlays.", "ปุ่มในแถว tooltip ข้อความบนรูป"],
+  `.actions { opacity: .7 }
+
+@media (hover: hover) {
+  .row:hover .actions { opacity: 1 }
+}`,'https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html'],
+['focus','web','Visible focus',
+  ["People who use the keyboard need to see where they are. Press play, or use Tab, and try to follow.", "คนที่ใช้คีย์บอร์ดต้องเห็นว่าตอนนี้อยู่ตรงไหน กดเล่นหรือใช้ปุ่ม Tab แล้วลองไล่ตามดู"],
+  ["Every link, button and field. :focus-visible keeps it away from mouse clicks.", "ทุกลิงก์ ปุ่ม และช่องกรอก ใช้ :focus-visible จะไม่ขึ้นตอนคลิกเมาส์"],
+  `:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* never: outline: none */`,'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html'],
+['cursor','web','The cursor tells you',
+  ["The pointer changes before you click: a hand, a text bar, a grab, a stop sign. Move over each tile.", "เคอร์เซอร์บอกล่วงหน้าก่อนกด ว่ากดได้ พิมพ์ได้ ลากได้ หรือใช้ไม่ได้ ลองเลื่อนเมาส์ผ่านแต่ละช่อง"],
+  ["Drag handles, resizable panes, disabled buttons.", "ที่จับลาก แผงที่ปรับขนาดได้ ปุ่มที่ปิดอยู่"],
+  `.handle        { cursor: grab }
+.handle:active { cursor: grabbing }
+.divider       { cursor: col-resize }
+button:disabled { cursor: not-allowed }`,'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/cursor'],
+['measure','web','Comfortable line length',
+  ["On a wide screen, text that runs the full width makes your eye lose the next line. Stop at about 80 characters or fewer.", "บนจอกว้าง ถ้าปล่อยข้อความเต็มความกว้าง ตาจะหลงบรรทัด ควรหยุดที่ราว 80 ตัวอักษรหรือน้อยกว่า"],
+  ["Articles, docs, long descriptions.", "บทความ เอกสาร คำอธิบายยาว ๆ"],
+  `article {
+  max-width: 65ch;
+  line-height: 1.6;
+}`,'https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html'],
+['responsive','web','Reflow, don’t shrink',
+  ["Browser windows come in every width. Let columns fold so nothing is cut off or scrolls sideways. Drag the slider.", "หน้าต่างเบราว์เซอร์มีทุกขนาด ให้คอลัมน์พับลงเอง จะได้ไม่มีอะไรถูกตัดหรือต้องเลื่อนข้าง ลองลากแถบเลื่อน"],
+  ["Grids, dashboards, anything beside a sidebar.", "ตารางการ์ด แดชบอร์ด ทุกอย่างที่อยู่ข้าง sidebar"],
+  `.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}`,'https://www.w3.org/WAI/WCAG22/Understanding/reflow.html'],
+['url','web','The address remembers',
+  ["A view worth sharing deserves its own address, and Back should undo the last step. Switch tabs, then press Back.", "มุมมองที่น่าแชร์ควรมีที่อยู่ของตัวเอง และปุ่มย้อนกลับควรพากลับไปขั้นก่อน ลองสลับแท็บแล้วกดย้อนกลับ"],
+  ["Tabs, filters, search results, open items.", "แท็บ ตัวกรอง ผลค้นหา รายการที่เปิดอยู่"],
+  `tab.onclick = () => {
+  history.pushState({}, '', '?view=board');
+  show('board');
+};
+addEventListener('popstate', () => show(
+  new URLSearchParams(location.search).get('view')));`,'https://developer.mozilla.org/en-US/docs/Web/API/History_API'],
 ['duration','guide','How long should it take',
   ["Suggested length for each kind of movement. Longer than this starts to feel slow. The more often something is seen, the less it should move.", "ช่วงเวลาที่แนะนำของแต่ละชิ้นส่วน ยาวกว่านี้มักเริ่มรู้สึกหน่วง และยิ่งเจอบ่อยก็ควรขยับน้อยลง"],
   ["A starting point, not a rule.", "ใช้เป็นจุดเริ่มต้น ไม่ใช่กฎตายตัว"],
