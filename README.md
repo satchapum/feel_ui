@@ -3,6 +3,8 @@
 Small UI components built on UX and animation principles, plus a showcase site where you can try them all.
 No framework, no build step, no runtime dependencies.
 
+**[Open the site](https://satchapum.github.io/feel_ui/)**
+
 ชุด component และเว็บรวมหลักการ UX กับแอนิเมชันที่ลองกดได้ทุกชิ้น ใช้กับ HTML ธรรมดาหรือ framework ไหนก็ได้
 
 ## Run the site / เปิดเว็บในเครื่อง
