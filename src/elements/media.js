@@ -1,5 +1,5 @@
 import { Base, define, emit, ICON, make, say, svg } from '../base.js';
-import { draw, ease, reducedMotion } from '../motion.js';
+import { draw, ease, play, reducedMotion } from '../motion.js';
 
 /** ภาพเลื่อน ปัดได้ มีปุ่มและจุด <feel-carousel aria-label="รูป"><div data-track><img>…</div></feel-carousel> */
 export class FeelCarousel extends Base {
@@ -56,7 +56,7 @@ export class FeelUpload extends Base {
         li.toggleAttribute('data-bad', !ok.includes(f));
         li.append(svg(ICON.file), name, svg(ok.includes(f) ? ICON.check : ICON.close));
         const delay = reducedMotion() ? 0 : Math.min(i, 6) * 50;
-        li.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(-8px)', 'none'] }, { duration: 250, delay, easing: ease.out, fill: 'backwards' });
+        play(li, { opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(-8px)', 'none'] }, { duration: 250, delay, easing: ease.out, fill: 'backwards' });
         draw(li.lastChild, { delay: delay + 150 });
         return li;
       }));

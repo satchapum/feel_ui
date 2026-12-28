@@ -10,7 +10,7 @@ const isDark = () => {
 /**
  * ปุ่มสลับธีมของทั้งหน้า ธีมใหม่กระจายออกจากปุ่ม และจำค่าไว้ให้
  * <feel-theme effect="circle"></feel-theme> ใส่ข้อความข้างในได้ถ้าอยากให้มีชื่อ
- * effect: circle | wipe | curtain | doors | blinds | fade
+ * effect: circle | wipe | curtain | doors | blinds | fade ส่วน duration เป็นมิลลิวินาที
  */
 export class FeelTheme extends Base {
   #button; #swap; #name; #watch;
@@ -49,7 +49,7 @@ export class FeelTheme extends Base {
       try { localStorage.setItem(this.key, value); } catch { /* ไม่จำก็ยังใช้ได้ */ }
       this.#sync();
       emit(this, 'feel-change', { value });
-    }, { from: this.#button, effect: this.getAttribute('effect') ?? 'circle' });
+    }, { from: this.#button, effect: this.getAttribute('effect') ?? 'circle', duration: Number(this.getAttribute('duration')) || 650 });
   }
 
   #sync() {

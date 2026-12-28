@@ -1,5 +1,5 @@
 import { Base, define, emit, ICON, make, say, svg } from '../base.js';
-import { draw, ease, flip, pop, reducedMotion, shake } from '../motion.js';
+import { draw, ease, flip, play, pop, reducedMotion, shake } from '../motion.js';
 
 const iconButton = (icon, label, className = 'feel-round') => {
   const b = make('button', className, { type: 'button', 'aria-label': label });
@@ -110,7 +110,7 @@ export class FeelStepper extends Base {
     const before = this.value;
     this.value = before + by;
     if (this.value === before) { if (!reducedMotion()) shake(this.#num, { distance: 4 }); return; } // สุดทางแล้ว
-    if (!reducedMotion()) this.#num.animate({ transform: [`translateY(${by * 10}px)`, 'none'], opacity: [0, 1] }, { duration: 200, easing: ease.out });
+    if (!reducedMotion()) play(this.#num, { transform: [`translateY(${by * 10}px)`, 'none'], opacity: [0, 1] }, { duration: 200, easing: ease.out });
     emit(this, 'feel-change', { value: this.value });
   }
   #render() {
@@ -140,7 +140,7 @@ export class FeelPages extends Base {
     this.page = p;
     // พื้นของหน้าปัจจุบันเลื่อนจากเลขเดิมไปเลขใหม่
     const on = this.querySelector('[aria-current]'), by = was - on.getBoundingClientRect().left;
-    if (!reducedMotion()) on.animate({ transform: [`translateX(${by}px)`, 'none'] }, { duration: 300, easing: ease.out, pseudoElement: '::before' });
+    if (!reducedMotion()) play(on, { transform: [`translateX(${by}px)`, 'none'] }, { duration: 300, easing: ease.out, pseudoElement: '::before' });
     (this.querySelector(`[data-k="${focus}"]`) ?? this.querySelector('[aria-current]')).focus();
     emit(this, 'feel-change', { page: p });
   }
@@ -233,7 +233,7 @@ export class FeelTags extends Base {
     tag.append(v, x);
     this.#input.before(tag);
     if (!tell) return;
-    tag.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'scale(.8)', 'none'] }, { duration: 200, easing: ease.out });
+    play(tag, { opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'scale(.8)', 'none'] }, { duration: 200, easing: ease.out });
     emit(this, 'feel-change', { values: this.values });
   }
   #remove(tag) {
@@ -244,7 +244,7 @@ export class FeelTags extends Base {
       tag.inert = true;
       tag.style.cssText = `position:absolute;left:${offsetLeft}px;top:${offsetTop}px`;
     });
-    tag.animate({ opacity: [1, 0], scale: [1, reducedMotion() ? 1 : 0.8] }, { duration: 150, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => tag.remove());
+    play(tag, { opacity: [1, 0], scale: [1, reducedMotion() ? 1 : 0.8] }, { duration: 150, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => tag.remove());
     emit(this, 'feel-change', { values: this.values });
   }
 }

@@ -1,5 +1,5 @@
 import { make } from './base.js';
-import { ease, flip, reducedMotion } from './motion.js';
+import { ease, flip, play, reducedMotion } from './motion.js';
 
 const MAX = 3;
 const open = new WeakMap(); // กล่องรวม → รายการ toast ที่ยังเปิดอยู่
@@ -40,7 +40,7 @@ export function toast(message, { action, onAction, onClose, duration = 5000, roo
     clearTimeout(timer);
     list.splice(list.indexOf(handle), 1);
     el.inert = true;
-    const out = el.animate(
+    const out = play(el,
       { opacity: [1, 0], transform: ['none', reducedMotion() ? 'none' : 'translateY(8px)'] },
       { duration: 150, easing: 'ease-out', fill: 'forwards' });
     out.finished.catch(() => {}).then(() => flip(list.map(h => h.el), () => el.remove()));
@@ -56,7 +56,7 @@ export function toast(message, { action, onAction, onClose, duration = 5000, roo
   if (list.length >= MAX) list[0].replace();
   flip(list.map(h => h.el), () => region.append(el)); // อันเก่าเลื่อนขึ้นหลบอันใหม่
   list.push(handle);
-  el.animate(
+  play(el,
     { opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(16px)', 'none'] },
     { duration: 300, easing: ease.out });
   resume();

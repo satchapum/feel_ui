@@ -8,7 +8,14 @@ export const ease = {
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const fade = (el, duration = 200) => el.animate({ opacity: [0, 1] }, duration);
+/** el.animate() ที่เร็วช้าตาม --feel-time ของ element นั้น (หรือของ like ถ้าตัวที่ขยับลอยอยู่นอก component) */
+export const play = (el, frames, options, like = el) => {
+  const a = el.animate(frames, options), time = Number(getComputedStyle(like).getPropertyValue('--feel-time')) || 1;
+  if (time !== 1) a.playbackRate = 1 / time;
+  return a;
+};
+
+const fade = (el, duration = 200) => play(el, { opacity: [0, 1] }, duration);
 
 // ของที่ลอยเหนือหน้าต้องอยู่ใน dialog ที่เปิดอยู่ ไม่งั้นจะถูก dialog บัง
 const layer = el => el.closest('dialog[open]') ?? document.body;
@@ -16,7 +23,7 @@ const layer = el => el.closest('dialog[open]') ?? document.body;
 /** วงแหวนกระจายออกหนึ่งครั้ง บอกว่ารับคำสั่งแล้ว */
 export function pulse(el, { color = 'var(--feel-accent)', size = 20 } = {}) {
   const still = reducedMotion();
-  return el.animate([
+  return play(el, [
     { boxShadow: `0 0 0 0 ${color}`, transform: still ? 'none' : 'scale(.96)' },
     { transform: still ? 'none' : 'scale(1.04)', offset: 0.35 },
     { boxShadow: `0 0 0 ${still ? 4 : size}px transparent`, transform: 'none' },
@@ -26,7 +33,7 @@ export function pulse(el, { color = 'var(--feel-accent)', size = 20 } = {}) {
 /** สั่นซ้ายขวา บอกว่าผิด ต้องมีข้อความบอกควบคู่เสมอ */
 export function shake(el, { distance = 10 } = {}) {
   if (reducedMotion()) return fade(el);
-  return el.animate(
+  return play(el,
     { translate: [0, -1, 1, -0.65, 0.65, -0.25, 0].map(k => `${k * distance}px`) },
     { duration: 420 });
 }
@@ -39,16 +46,16 @@ export function burst(el, { colors = ['var(--feel-accent)', '#f5a524'], count = 
     const dot = document.createElement('i'), a = i / count * Math.PI * 2;
     dot.style.cssText = `position:fixed;z-index:2147483647;pointer-events:none;width:8px;height:8px;border-radius:50%;left:${r.left + r.width / 2 - 4}px;top:${r.top + r.height / 2 - 4}px;background:${colors[i % colors.length]}`;
     root.append(dot);
-    dot.animate(
+    play(dot,
       { transform: ['none', `translate(${Math.cos(a) * distance}px,${Math.sin(a) * distance}px) scale(0)`] },
-      { duration: 600, easing: ease.out, fill: 'forwards' }).finished.finally(() => dot.remove());
+      { duration: 600, easing: ease.out, fill: 'forwards' }, el).finished.finally(() => dot.remove());
   }
 }
 
 /** เด้งเข้ามาเบา ๆ ใช้กับของชิ้นเล็กที่เพิ่งปรากฏหรือเพิ่งถูกเลือก */
 export function pop(el, { from = 0.7, delay = 0 } = {}) {
   if (reducedMotion()) return fade(el);
-  return el.animate({ scale: [from, 1.08, 1], opacity: [0.4, 1, 1] }, { duration: 300, delay, easing: 'ease-out', fill: 'backwards' });
+  return play(el, { scale: [from, 1.08, 1], opacity: [0.4, 1, 1] }, { duration: 300, delay, easing: 'ease-out', fill: 'backwards' });
 }
 
 /** วาดเส้นของไอคอนทีละเส้นเหมือนเขียนด้วยปากกา รับ svg ที่เป็นเส้น */
@@ -56,7 +63,7 @@ export function draw(icon, { duration = 350, delay = 0 } = {}) {
   if (reducedMotion()) { fade(icon); return; }
   for (const p of icon.querySelectorAll('path')) {
     const n = p.getTotalLength();
-    p.animate({ strokeDasharray: [`${n} ${n}`, `${n} ${n}`], strokeDashoffset: [n, 0] }, { duration, delay, easing: ease.out, fill: 'backwards' });
+    play(p, { strokeDasharray: [`${n} ${n}`, `${n} ${n}`], strokeDashoffset: [n, 0] }, { duration, delay, easing: ease.out, fill: 'backwards' });
   }
 }
 
@@ -67,7 +74,7 @@ export function flip(els, change, { duration = 300 } = {}) {
   if (reducedMotion()) return;
   for (const [el, a] of was) {
     const b = el.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top;
-    if (el.isConnected && (x || y)) el.animate({ transform: [`translate(${x}px,${y}px)`, 'none'] }, { duration, easing: ease.out });
+    if (el.isConnected && (x || y)) play(el, { transform: [`translate(${x}px,${y}px)`, 'none'] }, { duration, easing: ease.out });
   }
 }
 
@@ -75,13 +82,13 @@ export function flip(els, change, { duration = 300 } = {}) {
 export function reveal(el, { from = 'left', duration = 800 } = {}) {
   if (reducedMotion()) return fade(el);
   const start = { left: '0 100% 0 0', right: '0 0 0 100%', top: '0 0 100% 0', bottom: '100% 0 0 0' }[from];
-  return el.animate({ clipPath: [`inset(${start})`, 'inset(0 0 0 0)'] }, { duration, easing: ease.inOut });
+  return play(el, { clipPath: [`inset(${start})`, 'inset(0 0 0 0)'] }, { duration, easing: ease.inOut });
 }
 
 /** ปล่อยรายการเข้ามาทีละชิ้น รับ element แม่ หรือรายการของ element */
 export function stagger(target, { gap = 50, duration = 350, distance = 16 } = {}) {
   const still = reducedMotion();
-  return [...(target instanceof Element ? target.children : target)].map((el, i) => el.animate(
+  return [...(target instanceof Element ? target.children : target)].map((el, i) => play(el,
     { opacity: [0, 1], transform: [still ? 'none' : `translateY(${distance}px)`, 'none'] },
     { duration, delay: still ? 0 : i * gap, easing: ease.out, fill: 'backwards' }));
 }
@@ -101,7 +108,7 @@ export async function flyTo(el, target, { duration = 700, lift = 120 } = {}) {
     const t = i / 24;
     return { transform: `translate(${dx * t}px,${dy * t - lift * 4 * t * (1 - t)}px) scale(${1 - t * 0.7})`, opacity: t > 0.9 ? 0.4 : 1 };
   });
-  try { await copy.animate(frames, { duration, easing: 'ease-in-out' }).finished; } finally { copy.remove(); }
+  try { await play(copy, frames, { duration, easing: 'ease-in-out' }, el).finished; } finally { copy.remove(); }
 }
 
 /** ระยะที่ขยับจริงเมื่อลากเลยขอบไป over พิกเซล ยิ่งไกลยิ่งฝืด */
@@ -109,17 +116,18 @@ export const damp = (over, size = 120) => (1 - 1 / (over * 0.55 / size + 1)) * s
 
 /**
  * ลาก element ในช่วง min ถึง max แล้วฝืดเมื่อเลยขอบ ใช้ปุ่มลูกศรได้ด้วย
+ * stretch คือระยะไกลสุดที่ยืดเลยขอบได้
  * min และ max เป็นตัวเลขหรือฟังก์ชัน (เมื่อขนาดเปลี่ยนตามหน้าจอ)
  */
-export function rubberDrag(el, { axis = 'x', min = 0, max = 0, value = 0, onEnd } = {}) {
+export function rubberDrag(el, { axis = 'x', min = 0, max = 0, value = 0, stretch = 120, onEnd } = {}) {
   const num = v => typeof v === 'function' ? v() : v, clamp = v => Math.min(num(max), Math.max(num(min), v));
   const back = axis === 'x' ? 'ArrowLeft' : 'ArrowUp', next = axis === 'x' ? 'ArrowRight' : 'ArrowDown';
   const off = new AbortController(), on = (type, fn) => el.addEventListener(type, fn, { signal: off.signal });
   let from = null, origin = 0;
 
   const put = (v, animate) => {
-    const lo = num(min), hi = num(max), d = v < lo ? lo - damp(lo - v) : v > hi ? hi + damp(v - hi) : v;
-    el.style.transition = animate && !reducedMotion() ? 'transform .5s cubic-bezier(.3,1.4,.5,1)' : 'none';
+    const lo = num(min), hi = num(max), d = v < lo ? lo - damp(lo - v, stretch) : v > hi ? hi + damp(v - hi, stretch) : v;
+    el.style.transition = animate && !reducedMotion() ? 'transform calc(.5s * var(--feel-time, 1)) cubic-bezier(.3,1.4,.5,1)' : 'none';
     el.style.transform = axis === 'x' ? `translateX(${d}px)` : `translateY(${d}px)`;
   };
   const settle = v => { value = clamp(v); put(value, true); onEnd?.(value); };
@@ -143,11 +151,12 @@ export function rubberDrag(el, { axis = 'x', min = 0, max = 0, value = 0, onEnd 
  * ขยายรูปย่อให้กลายเป็น dialog (View Transitions) ปิดแล้วหดกลับที่เดิม
  * ปุ่มใน dialog ที่มี data-close จะปิดให้ คืนฟังก์ชันสำหรับสั่งปิดเอง
  */
-export function expandFrom(thumb, dialog) {
+export function expandFrom(thumb, dialog, { duration = 400 } = {}) {
   if (dialog.open) return () => {};
   const off = new AbortController(), name = 'feel-expand';
   const swap = async (a, b, change) => {
     if (!document.startViewTransition || reducedMotion()) return change();
+    document.documentElement.style.setProperty('--feel-expand', `${duration}ms`);
     a.style.viewTransitionName = name;
     const t = document.startViewTransition(() => {
       a.style.viewTransitionName = ''; b.style.viewTransitionName = name;
@@ -186,13 +195,13 @@ export async function switchTheme(change, { effect = 'circle', from, duration = 
   const at = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight / 2 };
   root.classList.add('feel-turning');
   const t = turning = document.startViewTransition(change);
-  let play;
+  let turn;
   try {
     await t.ready;
     const cover = !reducedMotion() && COVERS[effect]?.(at), pseudoElement = '::view-transition-new(root)';
-    play = root.animate(cover ? { clipPath: cover } : { opacity: [0, 1] }, { duration: cover ? duration : 250, easing: cover ? 'cubic-bezier(.5,0,.2,1)' : 'ease', fill: 'both', pseudoElement });
+    turn = root.animate(cover ? { clipPath: cover } : { opacity: [0, 1] }, { duration: cover ? duration : 250, easing: cover ? 'cubic-bezier(.5,0,.2,1)' : 'ease', fill: 'both', pseudoElement });
   } catch { /* หน้าถูกซ่อน หรือกดซ้ำก่อนจบ: ธีมเปลี่ยนแล้ว แค่ไม่มีแอนิเมชัน */ }
   await t.finished.catch(() => {});
-  play?.cancel(); // ไม่งั้นรูปทรงจะค้างไปถึงการสลับครั้งหน้า
+  turn?.cancel(); // ไม่งั้นรูปทรงจะค้างไปถึงการสลับครั้งหน้า
   if (turning === t) root.classList.remove('feel-turning');
 }

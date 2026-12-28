@@ -1,8 +1,8 @@
 import { Base, define, emit, ICON, isThai, make, say, svg } from '../base.js';
-import { burst, ease, flip, reducedMotion } from '../motion.js';
+import { burst, ease, flip, play, reducedMotion } from '../motion.js';
 
 const roll = (el, from) => {
-  if (!reducedMotion()) el.animate({ transform: [`translateY(${from})`, 'none'], opacity: [0, 1] }, { duration: 300, easing: ease.out });
+  if (!reducedMotion()) play(el, { transform: [`translateY(${from})`, 'none'], opacity: [0, 1] }, { duration: 300, easing: ease.out });
 };
 
 /** วงแหวนบอกสัดส่วน <feel-ring value="71" aria-label="พื้นที่ที่ใช้"></feel-ring> */
@@ -25,7 +25,7 @@ export class FeelRing extends Base {
   /** เส้นวิ่งจากศูนย์ครั้งเดียว ตอนเลื่อนมาเห็นครั้งแรก */
   #fill() {
     if (reducedMotion()) return;
-    const run = this.#intro = this.#arc.animate({ strokeDasharray: ['0 100', this.#arc.style.strokeDasharray] }, { duration: 900, easing: ease.out });
+    const run = this.#intro = play(this.#arc, { strokeDasharray: ['0 100', this.#arc.style.strokeDasharray] }, { duration: 900, easing: ease.out });
     run.pause();
     run.finished.catch(() => {}).then(() => { this.#intro = null; this.#watch.disconnect(); });
     this.#watch = new IntersectionObserver(seen => { if (seen.some(s => s.isIntersecting)) run.play(); }, { threshold: 0.6 });
@@ -125,7 +125,7 @@ export class FeelLike extends Base {
     b.addEventListener('click', () => {
       const on = this.toggleAttribute('on');
       b.setAttribute('aria-pressed', String(on));
-      if (on) { burst(heart, { colors: ['#e5484d', '#f5a524'] }); if (!reducedMotion()) heart.animate({ scale: [1, 0.7, 1.3, 1] }, 420); }
+      if (on) { burst(heart, { colors: [getComputedStyle(this).getPropertyValue('--feel-like') || '#e5484d', '#f5a524'] }); if (!reducedMotion()) play(heart, { scale: [1, 0.7, 1.3, 1] }, 420); }
       emit(this, 'feel-change', { on });
     });
   }

@@ -4,6 +4,7 @@
 import { MORE } from './components-more.js';
 import { translate } from './i18n.js';
 import { icon } from './icons.js';
+import { applyHtml, controlsOf, cssOf, optionsOf, styleCode } from './tune.js';
 
 /** หมวดของ component ตามงานที่ใช้ */
 export const KINDS = [
@@ -68,9 +69,9 @@ const BASE = [
   html: `<feel-submit done-label="Ordered">
   <button class="feel-btn">Place order</button>
 </feel-submit>`,
-  run: ({ $ }) => {
+  run: ({ $, opt }) => {
     const submit = $('feel-submit');
-    const save = () => new Promise(ok => setTimeout(ok, 1300));
+    const save = () => new Promise(ok => setTimeout(ok, opt.wait));
     submit.onclick = () => submit.run(save);
   },
   api: [['run(task)', 'Takes a promise or async function and moves through the states', 'รับ promise หรือฟังก์ชัน async แล้วเดินสถานะให้'], ['state', 'idle, loading, done, error', 'idle, loading, done, error'], ['loading-label, done-label, error-label', 'Text for each state', 'ข้อความของแต่ละสถานะ']],
@@ -175,11 +176,12 @@ const BASE = [
   id: 'c-toast', kind: 'tell', name: 'Toast with undo', tag: 'toast()', from: ['undo'], uses: ['toast'],
   desc: ['Undo instead of “are you sure?”. The timer pauses while you point at it.', 'ให้เลิกทำได้แทนการถามว่าแน่ใจไหม หยุดนับเวลาเมื่อชี้อยู่'],
   html: `<button class="feel-btn feel-btn--quiet">Delete file</button>`,
-  run: ({ $, toast }) => {
+  run: ({ $, toast, opt }) => {
     $('button').onclick = () => {
       $('button').disabled = true;
-      toast('File deleted', {
+      toast(opt.message, {
         action: 'Undo',
+        duration: opt.duration,
         onClose: () => { $('button').disabled = false; },
       });
     };
@@ -241,10 +243,10 @@ const BASE = [
   <img src="site/img/dusk.jpg" alt="">
   <button class="feel-btn feel-btn--quiet" data-close>Close</button>
 </dialog>`,
-  run: ({ $, expandFrom }) => {
-    $('.thumb').onclick = () => expandFrom($('.thumb'), $('dialog'));
+  run: ({ $, expandFrom, opt }) => {
+    $('.thumb').onclick = () => expandFrom($('.thumb'), $('dialog'), { duration: opt.duration });
   },
-  api: [['expandFrom(thumb, dialog)', 'Opens, and returns a function that closes', 'เปิด และคืนฟังก์ชันสำหรับปิด'], ['data-close', 'Put on the button that closes it', 'ใส่ที่ปุ่มที่ใช้ปิด']],
+  api: [['expandFrom(thumb, dialog, { duration })', 'Opens, and returns a function that closes', 'เปิด และคืนฟังก์ชันสำหรับปิด'], ['data-close', 'Put on the button that closes it', 'ใส่ที่ปุ่มที่ใช้ปิด']],
 },
 {
   id: 'c-like', kind: 'act', name: 'Like button', tag: 'feel-like', from: ['secondary', 'pulse'],
@@ -396,22 +398,23 @@ const BASE = [
   html: `<div class="rail">
   <div class="knob" role="group" aria-label="Draggable tile, use left and right arrows">Drag</div>
 </div>`,
-  run: ({ $, rubberDrag }) => {
+  run: ({ $, rubberDrag, opt }) => {
     const rail = $('.rail'), knob = $('.knob');
     rubberDrag(knob, {
       min: 0,
       max: () => rail.clientWidth - knob.offsetWidth,
+      stretch: opt.stretch,
     });
   },
-  api: [['axis', '"x" or "y"', '"x" หรือ "y"'], ['min, max', 'Numbers or functions', 'ตัวเลขหรือฟังก์ชัน'], ['onEnd(value)', 'Where it was let go', 'ตำแหน่งเมื่อปล่อย']],
+  api: [['axis', '"x" or "y"', '"x" หรือ "y"'], ['min, max', 'Numbers or functions', 'ตัวเลขหรือฟังก์ชัน'], ['stretch', 'How far it can be pulled past the edge, 120 by default', 'ยืดเลยขอบได้ไกลสุดเท่าไร ปกติ 120'], ['onEnd(value)', 'Where it was let go', 'ตำแหน่งเมื่อปล่อย']],
 },
 {
   id: 'c-stagger', kind: 'move', name: 'Stagger list', tag: 'stagger()', from: ['stagger'], uses: ['stagger'],
   desc: ['Items arrive one after another. Call it on any parent.', 'รายการเข้ามาทีละชิ้น ใช้กับ element แม่ตัวไหนก็ได้'],
   html: `<ul class="todo"><li>Morning walk</li><li>Call Mali</li><li>Water the plants</li></ul>
 <button class="feel-btn feel-btn--quiet">Play again</button>`,
-  run: ({ $, stagger }) => {
-    $('button').onclick = () => stagger($('ul'), { gap: 70 });
+  run: ({ $, stagger, opt }) => {
+    $('button').onclick = () => stagger($('ul'), { gap: opt.gap, duration: opt.duration, distance: opt.distance });
   },
   api: [['gap', 'Delay between items, 50 ms by default', 'ระยะห่างต่อชิ้น ปกติ 50 มิลลิวินาที'], ['duration, distance', 'Length and travel', 'ความยาวและระยะเลื่อน']],
 },
@@ -427,14 +430,14 @@ const BASE = [
   <button class="feel-btn feel-btn--quiet">pop</button>
   <button class="feel-btn feel-btn--quiet">flyTo</button>
 </div>`,
-  run: ({ $, pulse, shake, burst, reveal, pop, flyTo }) => {
+  run: ({ $, pulse, shake, burst, reveal, pop, flyTo, opt }) => {
     const play = { pulse, shake, burst, reveal, pop };
     $('.tries').onclick = e => {
       const button = e.target.closest('button');
       if (!button) return;
       const name = button.textContent;
       if (name === 'flyTo') flyTo(button, $('.target'));
-      else play[name]($('.target'));
+      else play[name]($('.target'), { size: opt.size, count: opt.count });
     };
   },
   api: [['pulse, shake, burst, reveal, pop', 'Take an element and options', 'รับ element และตัวเลือก'], ['draw(svg)', 'Draws a line icon stroke by stroke', 'วาดไอคอนเส้นทีละเส้น'], ['flip(els, change)', 'Glides elements to where change() puts them', 'เลื่อน element จากที่เดิมไปที่ใหม่ที่ change() ย้ายไป'], ['flyTo(el, target)', 'Sends a copy along an arc, returns a promise', 'ส่งสำเนาลอยโค้งไปหาเป้า คืน promise']],
@@ -445,10 +448,11 @@ const BASE = [
 export const COMPONENTS = BASE.flatMap((c, i) => i < MORE.length ? [c, MORE[i]] : [c]);
 
 /** โค้ดที่ก๊อปไปใช้ได้: html ตามด้วย script ที่ตัดเปลือกฟังก์ชันออก */
-export const sourceOf = c => {
-  const html = translate(c.html).replace(/<svg.*?<\/svg>/g, '<svg>…</svg>').replaceAll('site/img/', '');
+export const sourceOf = (c, state = {}) => {
+  const controls = controlsOf(c.id), opt = optionsOf(controls, state);
+  const html = styleCode(cssOf(controls, state)) + applyHtml(translate(c.html), controls, state).replace(/<svg.*?<\/svg>/g, '<svg>…</svg>').replaceAll('site/img/', '');
   if (!c.run) return html;
-  const lines = translate(c.run.toString()).split('\n').slice(1, -1);
+  const lines = translate(c.run.toString()).replace(/\bopt\.(\w+)/g, (_, k) => typeof opt[k] === 'string' ? `'${opt[k].replace(/[\\']/g, '\\$&')}'` : opt[k]).split('\n').slice(1, -1);
   const indent = Math.min(...lines.filter(l => l.trim()).map(l => l.search(/\S/)));
   const uses = c.uses ? `import { ${c.uses.join(', ')} } from 'feel-ui';\n` : "import 'feel-ui';\n";
   return `${html}\n\n<script type="module">\n${uses}const $ = s => document.querySelector(s);\n\n${lines.map(l => l.slice(indent)).join('\n')}\n</script>`;

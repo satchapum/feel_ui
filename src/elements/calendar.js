@@ -1,5 +1,5 @@
 import { Base, define, emit, ICON, isThai, make, say, svg } from '../base.js';
-import { ease, pop, reducedMotion } from '../motion.js';
+import { ease, play, pop, reducedMotion } from '../motion.js';
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const parse = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s ?? ''); return m ? new Date(m[1], m[2] - 1, m[3]) : null; };
@@ -53,7 +53,7 @@ export class FeelCalendar extends Base {
   /** เดือนถัดไปเข้ามาจากขวา เดือนก่อนเข้ามาจากซ้าย ส่วนปุ่มลูกศรบนคีย์บอร์ดเปลี่ยนทันที */
   #slide(by) {
     const frames = { opacity: [0, 1], transform: [reducedMotion() ? 'none' : `translateX(${by * 18}px)`, 'none'] };
-    for (const el of [this.#title, ...this.#grid.querySelectorAll('button')]) el.animate(frames, { duration: 260, easing: ease.out });
+    for (const el of [this.#title, ...this.#grid.querySelectorAll('button')]) play(el, frames, { duration: 260, easing: ease.out });
   }
   #render() {
     const at = this.#at, y = at.getFullYear(), m = at.getMonth(), first = new Date(y, m, 1), today = iso(new Date());

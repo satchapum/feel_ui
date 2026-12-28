@@ -1,5 +1,5 @@
 import { Base, define, emit, ICON, isThai, make, say, svg, uid } from '../base.js';
-import { draw, ease, pop, reducedMotion } from '../motion.js';
+import { draw, ease, play, pop, reducedMotion } from '../motion.js';
 
 /**
  * ช่องพิมพ์ที่มีรายการให้เลือก เลือกแล้วส่ง "feel-change"
@@ -85,7 +85,7 @@ export class FeelGrow extends Base {
     const a = this.#area, from = a.offsetHeight;
     a.style.height = 'auto';
     a.style.height = `${a.scrollHeight + a.offsetHeight - a.clientHeight}px`;
-    if (animate && from !== a.offsetHeight && !reducedMotion()) a.animate({ height: [`${from}px`, a.style.height] }, { duration: 160, easing: ease.out });
+    if (animate && from !== a.offsetHeight && !reducedMotion()) play(a, { height: [`${from}px`, a.style.height] }, { duration: 160, easing: ease.out });
     if (!this.#count) return;
     const left = a.maxLength - a.value.length, near = left <= Math.max(10, a.maxLength * 0.15);
     this.#count.textContent = say(this, `${left} left`, `เหลือ ${left}`);

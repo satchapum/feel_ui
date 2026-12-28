@@ -40,6 +40,22 @@ npm i github:satchapum/feel_ui
 
 Code and options for every component are on the site, behind each “Code” button.
 
+Press “Adjust” on any component to change its colour, corners, speed and more. The code you copy includes your changes.
+
+## Themes / ธีม
+
+Six themes, each with a light and a dark version: Clear (the default), `moss`, `clay`, `dusk`, `bloom` and `ink`.
+
+```html
+<html data-look="moss" data-theme="dark">
+<link rel="stylesheet" href="node_modules/feel-ui/src/feel.css">
+<link rel="stylesheet" href="node_modules/feel-ui/src/themes.css">
+```
+
+To make your own, set the same variables as `src/themes.css`. They also work on a single component: `--feel-time: 2` makes its motion twice as slow.
+
+## Web and native app / เว็บและแอป
+
 The code is for the web. Each component is labelled Web, Native app or both, and its “Code” panel names the closest SwiftUI and Jetpack Compose parts. The labels live in `site/platforms.js`.
 
 - **Theme:** override the `--feel-*` variables at the top of `src/feel.css`. Dark mode follows `color-scheme: light dark`.
