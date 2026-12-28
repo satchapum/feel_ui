@@ -13,6 +13,7 @@
   "sideEffects": ["./src/index.js", "./src/elements/*.js", "./src/feel.css"],
   "scripts": {
     "dev": "node test/serve.js",
+    "stamp": "node test/stamp.js",
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {
