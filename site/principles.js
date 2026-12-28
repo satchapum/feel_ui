@@ -11,9 +11,9 @@ export const GROUPS = [
   ['web', ['Made for the browser', 'สำหรับเว็บบราวเซอร์']],
   ['guide', ['Reference', 'ตารางอ้างอิง']],
 ];
-// ฝั่งที่ใช้: กลุ่ม mobile และ web เป็นของฝั่งนั้น ข้อใน ONLY เป็นของฝั่งเดียว ที่เหลือใช้ได้ทั้งสองฝั่ง
-const ONLY = { rubber: 'mobile', frequency: 'web', mobile: 'mobile', web: 'web' };
-/** 'mobile' | 'web' | 'both' */
+// ฝั่งที่ใช้: กลุ่ม mobile เป็นของ native app และกลุ่ม web เป็นของเว็บ ข้อใน ONLY เป็นของฝั่งเดียว ที่เหลือใช้ได้ทั้งสองฝั่ง
+const ONLY = { rubber: 'app', frequency: 'web', mobile: 'app', web: 'web' };
+/** 'app' | 'web' | 'both' */
 export const platformOf = ([id, group]) => ONLY[id] ?? ONLY[group] ?? 'both';
 
 // [id, กลุ่ม, ชื่อ, [คำอธิบายอังกฤษ, ไทย], [ใช้เมื่อไรอังกฤษ, ไทย], โค้ด, แหล่งอ้างอิง]

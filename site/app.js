@@ -4,6 +4,7 @@ import { DEMOS as SHARED } from './demos.js';
 import { MORE_DEMOS } from './demos-more.js';
 import { PLATFORM_DEMOS } from './demos-platform.js';
 import { getLang, setLang, t, translate, word } from './i18n.js';
+import { madeFor, nativeOf } from './platforms.js';
 import { GROUPS, platformOf, PRINCIPLES } from './principles.js';
 
 const $ = (q, e = document) => e.querySelector(q);
@@ -11,6 +12,8 @@ const pick = pair => getLang() === 'th' ? pair[1] : pair[0];
 const el = (tag, text, attrs = {}) => { const e = document.createElement(tag); e.textContent = text; for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 const DEMOS = { ...SHARED, ...PLATFORM_DEMOS, ...MORE_DEMOS };
 const byId = Object.fromEntries(PRINCIPLES.map(([id, group, name, desc, when, code, src]) => [id, { id, group, name, desc, when, code, src }]));
+/** ชื่อฝั่ง ใช้กับทั้งป้ายของ component และหลักการ */
+const sideName = v => ({ app: t('Native app', 'Native app'), web: t('Web', 'เว็บ'), both: t('Web and app', 'เว็บและแอป') })[v];
 const partOf = id => COMPONENTS.filter(c => c.from.includes(id));
 /** ป้ายตามด้วยลิงก์หลายตัว */
 const linkRow = (box, label, links) => {
@@ -25,7 +28,7 @@ let cards = [];
 const drawWall = () => {
   cards = COMPONENTS.map(c => {
     const card = el('article', '', { id: c.id });
-    card.innerHTML = `<div class="demo">${translate(c.html)}</div><button class="cap" aria-haspopup="dialog"><span>${c.name}</span><span>${t('Code', 'โค้ด')}</span></button>`;
+    card.innerHTML = `<div class="demo">${translate(c.html)}</div><button class="cap" aria-haspopup="dialog"><span>${c.name}</span><span class="for">${sideName(madeFor(c.id))}</span><span>${t('Code', 'โค้ด')}</span></button>`;
     const root = card.firstChild;
     c.run?.({ ...lib, $: q => $(q, root) });
     $('.cap', card).onclick = () => { location.hash = c.id; };
@@ -46,9 +49,20 @@ new ResizeObserver(() => arrange()).observe(wall);
 
 // ---------- แผ่นรายละเอียด ----------
 const sheet = $('#sheet');
+/** ชื่อของชิ้นเดียวกันบน iOS และ Android เพราะโค้ดในเว็บนี้ใช้กับเว็บเท่านั้น */
+const drawNative = c => {
+  const box = $('#snative'), names = nativeOf(c.id);
+  box.hidden = madeFor(c.id) === 'web';
+  if (box.hidden) return;
+  const list = el('dl', '');
+  if (names) ['iOS, SwiftUI', 'Android, Compose'].forEach((os, i) => { const dd = el('dd', ''); dd.append(names[i] ? el('code', names[i]) : t('Not built in', 'ไม่มีให้สำเร็จรูป')); list.append(el('dt', os), dd); });
+  box.replaceChildren(el('h3', t('In a native app', 'ใน native app')), el('p', names ? t('The code above is for the web. The closest native parts are:', 'โค้ดด้านบนใช้กับเว็บ ส่วนใน native app ตัวที่ใกล้เคียงคือ') : t('The code above is for the web. iOS and Android have no ready-made part, so build your own from this idea.', 'โค้ดด้านบนใช้กับเว็บ ส่วน iOS และ Android ไม่มีให้สำเร็จรูป ใช้แนวคิดนี้ไปสร้างเองได้'), { class: 'soft' }), ...(names ? [list] : []));
+};
 const openSheet = c => {
   $('#sname').textContent = c.name;
   $('#stag').textContent = c.tag;
+  $('#sside').textContent = sideName(madeFor(c.id));
+  drawNative(c);
   $('#sdesc').textContent = pick(c.desc);
   $('#scode').textContent = sourceOf(c);
   $('#sapi').replaceChildren(...c.api.flatMap(([k, en, th]) => { const dt = el('dt', ''); dt.append(el('code', k)); return [dt, el('dd', t(en, th))]; }));
@@ -93,7 +107,7 @@ const show = (id, go = true) => {
   now = id;
   $('#pname').textContent = p.name;
   $('#pdesc').textContent = pick(p.desc);
-  $('#pside').textContent = { mobile: t('Mobile', 'มือถือ'), web: t('Web browser', 'เว็บบราวเซอร์'), both: t('Mobile and web', 'ทั้งมือถือและเว็บ') }[platformOf([id, p.group])];
+  $('#pside').textContent = sideName(platformOf([id, p.group]));
   $('#pwhen').textContent = pick(p.when);
   linkRow($('#puse'), '', [...partOf(id).map(c => [c.name, `#${c.id}`]), [t('Source', 'ต้นทาง'), p.src]]);
   $('#pcode code').textContent = p.code;
@@ -107,17 +121,27 @@ const show = (id, go = true) => {
   showCode(false);
   mount(go);
 };
+/** เก็บตัวกรองไว้ในที่อยู่ ให้แชร์ลิงก์ได้ */
+const remember = (key, v) => {
+  const url = new URL(location.href);
+  if (v === 'all') url.searchParams.delete(key); else url.searchParams.set(key, v);
+  if (url.href !== location.href) history.replaceState(null, '', url);
+};
 // กรองตามฝั่ง: ข้อที่ใช้ได้ทั้งสองฝั่งแสดงเสมอ
-let side = 'all';
+let side = new URLSearchParams(location.search).get('for');
+if (side !== 'web' && side !== 'app') side = 'all';
 const fits = p => side === 'all' || ['both', side].includes(platformOf(p));
 const onSide = () => PRINCIPLES.filter(fits);
 const setSide = v => {
   side = v;
-  $('#side').value = v;
+  $('#side').value = $('#for').value = v;
+  remember('for', v);
+  drawKinds(); // จำนวนในแต่ละหมวดเปลี่ยนตามฝั่ง
+  filter();
   drawIndex();
-  show(onSide().some(p => p[0] === now) ? now : PRINCIPLES.find(p => p[1] === v)[0], false);
+  show(onSide().some(p => p[0] === now) ? now : PRINCIPLES.find(p => p[1] === (v === 'app' ? 'mobile' : v))[0], false);
 };
-$('#side').addEventListener('feel-change', e => setSide(e.detail.value));
+for (const q of ['#side', '#for']) $(q).addEventListener('feel-change', e => setSide(e.detail.value));
 const step = by => {
   const list = onSide(), n = list.length, id = list[(list.findIndex(p => p[0] === now) + by + n) % n][0];
   history.replaceState(null, '', `#${id}`);
@@ -136,18 +160,16 @@ const drawIndex = () => $('#index').replaceChildren(...GROUPS.flatMap(([g, name]
 // ---------- ค้นหาและหมวด ----------
 let kind = new URLSearchParams(location.search).get('type');
 if (!KINDS.some(k => k[0] === kind)) kind = 'all';
+const here = c => side === 'all' || ['both', side].includes(madeFor(c.id));
 const drawKinds = () => $('#kinds').replaceChildren(...[['all', ['All', 'ทั้งหมด']], ...KINDS].map(([id, name]) => {
   const chip = el('label', '', { class: 'feel-chip' }), radio = el('input', '', { type: 'radio', name: 'kind', value: id });
   radio.checked = id === kind;
-  chip.append(radio, pick(name), el('small', id === 'all' ? COMPONENTS.length : COMPONENTS.filter(c => c.kind === id).length));
+  chip.append(radio, pick(name), el('small', COMPONENTS.filter(c => (id === 'all' || c.kind === id) && here(c)).length));
   return chip;
 }));
 $('#kinds').onchange = e => {
   kind = e.target.value;
-  const url = new URL(location.href);
-  if (kind === 'all') url.searchParams.delete('type'); else url.searchParams.set('type', kind);
-  url.hash = '';
-  history.replaceState(null, '', url); // แชร์ลิงก์ของหมวดที่กรองไว้ได้
+  remember('type', kind);
   e.target.parentNode.scrollIntoView({ block: 'nearest', inline: 'center', behavior: feel.reducedMotion() ? 'instant' : 'smooth' });
   filter();
   for (const c of cards) if (!c.hidden) c.animate({ opacity: [0, 1] }, 220);
@@ -155,7 +177,7 @@ $('#kinds').onchange = e => {
 const plain = s => s.toLowerCase().replace(/[’']/g, '');
 const filter = () => {
   const q = plain($('#q').value.trim()), hit = list => plain(list.join(' ')).includes(q);
-  COMPONENTS.forEach((c, i) => { cards[i].hidden = (kind !== 'all' && c.kind !== kind) || !hit([c.name, c.tag, ...c.desc, ...KINDS.find(k => k[0] === c.kind)[1]]); });
+  COMPONENTS.forEach((c, i) => { cards[i].hidden = (kind !== 'all' && c.kind !== kind) || !here(c) || !hit([c.name, c.tag, ...c.desc, ...KINDS.find(k => k[0] === c.kind)[1]]); });
   arrange(true);
   const found = PRINCIPLES.filter(p => hit([p[2], ...p[3], ...p[4]]));
   const none = $('#none');
@@ -200,8 +222,10 @@ const draw = () => {
   $('#h2').textContent = t('Why they feel right', 'ทำไมถึงรู้สึกดี');
   $('#plead').textContent = t('Play each principle, then switch it off to feel the difference.', 'เล่นแต่ละหลักการ แล้วลองปิดดูว่าต่างกันแค่ไหน');
   toneLabel();
-  const [all, mobile, web] = $('#side').querySelectorAll('button'); all.textContent = t('All', 'ทั้งหมด'); mobile.textContent = t('Mobile', 'มือถือ'); web.textContent = t('Web', 'เว็บ');
-  label('#side', t('Platform', 'ฝั่งที่ใช้'));
+  for (const q of ['#side', '#for']) {
+    const [all, web, app] = $(q).querySelectorAll('button'); all.textContent = t('All', 'ทั้งหมด'); web.textContent = sideName('web'); app.textContent = sideName('app');
+    label(q, t('Made for', 'สำหรับ')); $(q).value = side;
+  }
   const [off, use] = $('#mode').querySelectorAll('button'); off.textContent = t('Without', 'ไม่ใช้'); use.textContent = t('With', 'ใช้');
   label('#mode', t('Compare', 'เปรียบเทียบ')); label('#prev', t('Previous principle', 'หลักการก่อนหน้า')); label('#next', t('Next principle', 'หลักการถัดไป')); label('#play', t('Play demo', 'เล่นเดโม')); label('#sclose', t('Close', 'ปิด'));
   $('#scopy').textContent = t('Copy code', 'คัดลอกโค้ด');

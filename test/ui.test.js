@@ -75,11 +75,11 @@ describe('feel ui', { concurrency: 4 }, () => {
 
   ui('กรองฝั่งมือถือและเว็บ: รายการ ปุ่มถัดไป และลิงก์ข้ามฝั่ง', async page => {
     const ids = () => page.$$eval('#index a', a => a.map(e => e.hash.slice(1)));
-    await page.click('#side [value=mobile]');
+    await page.click('#side [value=app]');
     let now = await ids();
     assert.ok(now.includes('thumb') && now.includes('squash') && !now.includes('hover') && !now.includes('frequency'));
     await page.click('#index a[href="#peek"]');
-    await text(page.locator('#pside'), 'Mobile');
+    await text(page.locator('#pside'), 'Native app');
     await page.click('#next');
     assert.equal(await page.innerText('#pname'), 'How long should it take');
     await page.click('#index a[href="#peek"]');
@@ -557,6 +557,28 @@ describe('feel ui', { concurrency: 4 }, () => {
     await page.locator('#sfrom a').filter({ hasText: 'Move the way' }).click();
     await text(page.locator('#pname'), 'Move the way');
     assert.match(await page.innerText('#puse'), /Tabs/);
+  });
+
+  ui('ป้าย web และ native app: กรองทั้งสองส่วน นับถูก ลิงก์จำได้ และบอกชื่อใน iOS กับ Android', async page => {
+    const names = () => page.$$eval('#wall article', a => a.map(e => e.id));
+    assert.equal(await page.locator('#wall .for').count(), 66);
+    await page.click('#for [value=app]');
+    const app = await names();
+    assert.ok(app.includes('c-swipe') && app.includes('c-button') && !app.includes('c-pages'));
+    assert.equal(await page.locator('#kinds small').first().innerText(), String(app.length));
+    assert.equal(await page.getAttribute('#side', 'value'), 'app');
+    await page.reload();
+    await page.waitForSelector('article');
+    assert.equal((await names()).length, app.length);
+    await page.click('#c-switch .cap');
+    await text(page.locator('#snative'), 'Android, Compose');
+    await page.click('#sclose');
+    await page.click('#for [value=web]');
+    const web = await names();
+    assert.ok(web.includes('c-pages') && !web.includes('c-swipe'));
+    await page.click('#c-pages .cap');
+    await text(page.locator('#sname'), 'Pagination');
+    assert.equal(await page.isVisible('#snative'), false);
   });
 
   ui('ลดการเคลื่อนไหว: ไม่มีการเลื่อน และ component ยังทำงาน', async (page, demo) => {
