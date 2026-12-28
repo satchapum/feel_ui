@@ -6,8 +6,16 @@ export const GROUPS = [
   ['micro', ['Micro-interactions', 'ลูกเล่นของชิ้นส่วน']],
   ['law', ['Laws of UX', 'กฎ UX']],
   ['layout', ['Layout and attention', 'การจัดวางและสายตา']],
+  ['usable', ['Clear and forgiving', 'ชัดเจนและให้อภัย']],
+  ['mobile', ['Made for touch', 'สำหรับหน้าจอสัมผัส']],
+  ['web', ['Made for the browser', 'สำหรับเว็บบราวเซอร์']],
   ['guide', ['Reference', 'ตารางอ้างอิง']],
 ];
+// ฝั่งที่ใช้: กลุ่ม mobile และ web เป็นของฝั่งนั้น ข้อใน ONLY เป็นของฝั่งเดียว ที่เหลือใช้ได้ทั้งสองฝั่ง
+const ONLY = { rubber: 'mobile', frequency: 'web', mobile: 'mobile', web: 'web' };
+/** 'mobile' | 'web' | 'both' */
+export const platformOf = ([id, group]) => ONLY[id] ?? ONLY[group] ?? 'both';
+
 // [id, กลุ่ม, ชื่อ, [คำอธิบายอังกฤษ, ไทย], [ใช้เมื่อไรอังกฤษ, ไทย], โค้ด, แหล่งอ้างอิง]
 export const PRINCIPLES = [
 ['squash','motion','Squash & stretch',
@@ -103,6 +111,20 @@ sparks.forEach(s => s.animate(
   padding: 20px;
   border-radius: 16px;
 }`,L+'aesthetic-usability-effect/'],
+['direction','micro',"Move the way you’re going",
+  ["Forward comes in from one side and back returns from the other, so people keep a map of where they are.", "ไปต่อเข้ามาจากด้านหนึ่ง ย้อนกลับเข้ามาจากอีกด้าน คนจึงจำทางในหัวได้"],
+  ["Tabs, steps, months, opening a detail page.", "แท็บ ขั้นตอน เดือนในปฏิทิน การเปิดหน้ารายละเอียด"],
+  `const by = Math.sign(next - current);
+page.animate({
+  transform: [\`translateX(\${by * 18}px)\`, 'none'],
+  opacity: [0, 1],
+}, { duration: 260, easing: 'ease-out' });`,'https://learn.microsoft.com/en-us/windows/apps/design/motion/directionality-and-gravity'],
+['interrupt','micro',"Let it be interrupted",
+  ["People change their mind halfway. A transition turns around from where it is, a keyframe animation starts over.", "คนเปลี่ยนใจกลางทางได้ transition จะกลับตัวจากจุดที่อยู่ ส่วน keyframes จะเริ่มใหม่จากศูนย์"],
+  ["Switches, menus, toasts, anything pressed quickly.", "สวิตช์ เมนู toast และทุกอย่างที่ถูกกดรัว ๆ"],
+  `/* retargets smoothly */
+.knob { transition: transform .3s ease-out }
+.on .knob { transform: translateX(20px) }`,K],
 ['pulse','micro','Pulse to confirm',
   ["One beat from the button says “got it”, so nobody wonders whether the tap worked.", "ปุ่มเต้นหนึ่งครั้งเพื่อบอกว่ารับคำสั่งแล้ว ไม่ต้องเดาว่ากดติดหรือยัง"],
   ["Save, copy, add to favourites.", "บันทึก คัดลอก เพิ่มลงรายการโปรด"],
@@ -247,6 +269,24 @@ if (openedByKeyboard)
   if (a) [province.value,
           district.value] = a;
 };`,L+'teslers-law/'],
+['chunk','law',"Chunking",
+  ["Split long things into small groups and they become easier to read, check and remember.", "แบ่งของยาวเป็นกลุ่มเล็ก ๆ แล้วจะอ่าน ตรวจ และจำได้ง่ายขึ้น"],
+  ["Phone and card numbers, long forms, settings.", "เบอร์โทร เลขบัตร ฟอร์มยาว หน้าตั้งค่า"],
+  `phone.replace(
+  /(\\d{3})(\\d{3})(\\d{4})/,
+  '$1 $2 $3');`,L+'chunking/'],
+['zeigarnik','law',"Zeigarnik effect",
+  ["Unfinished things stay on our mind. Show what is left and people come back to finish it.", "เรื่องที่ค้างไว้จะติดอยู่ในใจ ถ้าบอกว่าเหลืออะไร คนจะกลับมาทำให้จบ"],
+  ["Profile setup, courses, order tracking. Don’t invent tasks just to nag.", "ตั้งค่าโปรไฟล์ คอร์สเรียน ติดตามพัสดุ แต่อย่าสร้างงานปลอมมาตามตื๊อ"],
+  `<feel-steps max="4" value="3"
+  remaining-label="{n} thing left">
+</feel-steps>`,L+'zeigarnik-effect/'],
+['peak','law',"Peak-end rule",
+  ["People remember the strongest moment and the last one. Spend your care on the ending.", "คนจำช่วงที่เด่นที่สุดและช่วงสุดท้าย จึงควรใส่ใจตอนจบเป็นพิเศษ"],
+  ["After paying, booking or finishing something long.", "หลังจ่ายเงิน จองเสร็จ หรือทำเรื่องยาว ๆ จบ"],
+  `await book();
+show('See you at the lake');
+burst(tick);`,L+'peak-end-rule/'],
 ['undo','law','Undo over confirm',
   ["Do it now and allow undo. Asking “are you sure?” every time only trains people to click through.", "ให้ทำได้ทันทีแล้วย้อนกลับได้ ดีกว่าถามว่าแน่ใจไหมทุกครั้งจนคนกดผ่านโดยไม่อ่าน"],
   ["Deleting, archiving, moving files.", "ลบรายการ เก็บเข้าคลัง ย้ายไฟล์"],
@@ -285,6 +325,190 @@ toast('Deleted', { undo() {
   <a>News</a> <a>Help</a>
   <a>Account</a>      <!-- matters -->
 </nav>`,L+'serial-position-effect/'],
+['similarity','layout',"Law of similarity",
+  ["Things that look alike are taken to work alike. Keep one look for one job.", "ของที่หน้าตาเหมือนกัน คนจะคิดว่าทำงานเหมือนกัน หน้าตาหนึ่งแบบจึงควรมีหน้าที่เดียว"],
+  ["Links, buttons, tags, anything you can press.", "ลิงก์ ปุ่ม แท็ก ทุกอย่างที่กดได้"],
+  `a, .link { color: var(--accent) }
+/* never on text that
+   can’t be pressed */`,L+'law-of-similarity/'],
+['connected','layout',"Uniform connectedness",
+  ["A line between things ties them together more strongly than being close does.", "เส้นที่ลากเชื่อมกันทำให้ดูเป็นเรื่องเดียวกัน มากกว่าแค่วางไว้ใกล้กัน"],
+  ["Steps, order tracking, folders inside folders.", "ขั้นตอน การติดตามพัสดุ โฟลเดอร์ซ้อนกัน"],
+  `li + li::after {
+  content: '';
+  position: absolute;
+  width: 2px;
+  background: var(--accent);
+}`,L+'law-of-uniform-connectedness/'],
+['shift','layout','Hold the space',
+  ["Late images push the page down just as you go to click. Reserve their space first. Press play and watch the button.", "รูปที่โหลดช้าจะดันหน้าเลื่อนลงตอนกำลังจะกดพอดี ให้จองที่ไว้ก่อน กดเล่นแล้วดูที่ปุ่ม"],
+  ["Images, ads, embeds, banners. Matters on phones too.", "รูป โฆษณา สิ่งที่ฝังมา แบนเนอร์ สำคัญบนมือถือไม่แพ้กัน"],
+  `<img src="photo.jpg" width="1200" height="800">
+
+img { width: 100%; height: auto }
+/* the browser keeps a 3:2 gap */`,'https://web.dev/articles/cls'],
+['status','usable',"Always say what’s happening",
+  ["Every press deserves an answer: working on it, done, or it failed. Silence makes people press again.", "ทุกการกดควรมีคำตอบ ว่ากำลังทำ เสร็จแล้ว หรือไม่สำเร็จ ถ้าเงียบคนจะกดซ้ำ"],
+  ["Saving, sending, loading, anything that takes time.", "การบันทึก การส่ง การโหลด ทุกอย่างที่ใช้เวลา"],
+  `submit.run(async () => {
+  await save();
+}); // saving, saved or failed`,'https://www.nngroup.com/articles/ten-usability-heuristics/'],
+['recognise','usable',"Recognise, don’t recall",
+  ["Picking from what you can see is easier than remembering a name. Show recent and likely choices.", "เลือกจากสิ่งที่เห็นง่ายกว่านึกชื่อเอง จึงควรแสดงตัวเลือกล่าสุดและที่น่าจะใช้"],
+  ["Search, pickers, menus, command palettes.", "ช่องค้นหา ตัวเลือก เมนู กล่องคำสั่ง"],
+  `input.onfocus = () =>
+  showList(recent);`,'https://www.nngroup.com/articles/recognition-and-recall/'],
+['disclose','usable',"Progressive disclosure",
+  ["Show what most people need and keep the rest one press away.", "แสดงสิ่งที่คนส่วนใหญ่ใช้ก่อน ที่เหลือเก็บไว้หลังการกดหนึ่งครั้ง"],
+  ["Settings, filters, long text, checkout.", "หน้าตั้งค่า ตัวกรอง ข้อความยาว หน้าชำระเงิน"],
+  `<details>
+  <summary>More options</summary>
+  …
+</details>`,'https://www.nngroup.com/articles/progressive-disclosure/'],
+['validate','usable',"Check at the right time",
+  ["Wait until someone leaves the field before saying it is wrong, then clear the message the moment it is fixed.", "รอให้ออกจากช่องก่อนแล้วค่อยบอกว่าผิด และเอาข้อความออกทันทีที่แก้ถูก"],
+  ["Email, phone, card number, any typed field.", "อีเมล เบอร์โทร เลขบัตร ทุกช่องที่ต้องพิมพ์"],
+  `input.onblur = check;
+input.oninput = () => {
+  if (showingError) check();
+};`,'https://baymard.com/blog/inline-form-validation'],
+['optimistic','usable',"Optimistic updates",
+  ["When it almost always works, show the result now and save behind the scenes. Put it back if it fails.", "ถ้าเกือบทุกครั้งสำเร็จ ให้แสดงผลเลยแล้วบันทึกอยู่เบื้องหลัง ถ้าพลาดค่อยคืนค่าเดิม"],
+  ["Likes, saves, adding to a cart. Not payments.", "ถูกใจ บันทึก หยิบใส่ตะกร้า แต่ไม่ใช้กับการจ่ายเงิน"],
+  `setLiked(true);
+try { await api.like(id) }
+catch { setLiked(false) }`,'https://simonhearne.com/2021/optimistic-ui-patterns'],
+['empty','usable',"Useful empty states",
+  ["An empty screen should say what goes here and how to start. Blank looks broken.", "หน้าว่างควรบอกว่าตรงนี้ไว้ใส่อะไรและเริ่มอย่างไร ถ้าว่างเฉย ๆ จะดูเหมือนเสีย"],
+  ["First use, no results, cleared lists.", "ใช้ครั้งแรก ค้นไม่เจอ รายการที่ล้างแล้ว"],
+  `<div class="feel-empty">
+  <b>Nothing saved yet</b>
+  <p>Tap the heart on a place.</p>
+  <button class="feel-btn">Find places</button>
+</div>`,'https://www.nngroup.com/articles/empty-state-interface-design/'],
+['colour','usable',"Never colour alone",
+  ["Some people can’t tell red from green. Add a word, an icon or a shape that says the same thing.", "บางคนแยกสีแดงกับเขียวไม่ออก ให้มีคำ ไอคอน หรือรูปทรงที่บอกเรื่องเดียวกันด้วย"],
+  ["Status, errors, charts, chosen items.", "สถานะ ข้อผิดพลาด กราฟ ตัวที่ถูกเลือก"],
+  `<span class="feel-status"
+  data-tone="bad">Stopped</span>`,'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html'],
+['contrast','usable',"Enough contrast",
+  ["Pale grey text looks calm on your screen and vanishes in the sun. Aim for 4.5 to 1 for normal text.", "ตัวหนังสือเทาอ่อนดูสบายบนจอเรา แต่หายไปกลางแดด ข้อความปกติควรได้อย่างน้อย 4.5 ต่อ 1"],
+  ["All text, most of all hints and captions.", "ข้อความทุกชนิด โดยเฉพาะคำใบ้และคำอธิบายใต้ภาพ"],
+  `.hint {
+  color: #5a5a55; /* 6.9 : 1 on white */
+}`,'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum'],
+['thumb','mobile','Thumb zone',
+  ["Most people steer a phone with one thumb. The bottom is easy to reach and the top corners are a stretch, so put the main action low.", "คนส่วนใหญ่ใช้นิ้วโป้งนิ้วเดียวคุมมือถือ ด้านล่างเอื้อมง่าย ส่วนมุมบนต้องยืดนิ้ว จึงควรวางปุ่มหลักไว้ล่าง"],
+  ["Main buttons, tab bars, search on tall phones.", "ปุ่มหลัก แถบเมนู ช่องค้นหาบนมือถือจอยาว"],
+  `.actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px;
+}`,'https://www.smashingmagazine.com/2016/09/the-thumb-zone-designing-for-mobile-users/'],
+['swipe','mobile','Gestures need a button too',
+  ["A swipe is fast once you know it, but nobody can see it. Keep a visible button that does the same thing. Drag the row, or press the dots.", "การปัดเร็วมากเมื่อรู้ว่ามี แต่ไม่มีใครมองเห็น จึงต้องมีปุ่มที่ทำเรื่องเดียวกันให้เห็นด้วย ลองลากแถวหรือกดจุดสามจุด"],
+  ["Mail lists, chats, to-dos. WCAG 2.2 also asks for a way without dragging.", "รายการอีเมล แชต งานที่ต้องทำ และ WCAG 2.2 ก็กำหนดให้มีทางเลือกที่ไม่ต้องลาก"],
+  `<li>
+  Lunch on Friday
+  <button aria-label="Actions">⋯</button>
+</li>
+<!-- swipe and button open the same actions -->`,'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html'],
+['bottomsheet','mobile','Sheets follow the finger',
+  ["A bottom sheet should move with your finger and close when you pull it down, not only through a small cross at the top.", "แผ่นจากด้านล่างควรขยับตามนิ้วและปิดเมื่อดึงลง ไม่ใช่ปิดได้แค่กากบาทเล็ก ๆ ด้านบน"],
+  ["Filters, share menus, details over a map. Keep a close button as well.", "ตัวกรอง เมนูแชร์ รายละเอียดบนแผนที่ และควรมีปุ่มปิดไว้ด้วย"],
+  `rubberDrag(sheet, {
+  axis: 'y', min: 0, max: sheet.offsetHeight,
+  onEnd: y => y > 80 && close(),
+});`,'https://www.nngroup.com/articles/bottom-sheet/'],
+['refresh','mobile','Pull to refresh',
+  ["Pulling a list down asks for something new. Show the pull, then the wait, then what arrived. Drag the list down.", "ดึงรายการลงคือการขอของใหม่ ให้เห็นทั้งตอนดึง ตอนรอ และสิ่งที่เข้ามา ลองลากรายการลง"],
+  ["Feeds, inboxes, order status.", "ฟีด กล่องข้อความ สถานะคำสั่งซื้อ"],
+  `.feed {
+  overflow-y: auto;
+  /* your own refresh, not the browser's */
+  overscroll-behavior-y: contain;
+}`,'https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior'],
+['safe','mobile','Safe areas',
+  ["Phones have rounded corners, a camera cutout and a home bar. Let colour run to the edge, but keep content clear of them.", "มือถือมีมุมโค้ง ช่องกล้อง และแถบโฮม ปล่อยให้สีเต็มขอบจอได้ แต่ต้องกันเนื้อหาให้พ้น"],
+  ["Full-screen pages, fixed headers and bottom bars.", "หน้าเต็มจอ ส่วนหัวและแถบล่างที่ตรึงไว้"],
+  `<meta name="viewport" content="width=device-width,
+  initial-scale=1, viewport-fit=cover">
+
+.bar {
+  padding-bottom: max(12px,
+    env(safe-area-inset-bottom));
+}`,'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/env'],
+['keypad','mobile','The right keyboard',
+  ["Asking for a number? Open the number pad. Its keys are bigger and there is nothing to switch. Type 0815 both ways.", "ถ้าขอตัวเลขก็เปิดแป้นตัวเลขให้เลย ปุ่มใหญ่กว่าและไม่ต้องสลับแป้น ลองพิมพ์ 0815 ทั้งสองแบบ"],
+  ["Phone numbers, codes, prices, email, search.", "เบอร์โทร รหัส ราคา อีเมล ช่องค้นหา"],
+  `<input type="tel" autocomplete="tel">
+<input inputmode="numeric"
+       autocomplete="one-time-code">
+<input type="email" autocomplete="email">`,'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode'],
+['peek','mobile','Let the next one peek',
+  ["If cards end exactly at the edge, the row looks finished. Show a slice of the next card and people know to swipe.", "ถ้าการ์ดจบพอดีขอบจอ แถวนั้นจะดูเหมือนหมดแล้ว ให้โผล่ใบถัดไปมานิดหนึ่ง คนจะรู้ว่าปัดต่อได้"],
+  ["Sideways rows, onboarding, photo strips.", "แถวที่เลื่อนข้าง หน้าแนะนำการใช้งาน แถบรูป"],
+  `.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 82%;  /* not 100% */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}`,'https://www.nngroup.com/articles/illusion-of-completeness/'],
+['hover','web','Hover is a bonus',
+  ["Hover can add emphasis, but never hide something behind it. Touch screens and keyboards have no hover. Try to find Delete.", "hover ใช้เสริมได้ แต่อย่าซ่อนของสำคัญไว้ข้างหลัง เพราะจอสัมผัสและคีย์บอร์ดไม่มี hover ลองหาปุ่มลบดู"],
+  ["Row actions, tooltips, image overlays.", "ปุ่มในแถว tooltip ข้อความบนรูป"],
+  `.actions { opacity: .7 }
+
+@media (hover: hover) {
+  .row:hover .actions { opacity: 1 }
+}`,'https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html'],
+['focus','web','Visible focus',
+  ["People who use the keyboard need to see where they are. Press play, or use Tab, and try to follow.", "คนที่ใช้คีย์บอร์ดต้องเห็นว่าตอนนี้อยู่ตรงไหน กดเล่นหรือใช้ปุ่ม Tab แล้วลองไล่ตามดู"],
+  ["Every link, button and field. :focus-visible keeps it away from mouse clicks.", "ทุกลิงก์ ปุ่ม และช่องกรอก ใช้ :focus-visible จะไม่ขึ้นตอนคลิกเมาส์"],
+  `:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* never: outline: none */`,'https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html'],
+['cursor','web','The cursor tells you',
+  ["The pointer changes before you click: a hand, a text bar, a grab, a stop sign. Move over each tile.", "เคอร์เซอร์บอกล่วงหน้าก่อนกด ว่ากดได้ พิมพ์ได้ ลากได้ หรือใช้ไม่ได้ ลองเลื่อนเมาส์ผ่านแต่ละช่อง"],
+  ["Drag handles, resizable panes, disabled buttons.", "ที่จับลาก แผงที่ปรับขนาดได้ ปุ่มที่ปิดอยู่"],
+  `.handle        { cursor: grab }
+.handle:active { cursor: grabbing }
+.divider       { cursor: col-resize }
+button:disabled { cursor: not-allowed }`,'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/cursor'],
+['measure','web','Comfortable line length',
+  ["On a wide screen, text that runs the full width makes your eye lose the next line. Stop at about 80 characters or fewer.", "บนจอกว้าง ถ้าปล่อยข้อความเต็มความกว้าง ตาจะหลงบรรทัด ควรหยุดที่ราว 80 ตัวอักษรหรือน้อยกว่า"],
+  ["Articles, docs, long descriptions.", "บทความ เอกสาร คำอธิบายยาว ๆ"],
+  `article {
+  max-width: 65ch;
+  line-height: 1.6;
+}`,'https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html'],
+['responsive','web','Reflow, don’t shrink',
+  ["Browser windows come in every width. Let columns fold so nothing is cut off or scrolls sideways. Drag the slider.", "หน้าต่างเบราว์เซอร์มีทุกขนาด ให้คอลัมน์พับลงเอง จะได้ไม่มีอะไรถูกตัดหรือต้องเลื่อนข้าง ลองลากแถบเลื่อน"],
+  ["Grids, dashboards, anything beside a sidebar.", "ตารางการ์ด แดชบอร์ด ทุกอย่างที่อยู่ข้าง sidebar"],
+  `.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}`,'https://www.w3.org/WAI/WCAG22/Understanding/reflow.html'],
+['url','web','The address remembers',
+  ["A view worth sharing deserves its own address, and Back should undo the last step. Switch tabs, then press Back.", "มุมมองที่น่าแชร์ควรมีที่อยู่ของตัวเอง และปุ่มย้อนกลับควรพากลับไปขั้นก่อน ลองสลับแท็บแล้วกดย้อนกลับ"],
+  ["Tabs, filters, search results, open items.", "แท็บ ตัวกรอง ผลค้นหา รายการที่เปิดอยู่"],
+  `tab.onclick = () => {
+  history.pushState({}, '', '?view=board');
+  show('board');
+};
+addEventListener('popstate', () => show(
+  new URLSearchParams(location.search).get('view')));`,'https://developer.mozilla.org/en-US/docs/Web/API/History_API'],
+['shortcuts','web',"Shortcuts for regulars",
+  ["Newcomers use the menu, regulars use the keyboard. Print the key next to the command so one becomes the other.", "คนใหม่ใช้เมนู คนประจำใช้คีย์บอร์ด เขียนปุ่มลัดไว้ข้างคำสั่ง แล้วคนใหม่จะค่อย ๆ กลายเป็นคนประจำ"],
+  ["Tools people open every day.", "เครื่องมือที่ใช้ทุกวัน"],
+  `<feel-palette hotkey="k">
+</feel-palette>
+<feel-search hotkey="/">…</feel-search>`,'https://www.nngroup.com/articles/ui-accelerators/'],
 ['duration','guide','How long should it take',
   ["Suggested length for each kind of movement. Longer than this starts to feel slow. The more often something is seen, the less it should move.", "ช่วงเวลาที่แนะนำของแต่ละชิ้นส่วน ยาวกว่านี้มักเริ่มรู้สึกหน่วง และยิ่งเจอบ่อยก็ควรขยับน้อยลง"],
   ["A starting point, not a rule.", "ใช้เป็นจุดเริ่มต้น ไม่ใช่กฎตายตัว"],

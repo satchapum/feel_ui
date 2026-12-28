@@ -39,7 +39,7 @@ npm i github:satchapum/feel_ui
 Code and options for every component are on the site, behind each “Code” button.
 
 - **Theme:** override the `--feel-*` variables at the top of `src/feel.css`. Dark mode follows `color-scheme: light dark`.
-- **Over photos:** put `class="feel-glass"` on the box and everything inside turns to dark glass.
+- **Over photos:** put `class="feel-glass"` on the box and the surfaces inside turn to frosted glass, light or dark to match `color-scheme`.
 - **Language:** built-in labels are English, or Thai under `lang="th"`.
 - **Motion:** everything follows `prefers-reduced-motion`.
 
@@ -48,15 +48,16 @@ Code and options for every component are on the site, behind each “Code” but
 | Path | What |
 | --- | --- |
 | `src/` | The library: `feel.css`, `motion.js` (functions), `toast.js`, `elements/` (custom elements) |
-| `site/` | The showcase: `components.js` and `principles.js` hold the content, `demos.js` the principle demos |
+| `site/` | The showcase: `components*.js` and `principles.js` hold the content, `demos*.js` the principle demos |
 | `test/` | Browser tests with Playwright |
 
-To add a component, add it to `src/`, export it from `src/index.js`, then add an entry to `site/components.js`.
+To add a component, add it to `src/`, export it from `src/index.js`, then add an entry to `site/components-more.js` with the principles it uses in `from`.
 The code shown on the site is taken from that entry, so it always matches the demo.
 
 ## Limits / ข้อจำกัด
 
-- `feel-menu` is positioned inside its parent, so a parent with `overflow: hidden` clips it.
+- `feel-menu`, `feel-popover`, `feel-combobox` and `feel-tip` are positioned inside their parent, so a parent with `overflow: hidden` clips them.
+- `feel-select` shows a styled list only in browsers with customizable select. Others show their own list.
 - `feel-upload` only collects files. Sending them is up to you.
 - Exit animations of dialogs and the accordion need a recent browser. Older ones open and close without them.
 

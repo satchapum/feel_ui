@@ -1,5 +1,5 @@
 import { Base, define, make, say, uid } from '../base.js';
-import { reducedMotion, shake } from '../motion.js';
+import { ease, pulse, reducedMotion, shake } from '../motion.js';
 
 /**
  * สลับไอคอนสองตัวด้วยการจางและเบลอ ใส่ลูกสองตัว ตัวที่สองแสดงเมื่อมี attribute "on"
@@ -53,6 +53,7 @@ export class FeelField extends Base {
     this.#input.setAttribute('aria-invalid', 'true');
     this.#input.setAttribute('aria-describedby', this.#msg.id);
     shake(this.#input);
+    this.#msg.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(-6px)', 'none'] }, { duration: 220, easing: ease.out });
   }
   clearError() {
     this.#msg.textContent = '';
@@ -68,7 +69,7 @@ define('feel-field', FeelField);
  */
 export class FeelSteps extends Base {
   static observedAttributes = ['value', 'max', 'remaining-label', 'complete-label'];
-  #bar; #text;
+  #track; #bar; #text;
   get max() { return Math.max(1, Number(this.getAttribute('max')) || 1); }
   set max(v) { this.setAttribute('max', v); }
   get value() { return Math.min(this.max, Math.max(0, Number(this.getAttribute('value')) || 0)); }
@@ -77,6 +78,7 @@ export class FeelSteps extends Base {
     if (!this.#bar) {
       const track = make('span', 'feel-steps__track');
       track.append(this.#bar = make('span', 'feel-steps__bar'));
+      this.#track = track;
       this.append(track, this.#text = make('span', 'feel-steps__text'));
       this.setAttribute('role', 'progressbar');
       this.setAttribute('aria-valuemin', '0');
@@ -91,7 +93,12 @@ export class FeelSteps extends Base {
       ? (this.getAttribute('remaining-label') ?? say(this, left === 1 ? '{n} step left' : '{n} steps left', 'เหลืออีก {n} ขั้น')).replace('{n}', left)
       : this.getAttribute('complete-label') ?? say(this, 'All done', 'ครบแล้ว');
     this.#bar.style.transform = `scaleX(${this.value / this.max})`;
+    const was = this.#text.textContent;
     this.#text.textContent = text;
+    if (was && was !== text) {
+      this.#text.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(6px)', 'none'] }, { duration: 220, easing: ease.out });
+      if (!left) pulse(this.#track, { size: 8 }); // ถึงเส้นชัย
+    }
     this.setAttribute('aria-valuemax', this.max);
     this.setAttribute('aria-valuenow', this.value);
     this.setAttribute('aria-valuetext', text);

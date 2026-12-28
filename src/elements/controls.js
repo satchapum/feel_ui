@@ -1,5 +1,5 @@
 import { Base, define, emit, ICON, make, say, svg } from '../base.js';
-import { ease, reducedMotion } from '../motion.js';
+import { draw, ease, flip, pop, reducedMotion, shake } from '../motion.js';
 
 const iconButton = (icon, label, className = 'feel-round') => {
   const b = make('button', className, { type: 'button', 'aria-label': label });
@@ -47,6 +47,8 @@ export class FeelSegmented extends Base {
   #pick(b) {
     if (b.value === this.value) return;
     this.value = b.value;
+    const icon = b.querySelector('svg');
+    if (icon) pop(icon);
     emit(this, 'feel-change', { value: b.value });
   }
   #place(animate) {
@@ -107,7 +109,7 @@ export class FeelStepper extends Base {
   #step(by) {
     const before = this.value;
     this.value = before + by;
-    if (this.value === before) return;
+    if (this.value === before) { if (!reducedMotion()) shake(this.#num, { distance: 4 }); return; } // สุดทางแล้ว
     if (!reducedMotion()) this.#num.animate({ transform: [`translateY(${by * 10}px)`, 'none'], opacity: [0, 1] }, { duration: 200, easing: ease.out });
     emit(this, 'feel-change', { value: this.value });
   }
@@ -134,7 +136,11 @@ export class FeelPages extends Base {
   attributeChangedCallback() { if (this.isConnected) this.#render(); }
   #go(p, focus) {
     if (p < 1 || p > this.total || p === this.page) return;
+    const was = this.querySelector('[aria-current]').getBoundingClientRect().left;
     this.page = p;
+    // พื้นของหน้าปัจจุบันเลื่อนจากเลขเดิมไปเลขใหม่
+    const on = this.querySelector('[aria-current]'), by = was - on.getBoundingClientRect().left;
+    if (!reducedMotion()) on.animate({ transform: [`translateX(${by}px)`, 'none'] }, { duration: 300, easing: ease.out, pseudoElement: '::before' });
     (this.querySelector(`[data-k="${focus}"]`) ?? this.querySelector('[aria-current]')).focus();
     emit(this, 'feel-change', { page: p });
   }
@@ -163,7 +169,7 @@ define('feel-pages', FeelPages);
 
 /** ช่องรหัสยืนยัน วางรหัสที่มีเว้นวรรคได้ ครบแล้วส่ง "feel-complete" <feel-code length="6"></feel-code> */
 export class FeelCode extends Base {
-  #input; #cells;
+  #input; #cells; #last = '';
   get length() { return Number(this.getAttribute('length')) || 6; }
   get value() { return this.#input?.value ?? ''; }
   set value(v) { this.#input.value = v; this.#draw(); }
@@ -174,7 +180,7 @@ export class FeelCode extends Base {
       'aria-label': this.getAttribute('aria-label') ?? say(this, `${this.length}-digit code`, `รหัส ${this.length} หลัก`),
     });
     this.#cells = Array.from({ length: this.length }, () => make('span', 'feel-code__cell', { 'aria-hidden': 'true' }));
-    input.value = this.getAttribute('value') ?? '';
+    input.value = this.#last = this.getAttribute('value') ?? '';
     this.append(input, ...this.#cells);
     input.addEventListener('input', () => {
       this.#draw();
@@ -184,10 +190,13 @@ export class FeelCode extends Base {
   }
   #draw() {
     const v = this.#input.value = this.#input.value.replace(/\D/g, '').slice(0, this.length);
+    let fresh = 0; // วางหลายหลักพร้อมกันจะเด้งไล่กันไป
     this.#cells.forEach((c, i) => {
       c.textContent = v[i] ?? '';
+      if (v[i] && v[i] !== this.#last[i]) pop(c, { from: 0.85, delay: fresh++ * 40 });
       c.toggleAttribute('data-next', i === Math.min(v.length, this.length - 1));
     });
+    this.#last = v;
   }
 }
 define('feel-code', FeelCode);
@@ -195,7 +204,9 @@ define('feel-code', FeelCode);
 /** ช่องใส่แท็ก Enter หรือจุลภาคเพื่อเพิ่ม Backspace เพื่อลบ <feel-tags value="Swift,Glass"></feel-tags> */
 export class FeelTags extends Base {
   #input;
-  get values() { return [...this.querySelectorAll('.feel-tag')].map(t => t.dataset.value); }
+  // ไม่นับตัวที่กำลังจางออก
+  get #tags() { return [...this.querySelectorAll('.feel-tag:not([inert])')]; }
+  get values() { return this.#tags.map(t => t.dataset.value); }
   connectedCallback() {
     if (this.#input) return;
     this.#input = make('input', '', {
@@ -207,13 +218,15 @@ export class FeelTags extends Base {
     this.#input.addEventListener('keydown', e => {
       if (e.isComposing) return;
       if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); this.#add(this.#input.value); this.#input.value = ''; }
-      else if (e.key === 'Backspace' && !this.#input.value) this.#remove([...this.querySelectorAll('.feel-tag')].at(-1));
+      else if (e.key === 'Backspace' && !this.#input.value) this.#remove(this.#tags.at(-1));
     });
     this.addEventListener('click', e => { if (e.target === this) this.#input.focus(); });
   }
   #add(text, tell = true) {
     const v = text.trim();
-    if (!v || this.values.includes(v)) return;
+    if (!v) return;
+    const same = this.#tags.find(t => t.dataset.value === v);
+    if (same) { if (tell) pop(same, { from: 0.9 }); return; } // มีอยู่แล้ว ชี้ให้เห็นตัวเดิม
     const tag = make('span', 'feel-tag', { 'data-value': v });
     const x = iconButton('close', `${say(this, 'Remove', 'ลบ')} ${v}`, 'feel-tag__x feel-hit');
     x.onclick = () => { this.#remove(tag); this.#input.focus(); };
@@ -223,7 +236,17 @@ export class FeelTags extends Base {
     tag.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'scale(.8)', 'none'] }, { duration: 200, easing: ease.out });
     emit(this, 'feel-change', { values: this.values });
   }
-  #remove(tag) { if (!tag) return; tag.remove(); emit(this, 'feel-change', { values: this.values }); }
+  #remove(tag) {
+    if (!tag) return;
+    const { offsetLeft, offsetTop } = tag;
+    // ตัวที่ลบหดหายอยู่กับที่ ส่วนตัวที่เหลือเลื่อนมาปิดช่องว่าง
+    flip(this.#tags.filter(t => t !== tag), () => {
+      tag.inert = true;
+      tag.style.cssText = `position:absolute;left:${offsetLeft}px;top:${offsetTop}px`;
+    });
+    tag.animate({ opacity: [1, 0], scale: [1, reducedMotion() ? 1 : 0.8] }, { duration: 150, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => tag.remove());
+    emit(this, 'feel-change', { values: this.values });
+  }
 }
 define('feel-tags', FeelTags);
 
@@ -244,6 +267,7 @@ export class FeelCopy extends Base {
       try { await navigator.clipboard.writeText(this.querySelector('code').textContent); } catch { ok = false; }
       if (!ok) getSelection().selectAllChildren(this.querySelector('code')); // คัดลอกไม่ได้ เลือกข้อความไว้ให้
       swap.on = ok;
+      if (ok) draw(swap.lastChild, { delay: 80 });
       live.textContent = ok ? say(this, 'Copied', 'คัดลอกแล้ว') : say(this, 'Selected, copy it yourself', 'เลือกข้อความให้แล้ว คัดลอกเองได้เลย');
       clearTimeout(timer);
       timer = setTimeout(() => { swap.on = false; live.textContent = ''; }, 1500);

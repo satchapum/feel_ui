@@ -1,13 +1,13 @@
+/* ทั้งเว็บใช้พื้นเรียบสีเดียว พื้นผิวแบบเดียว และสีเน้นสีเดียว สลับโทนที่ data-tone */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#f1f1ee, #161615); --ink: var(--feel-text); --soft: var(--feel-soft); --line: var(--feel-line);
+  color-scheme: light;
+  --bg: light-dark(#f5f5f3, #161616); --ink: var(--feel-text); --soft: var(--feel-soft); --line: var(--feel-line);
 }
-:root[data-theme=light] { color-scheme: light }
-:root[data-theme=dark] { color-scheme: dark }
+:root[data-tone=dark] { color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 [hidden] { display: none !important }
-html { scroll-behavior: smooth }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Geist, Anuphan, "Helvetica Neue", "Noto Sans Thai", Thonburi, sans-serif; overflow-x: clip }
+html { scroll-behavior: smooth; background: var(--bg) }
+body { margin: 0; color: var(--ink); font: 16px/1.55 Geist, Anuphan, "Helvetica Neue", "Noto Sans Thai", Thonburi, sans-serif; overflow-x: clip }
 :lang(th) { line-height: 1.7 }
 h1, h2, h3, p { margin: 0; font-weight: inherit }
 a { color: inherit; text-underline-offset: 3px }
@@ -25,11 +25,15 @@ header > * { pointer-events: auto }
 #nav a:hover { background: color-mix(in srgb, currentColor 6%, transparent) }
 #lang button { padding: 0 12px }
 
-#components { max-width: 1272px; margin: auto; padding: clamp(32px, 6vw, 80px) 16px 96px; scroll-margin-top: 72px }
-h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.1; letter-spacing: -.03em; font-weight: 550; text-wrap: balance }
-:lang(th) h1 { line-height: 1.35; letter-spacing: 0 }
-#lead { max-width: 56ch; margin: 14px 0 24px; color: var(--soft); font-size: 17px }
-#q { width: min(100%, 320px); border: 0; border-radius: 99px; padding-inline: 20px; box-shadow: var(--feel-shadow) }
+main > section { max-width: 1272px; margin: auto; padding: clamp(32px, 6vw, 80px) 16px 64px; scroll-margin-top: 56px }
+.prefs { display: flex; gap: 8px }:is(#tone, #find) { min-width: 48px; height: 48px; padding: 0 }
+h1, h2 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.1; letter-spacing: -.03em; font-weight: 550; text-wrap: balance }
+:lang(th) :is(h1, h2) { line-height: 1.35; letter-spacing: 0 }
+.lead { max-width: 56ch; margin: 14px 0 24px; color: var(--soft); font-size: 17px }
+#q { border: 0; box-shadow: var(--feel-shadow) }
+.tools { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: center }.tools feel-search { width: min(100%, 300px) }
+.kinds { display: flex; gap: 8px; max-width: calc(100% + 32px); margin: -12px -16px; padding: 12px 16px; overflow-x: auto; scrollbar-width: none }.kinds .feel-chip { flex: none; gap: 0 }.kinds small { margin-left: 7px; font-size: 14px; color: var(--soft) }.kinds :checked ~ small { color: inherit }
+.skip { position: fixed; z-index: 99; left: 16px; top: 12px; text-decoration: none }.skip:not(:focus) { transform: translateY(-80px) }
 #none { margin-top: 32px }#none a { display: inline-block; padding: 8px 6px }
 
 /* ผนัง component: ไม่มีกรอบ ปล่อยให้ชิ้นส่วนเป็นตัวเอก */
@@ -38,7 +42,7 @@ h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.1; letter-spacing: -.03
 article { scroll-margin: 90px }
 .demo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center }
 .demo > p { flex-basis: 100%; min-height: 25px; text-align: center; color: var(--soft) }
-.demo > :is(feel-table, feel-carousel, feel-tags, feel-copy, feel-steps, feel-upload, form, .photo, .rail, .todo, .feel-surface), .demo > div:has(> .feel-accordion) { width: 100% }
+.demo > :is(feel-tabs, feel-combobox, feel-swipe, feel-search, feel-alert, feel-reorder, feel-compare, feel-password, feel-wizard, feel-dual, feel-grow, feel-more, .feel-timeline, .feel-choice, .feel-tree, .feel-empty, .reader, feel-table, feel-carousel, feel-tags, feel-copy, feel-steps, feel-upload, form, .photo, .rail, .todo, .feel-surface), .demo > div:has(> .feel-accordion) { width: 100% }
 .demo form:not([method]) { display: grid; gap: 4px }
 .demo feel-number { flex-basis: 100%; text-align: center }
 .demo small { color: var(--soft); font-size: 14px }
@@ -52,7 +56,7 @@ article { scroll-margin: 90px }
 .cap { display: flex; justify-content: center; gap: 8px; width: 100%; min-height: 44px; align-items: center; margin-top: 6px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--soft); font: inherit; font-size: 14px; cursor: pointer }
 .cap span + span { color: var(--feel-accent); font-weight: 500 }
 .cap:hover span:first-child { color: var(--ink) }
-.photo { display: grid; place-items: end center; aspect-ratio: 3 / 2; padding: 12px; border-radius: 24px; background: url(img/dusk.jpg) 60% 60% / cover }
+.photo { --feel-accent: var(--feel-text); display: grid; place-items: end center; aspect-ratio: 3 / 2; padding: 12px; border-radius: 24px; background: url(img/dusk.jpg) 60% 60% / cover }
 .photo feel-segmented { border-radius: 26px }.photo .feel-segmented__thumb { border-radius: 22px }
 .photo feel-segmented > button { flex-direction: column; gap: 2px; min-width: 76px; min-height: 52px; padding: 0 8px; font-size: 13px }
 .member { width: 250px; height: 156px; padding: 20px; border-radius: 22px; color: #fff; font-size: 18px; font-weight: 550; background: url(img/dusk.jpg) 70% 20% / 300% }
@@ -64,67 +68,78 @@ article { scroll-margin: 90px }
 .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
 .todo li { padding: 11px 18px; border-radius: 99px; background: var(--feel-surface); box-shadow: var(--feel-shadow) }
 .target { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 26px; background: var(--feel-surface); box-shadow: var(--feel-shadow); font-weight: 550 }
+.demo:has(> .feel-chips) .feel-chips, .feel-swatches { justify-content: center }
+.demo .feel-timeline { max-width: 230px }.demo .feel-select { width: 170px }.demo feel-wizard label { display: grid; gap: 4px; font-weight: 500 }.demo feel-wizard section { min-height: 78px }
+.demo [data-pop] { display: grid; gap: 12px }.demo:has(.feel-status) { gap: 12px 24px }.demo:has(> feel-tip) { gap: 4px }
+.reader { height: 190px; padding: 18px; overflow-y: auto; border-radius: 24px; background: var(--feel-surface); box-shadow: var(--feel-shadow) }.reader p { margin-bottom: 14px }
 .tries { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }.tries .feel-btn { padding-inline: 15px }
 
-/* หลักการ: แผ่นกระจกใสบนภาพ ด้านซ้ายและล่างจางเป็นดำให้อ่านง่าย */
-#principles { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100svh; padding: 84px max(16px, 3vw) 40px; overflow: hidden; background: #111 }
-.scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50% }
-#dusk { opacity: 0; transition: opacity .8s }#dusk.on { opacity: 1 }
-.glass { position: relative; display: grid; grid-template-columns: 290px minmax(0, 1fr); width: 100%; max-width: 1180px; height: min(720px, 100svh - 124px); min-height: 600px; border-radius: 34px; overflow: hidden;
-  background: linear-gradient(90deg, #0a0a0a 0, #0a0a0a 238px, transparent 370px), linear-gradient(0deg, #0a0a0a 0, #0a0a0a 178px, transparent 330px), rgb(255 255 255 / .04);
-  box-shadow: 0 40px 90px rgb(0 0 0 / .45), 0 6px 20px rgb(0 0 0 / .3) }
-/* ขอบกระจก สว่างด้านบนซ้ายและล่างขวา */
-.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(135deg, rgb(255 255 255 / .55), rgb(255 255 255 / .12) 35%, rgb(255 255 255 / .16) 65%, rgb(255 255 255 / .6)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
-.index { display: flex; flex-direction: column; min-height: 0; padding: 26px 0 0 14px }
-h2 { font-size: 22px; font-weight: 550; letter-spacing: -.01em }
-.index h2 { padding: 0 14px 10px }
-#index { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 24px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .25) transparent; width: 236px }
+/* หลักการ: กรอบเส้นบางบนพื้นเดียวกับทั้งเว็บ */
+.panel { scroll-margin-top: 80px; position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr); height: min(700px, 100svh - 100px); min-height: 600px; border-radius: 34px; overflow: hidden; border: 1px solid var(--line) }
+.index { position: relative; flex: 1; margin-top: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 24px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent }
 #index p { padding: 18px 14px 6px; font-size: 14px; color: var(--soft) }
 #index a { display: flex; align-items: center; min-height: 38px; padding: 4px 14px; border-radius: 14px; text-decoration: none; font-size: 15px; line-height: 1.35 }
-#index a:not([aria-current]):hover { background: rgb(255 255 255 / .09) }
-#index [aria-current] { background: #fff; color: #111; font-weight: 550 }
+#index a:not([aria-current]):hover { background: color-mix(in srgb, currentColor 6%, transparent) }
+#index [aria-current] { background: color-mix(in srgb, var(--feel-accent) 13%, transparent); color: var(--feel-accent); font-weight: 550 }
 .view { display: flex; flex-direction: column; min-height: 0; padding: 24px 32px 24px 60px }
 .stage { flex: 1; display: grid; place-items: center; align-content: center; position: relative; width: 100%; max-width: 460px; max-height: 300px; margin: auto; line-height: 1.45 }
-.code { flex: 1; margin: 12px 0 20px; padding: 18px; overflow: auto; border-radius: 20px; background: rgb(8 8 8 / .82); box-shadow: var(--feel-shadow) }
+.code { flex: 1; margin: 12px 0 20px; padding: 18px; overflow: auto; border-radius: 20px; background: var(--feel-surface); box-shadow: var(--feel-shadow) }
 .say { display: grid; gap: 4px; max-width: 68ch; min-height: 136px; align-content: end }
 .say h3 { font-size: 30px; line-height: 1.2; letter-spacing: -.02em; font-weight: 550 }
 #puse a { display: inline-block; padding: 4px 8px 4px 0 }
 .controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 14px }
 .controls > :first-child { justify-self: start }.controls > :last-child { justify-self: end }.player { grid-column: 2; display: flex; gap: 10px; align-items: center }#showcode { grid-column: 3 }
-.play { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 99px; background: #fff; color: #111; cursor: pointer; transition: transform .16s var(--feel-out), opacity .2s }
+.play { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 99px; background: var(--feel-primary); color: var(--feel-on-primary); cursor: pointer; transition: transform .16s var(--feel-out), opacity .2s }
 .play svg { width: 26px; height: 26px }.play:active { transform: scale(.94) }.play:disabled { opacity: .3; cursor: default }
 
 /* ชิ้นส่วนที่ใช้ในเดโมหลักการ */
-.stage { --panel: var(--feel-surface); --pick: #1670e3; --hot: #fff; --hotText: var(--feel-danger-text); --bg: rgb(255 255 255 / .08); --fill: #fff; --onfill: #111 }
-.ball { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, #e9e6e0 45%, #a8a198); box-shadow: 0 6px 18px rgb(0 0 0 / .3) }
-.floor { position: absolute; inset: auto 0 34px; height: 1.5px; background: rgb(255 255 255 / .6) }
-.pn { background: rgb(14 14 14 / .62); color: #fff; border-radius: 20px; padding: 14px; box-shadow: var(--feel-shadow); -webkit-backdrop-filter: var(--feel-blur); backdrop-filter: var(--feel-blur); font: inherit }
-.stage .feel-btn--quiet, .stage [data-menu] { background: rgb(14 14 14 / .62) }
-.pn .feel-btn--quiet { background: rgb(255 255 255 / .16) }
+.stage { --panel: var(--feel-surface); --pick: #1670e3; --hot: var(--feel-accent); --hotText: var(--feel-danger-text); --bg: color-mix(in srgb, var(--ink) 5%, transparent); --fill: var(--feel-primary); --onfill: var(--feel-on-primary) }
+.ball { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #7db8ff, #1670e3 62%); box-shadow: 0 6px 16px rgb(0 0 0 / .18) }
+.floor { position: absolute; inset: auto 0 34px; height: 1.5px; background: var(--soft) }
+.pn { background: var(--feel-surface); color: var(--ink); border-radius: 20px; padding: 14px; box-shadow: var(--feel-shadow); -webkit-backdrop-filter: var(--feel-blur); backdrop-filter: var(--feel-blur); font: inherit }
+.pn .feel-btn--quiet { background: color-mix(in srgb, var(--ink) 8%, transparent) }
 .f { height: 44px; width: 100%; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: inherit; font: inherit }
-.note { position: absolute; bottom: -10px; left: 50%; translate: -50%; width: max-content; max-width: 100%; padding: 4px 14px; border-radius: 99px; text-align: center; font-size: 14px; background: rgb(14 14 14 / .72) }
+.note { position: absolute; bottom: -10px; left: 50%; translate: -50%; width: max-content; max-width: 100%; padding: 4px 14px; border-radius: 99px; text-align: center; font-size: 14px; background: var(--feel-surface) }
 .note:empty { display: none }
-.sk { display: inline-block; height: 12px; border-radius: 6px; background: rgb(255 255 255 / .2) }
+.sk { display: inline-block; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 14%, transparent) }
 .col { display: flex; flex-direction: column; gap: 10px }.rw { display: flex; gap: 10px; align-items: center }
-.stage button { color: inherit; font-family: inherit }.stage .feel-btn { color: var(--feel-on-primary) }.stage .feel-btn--quiet, .stage .feel-btn--danger { color: #fff }
+.stage button { color: inherit; font-family: inherit }.stage .feel-btn { color: var(--feel-on-primary) }.stage .feel-btn--quiet { color: var(--ink) }.stage .feel-btn--danger { color: #fff }
 .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none }
 .stage .feel-toasts { position: absolute; bottom: -8px }
-.dur { display: grid; gap: 14px; width: 100%; padding: 20px }.dur div { display: grid; grid-template-columns: 1fr auto; gap: 4px }.dur i { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 8px; background: rgb(255 255 255 / .16) }.dur b { position: absolute; inset-block: 0; border-radius: 8px; background: #fff }
+.dur { display: grid; gap: 14px; width: 100%; padding: 20px }.dur div { display: grid; grid-template-columns: 1fr auto; gap: 4px }.dur i { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 8px; background: var(--line) }.dur b { position: absolute; inset-block: 0; border-radius: 8px; background: var(--feel-accent) }
+
+.browse { display: flex; flex-direction: column; min-height: 0 }
+#side { align-self: flex-start; margin: 16px 0 0 14px }#side button { padding: 0 15px }
+.name { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center }
+
+/* กรอบมือถือและหน้าต่างเบราว์เซอร์ในเดโม */
+.phone, .browser { position: relative; overflow: hidden; background: light-dark(#fbfbf9, #202020); box-shadow: 0 0 0 .5px rgb(0 0 0 / .15), 0 14px 36px rgb(0 0 0 / .16) }
+.phone { width: 158px; height: 262px; margin-bottom: 36px; border-radius: 30px; border: 5px solid light-dark(#22221f, #050505); font-size: 14px }
+.phone .feel-btn { min-height: 44px; padding: 0 14px; font-size: 14px }
+.browser { width: 100%; height: 250px; border-radius: 18px; font-size: 15px }
+.url { display: flex; gap: 8px; align-items: center; height: 44px; padding: 0 12px 0 2px; border-bottom: 1px solid var(--line) }
+.url button, .rowbtn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer }
+.url span { flex: 1; padding: 4px 14px; border-radius: 99px; background: var(--bg); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.touch { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: color-mix(in srgb, var(--feel-accent) 45%, transparent); border: 2px solid var(--feel-accent); pointer-events: none }
+.tap-row { position: relative; overflow: hidden; border-radius: 16px }
+.tap-row > div:last-child { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 16px; border-radius: 16px; background: light-dark(#fff, #2a2a2a); touch-action: pan-y; user-select: none; -webkit-user-select: none }
+.tap-row > div:first-child { position: absolute; inset: 1px 1px 1px 40%; display: flex; justify-content: flex-end }.tap-row > div:first-child button { width: 90px; padding-left: 16px; border-radius: 0 15px 15px 0; border: 0; background: var(--feel-danger); color: #fff; font-weight: 550; cursor: pointer }
+.keys { display: grid; gap: 4px }.keys button { min-width: 0; padding: 0; border: 0; border-radius: 6px; background: light-dark(#fff, #3a3a3a); box-shadow: 0 1px 1px rgb(0 0 0 / .2); cursor: pointer }
 
 footer { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; padding: 28px max(16px, calc((100vw - 1240px) / 2)); font-size: 15px; color: var(--soft) }
 footer a { display: inline-block; padding: 6px 0; margin-right: 20px }
 
-.shead { display: flex; justify-content: space-between; align-items: center }.shead h2 { font-size: 24px }
+.shead { display: flex; justify-content: space-between; align-items: center }.shead h2 { font-size: 24px; letter-spacing: -.01em }
 #sheet > p { margin-top: 6px }#sheet pre { margin: 18px 0 14px; padding: 16px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 6%, transparent) }
-dl { margin: 20px 0 }dt { margin-top: 12px }dd { margin: 2px 0 0; color: var(--soft) }#sfrom a { display: inline-block; padding: 4px 6px }
+dl { margin: 20px 0 }dt { margin-top: 12px }dd { margin: 2px 0 0; color: var(--soft) }#sfromh { margin: 24px 0 6px; font-weight: 550 }#sfrom { display: grid; margin: 0 -12px }#sfrom a { display: grid; padding: 10px 12px; border-radius: 14px; text-decoration: none; transition: background .15s }#sfrom a:hover { background: color-mix(in srgb, currentColor 6%, transparent) }#sfrom b { font-weight: 550; color: var(--feel-accent) }#sfrom span { color: var(--soft); font-size: 15px }
 
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto }#dusk { transition: none } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
 @media (max-width: 860px) {
-  #principles { padding: 72px 8px 16px }
-  .glass { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; border-radius: 28px; background: linear-gradient(180deg, transparent 0, transparent 250px, #0a0a0a 400px), rgb(255 255 255 / .04) }
+  .panel { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; border-radius: 28px }
   .view { order: -1; padding: 24px 16px 16px }
   .stage { flex: none; height: 280px; margin-bottom: 40px }.code { flex: none; height: 296px; margin: 0 0 24px }
   .controls { grid-template-columns: 1fr auto; row-gap: 16px }.player { grid-column: 1 / -1; grid-row: 1; justify-self: center }#showcode { grid-column: 2 }
-  .index { padding: 8px 6px 0 }#index { width: auto; display: grid; grid-template-columns: 1fr 1fr; overflow: visible }#index p { grid-column: 1 / -1 }#index a { min-height: 44px }
+  .index { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; padding: 0 6px 16px }#index p { grid-column: 1 / -1 }#index a { min-height: 44px }
 }
-@media (max-width: 480px) { header { padding: 8px }.logo { padding: 0 12px }#nav a { padding: 0 11px; font-size: 15px }#lang button { padding: 0 9px; font-size: 15px } }
+@media (max-width: 480px) { header { padding: 8px }.logo { display: none }#nav a { padding: 0 13px; font-size: 15px }#lang button { padding: 0 10px; font-size: 15px } }
+@media (max-width: 480px) { .prefs { gap: 4px }#find { display: none } }

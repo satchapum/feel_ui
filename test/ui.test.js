@@ -28,7 +28,7 @@ const text = (locator, value) => locator.filter({ hasText: value }).waitFor({ ti
 describe('feel ui', { concurrency: 4 }, () => {
   ui('ทุกหลักการมีเดโม ลิงก์ภายในถูกต้อง และแปลครบ', async page => {
     const r = await page.evaluate(async () => {
-      const { PRINCIPLES } = await import('/site/principles.js'), { DEMOS } = await import('/site/demos.js'), { COMPONENTS } = await import('/site/components.js');
+      const { PRINCIPLES } = await import('/site/principles.js'), DEMOS = { ...(await import('/site/demos.js')).DEMOS, ...(await import('/site/demos-platform.js')).PLATFORM_DEMOS, ...(await import('/site/demos-more.js')).MORE_DEMOS }, { COMPONENTS } = await import('/site/components.js');
       const ids = new Set([...PRINCIPLES.map(p => p[0]), ...COMPONENTS.map(c => c.id)]);
       const thai = /[\u0e00-\u0e7f]/, pair = ([en, th]) => en && th && !thai.test(en);
       return {
@@ -59,7 +59,7 @@ describe('feel ui', { concurrency: 4 }, () => {
       }
       return { bad, seen: new Set(seen).size };
     }, lang);
-    assert.deepEqual(r, { bad: [], seen: 37 });
+    assert.deepEqual(r, { bad: [], seen: 67 });
     await page.waitForTimeout(1500);
   });
 
@@ -71,6 +71,70 @@ describe('feel ui', { concurrency: 4 }, () => {
     await page.reload();
     assert.equal(await page.getAttribute('html', 'lang'), 'th');
     assert.match(await page.locator('#c-calendar .feel-calendar__head').innerText(), /2570/);
+  });
+
+  ui('กรองฝั่งมือถือและเว็บ: รายการ ปุ่มถัดไป และลิงก์ข้ามฝั่ง', async page => {
+    const ids = () => page.$$eval('#index a', a => a.map(e => e.hash.slice(1)));
+    await page.click('#side [value=mobile]');
+    let now = await ids();
+    assert.ok(now.includes('thumb') && now.includes('squash') && !now.includes('hover') && !now.includes('frequency'));
+    await page.click('#index a[href="#peek"]');
+    await text(page.locator('#pside'), 'Mobile');
+    await page.click('#next');
+    assert.equal(await page.innerText('#pname'), 'How long should it take');
+    await page.click('#index a[href="#peek"]');
+    await page.click('#side [value=web]');
+    now = await ids();
+    assert.ok(now.includes('hover') && !now.includes('peek'));
+    assert.equal(await page.innerText('#pname'), 'Hover is a bonus');
+    await page.goto(`${url}#thumb`);
+    await text(page.locator('#pname'), 'Thumb zone');
+    assert.equal(await page.getAttribute('#side', 'value'), 'all');
+  });
+
+  ui('เดโมฝั่งมือถือและเว็บ: ปัด ดึงแผ่น พิมพ์แป้นตัวเลข และย้อนกลับ', async page => {
+    const stage = page.locator('#stage'), go = async id => { await page.goto(`${url}#${id}`); await page.waitForTimeout(250); };
+    const drag = async (sel, dx, dy) => {
+      const b = await stage.locator(sel).first().boundingBox(), x = b.x + b.width * .4, y = b.y + Math.min(20, b.height / 2);
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 6 }); await page.mouse.up();
+    };
+    await go('swipe');
+    await page.waitForTimeout(900);
+    const rows = await stage.locator('.tap-row').count();
+    await drag('.tap-row > div:last-child', -90, 0);
+    await page.waitForTimeout(400);
+    await stage.locator('.tap-row button', { hasText: 'Delete' }).first().click();
+    assert.equal(await stage.locator('.tap-row').count(), rows - 1);
+    await go('bottomsheet');
+    await page.waitForTimeout(1800);
+    await drag('.sheet', 0, 130);
+    await stage.locator('.sheet[data-shut]').waitFor({ state: 'attached' });
+    await go('keypad');
+    for (const k of '0815') await stage.locator('.keys button', { hasText: k }).first().click();
+    assert.match(await stage.locator('output').innerText(), /0815/);
+    await go('url');
+    await stage.getByRole('radio', { name: 'Board' }).click();
+    assert.match(await stage.locator('.url span').innerText(), /view=board/);
+    await stage.getByRole('button', { name: 'Back' }).click();
+    assert.match(await stage.locator('.url span').innerText(), /view=list/);
+  });
+
+  ui('สลับโทน: ทั้งหน้าเปลี่ยนตาม และจำไว้', async page => {
+    const ink = () => page.evaluate(() => ['#h1', '#h2', '#pname', '.cap'].map(q => getComputedStyle(document.querySelector(q)).color));
+    const light = await ink();
+    await page.click('#tone');
+    const dark = await ink();
+    light.forEach((c, i) => assert.notEqual(c, dark[i]));
+    await page.reload();
+    assert.deepEqual(await ink(), dark);
+  });
+
+  ui('ลิงก์ไปหลักการ: เห็นทั้งเดโมและปุ่มควบคุมในจอเดียว', async page => {
+    await page.goto(`${url}#undo`);
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('body > feel-top').isVisible(), false);
+    const r = await page.evaluate(() => ['#stage', '.controls'].map(q => document.querySelector(q).getBoundingClientRect()).every(b => b.top >= 60 && b.bottom <= innerHeight));
+    assert.equal(r, true);
   });
 
   ui('ค้นหา: กรอง component และชี้ไปหลักการ', async page => {
@@ -167,6 +231,7 @@ describe('feel ui', { concurrency: 4 }, () => {
     assert.equal(await btn.isDisabled(), true);
     await page.click('.feel-toast__action');
     assert.equal(await btn.isDisabled(), false);
+    await page.mouse.move(5, 300); // ชี้ค้างบน toast จะหยุดนับเวลา
     assert.deepEqual(await page.evaluate(async () => {
       const { toast } = await import('/src/index.js'), why = [];
       for (let i = 0; i < 4; i++) toast(`${i}`, { duration: 600, onClose: r => why.push(`${i} ${r}`) });
@@ -316,17 +381,189 @@ describe('feel ui', { concurrency: 4 }, () => {
     for (const [id, source] of [...en, ...await read()]) {
       code = source;
       await page.goto(`${url}blank.html`);
-      const b = page.locator('button:visible').first();
+      const b = page.locator('button:visible:not([inert] button)').first();
       if (await b.count()) await b.click();
       assert.deepEqual(errors, [], id);
     }
   });
 
+  // ชื่อ, วิธีกด, element ที่ต้องขยับ
+  const act = {
+    'c-sidebar': [d => d.locator('[value=home]').click(), '[value=home] svg'], 'c-tabbar': [d => d.locator('[value=trips]').click(), '[value=trips] svg'], 'c-segmented': [d => d.locator('[value=list]').click(), '.feel-segmented__thumb'],
+    'c-code': [d => d.locator('input').fill('528461'), '.feel-code__cell:last-child'], 'c-calendar': [d => d.getByRole('button', { name: 'Next month' }).click(), '[data-day]'],
+    'c-stepper': [d => d.getByRole('button', { name: 'Increase' }).click(), 'output'], 'c-pages': [d => d.getByRole('button', { name: 'Next page' }).click(), '[aria-current]'],
+    'c-tags': [d => d.locator('.feel-tag__x').first().click(), '.feel-tag:not([inert])'], 'c-table': [d => d.getByRole('button', { name: 'Name' }).click(), 'tbody tr'],
+    'c-check': [d => d.locator('input').click(), 'input'], 'c-switch': [d => d.locator('input').click(), 'input'], 'c-accordion': [d => d.locator('summary').nth(1).click(), '[open] > p'],
+    'c-number': [d => d.locator('button').click(), '.feel-number__digit > span'], 'c-steps': [d => d.locator('button').click(), '.feel-steps__bar'], 'c-field': [d => d.locator('button').click(), '.feel-field__msg'],
+    'c-progress': [d => d.locator('button').click(), 'progress'], 'c-like': [d => d.locator('button').click(), 'svg'], 'c-submit': [d => d.locator('button').click(), 'button'], 'c-swap': [d => d.locator('button').click(), 'svg'],
+    'c-menu': [d => d.locator('button').first().click(), '[data-menu]'], 'c-stagger': [d => d.locator('button').click(), 'li'], 'c-avatars': [d => d.locator('span').first().hover(), 'span:last-child'], 'c-tilt': [d => d.locator('.member').hover({ position: { x: 20, y: 20 } }), '.member'],
+    'c-tabs': [d => d.getByRole('tab').nth(1).click(), 'section:not([hidden])'], 'c-combobox': [d => d.locator('input').click(), 'ul'], 'c-rating': [d => d.locator('button').nth(4).click(), 'button:nth-child(5) svg'], 'c-add': [d => d.locator('button').first().click(), 'feel-stepper'],
+    'c-choice': [d => d.locator('input').nth(1).click(), 'input'], 'c-swipe': [d => d.locator('.feel-swipe__front button').first().click(), '.feel-swipe__front'], 'c-search': [d => d.locator('input').fill('a'), '.feel-search__clear'], 'c-alert': [d => d.locator('feel-alert button').click(), 'feel-alert'],
+    'c-reorder': [d => d.locator('button').first().press('ArrowDown'), 'li'], 'c-tip': [d => d.locator('button').first().hover().then(() => new Promise(r => setTimeout(r, 600))), '.feel-tip__text'], 'c-chips': [d => d.locator('input').nth(1).click(), 'label'], 'c-compare': [d => d.locator('input').click({ position: { x: 40, y: 60 } }), 'img:nth-of-type(2)'],
+    'c-password': [d => d.locator('input').fill('lake'), '.feel-steps__bar'], 'c-timeline': [d => d.locator('button').click(), 'li'], 'c-popover': [d => d.locator('button').first().click(), '[data-pop]'], 'c-wizard': [d => d.locator('input').first().fill('Mali').then(() => d.getByRole('button', { name: 'Next' }).click()), 'section:not([hidden])'],
+    'c-status': [async () => {}, '[data-live]'], 'c-typing': [async () => {}, 'i'], 'c-grow': [d => d.locator('textarea').fill('a\nb\nc'), 'textarea'], 'c-swatches': [d => d.locator('input').nth(1).click(), 'label'], 'c-tree': [d => d.locator('summary').nth(2).click(), 'summary'], 'c-more': [d => d.locator('button').click(), 'p'], 'c-crumbs': [d => d.locator('a').first().hover(), 'a'],
+    'c-select': [d => d.locator('select').click(), 'select'], 'c-top': [d => d.locator('.reader').evaluate(e => e.scrollTo(0, 150)), 'feel-top'],
+    'c-skeleton': [async () => {}, '.feel-skeleton'], 'c-countdown': [() => new Promise(r => setTimeout(r, 1100)), 'b:last-of-type'],
+  };
+  ui('ทุกชิ้นขยับเมื่อใช้งาน', async (page, demo) => {
+    const still = [];
+    // จดทุก animation ที่เริ่ม เพราะบางตัวจบก่อนที่เทสต์จะมาดู
+    await page.evaluate(() => {
+      window.moved = new Set();
+      const note = () => { for (const a of document.getAnimations()) if (a.effect?.target) window.moved.add(a.effect.target); requestAnimationFrame(note); };
+      note();
+    });
+    for (const [id, [go, target]] of Object.entries(act)) {
+      await demo(id).scrollIntoViewIfNeeded();
+      await go(demo(id));
+      await page.waitForTimeout(80);
+      if (!await page.evaluate(([id, q]) => [...document.querySelectorAll(`#${id} .demo ${q}`)].some(e => window.moved.has(e)), [id, target])) still.push(id);
+    }
+    assert.deepEqual(still, []);
+  });
+
+  ui('วงแหวน: เส้นวิ่งเมื่อเห็นครั้งแรก แล้วจบที่ค่าจริง', async (page, demo) => {
+    const arc = demo('c-ring').locator('circle').last(), dash = () => arc.evaluate(a => parseFloat(getComputedStyle(a).strokeDasharray));
+    await demo('c-ring').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1300);
+    assert.equal(await dash(), 71);
+    await demo('c-ring').locator('feel-ring').evaluate(r => { r.setAttribute('value', '30'); });
+    await page.waitForTimeout(800);
+    assert.equal(await dash(), 30);
+  });
+
+  ui('แท็ก: ลบแล้วค่าเปลี่ยนทันที ชิ้นที่จางออกไม่ค้าง', async (page, demo) => {
+    const tags = demo('c-tags').locator('feel-tags');
+    await tags.locator('.feel-tag__x').first().click();
+    assert.deepEqual(await tags.evaluate(t => t.values), ['Lakeside']);
+    await page.waitForFunction(() => document.querySelectorAll('#c-tags .feel-tag').length === 1);
+  });
+
+  ui('progress: วิ่งวนระหว่างรอ แล้วเดินจนครบ', async (page, demo) => {
+    await demo('c-progress').locator('button').click();
+    assert.equal(await demo('c-progress').locator('progress').evaluate(p => p.matches(':indeterminate')), true);
+    await page.waitForFunction(() => document.querySelector('#c-progress progress').value === 24);
+    assert.equal(await demo('c-progress').locator('small').innerText(), '24 of 24 photos');
+  });
+
+  ui('combobox: กรอง เลือกด้วยคีย์บอร์ด และไม่ปล่อยคำที่พิมพ์ค้าง', async (page, demo) => {
+    const box = demo('c-combobox').locator('feel-combobox'), input = box.locator('input');
+    await input.fill('chi');
+    assert.deepEqual(await box.locator('li:not([hidden])').allInnerTexts(), ['Chiang Mai', 'Chiang Rai']);
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await box.locator(`#${await input.getAttribute('aria-activedescendant')}`).innerText(), 'Chiang Rai');
+    await page.keyboard.press('Enter');
+    assert.equal(await box.evaluate(b => b.value), 'cei');
+    await input.fill('zzz');
+    assert.match(await box.locator('.feel-combobox__none').innerText(), /No match/);
+    await page.keyboard.press('Tab');
+    assert.equal(await input.inputValue(), 'Chiang Rai');
+  });
+
+  ui('แท็บ ดาว ช่วงราคา และรหัสผ่าน ใช้คีย์บอร์ดได้', async (page, demo) => {
+    await demo('c-tabs').getByRole('tab').first().focus();
+    await page.keyboard.press('ArrowLeft');
+    assert.match(await demo('c-tabs').getByRole('tabpanel').innerText(), /Mali/);
+    await demo('c-rating').getByRole('radio', { name: '3 of 5' }).focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await demo('c-rating').locator('[aria-checked=true]').getAttribute('aria-label'), '4 of 5');
+    const dual = demo('c-dual').locator('feel-dual');
+    await dual.locator('input').first().focus();
+    await page.keyboard.press('End');
+    assert.deepEqual(await dual.evaluate(d => d.values), [3200, 3200]);
+    const pass = demo('c-password').locator('input');
+    await pass.fill('12345');
+    assert.equal(await demo('c-password').locator('[role=status]').innerText(), '3 more to go');
+    await demo('c-password').getByRole('button').click();
+    assert.equal(await pass.getAttribute('type'), 'text');
+  });
+
+  ui('ฟอร์มทีละขั้น: ช่องว่างไปต่อไม่ได้ ย้อนกลับแล้วค่าไม่หาย และจบได้', async (page, demo) => {
+    const w = demo('c-wizard'), next = w.locator('.feel-wizard__foot button').nth(1), step = () => w.locator('feel-wizard').evaluate(f => f.step);
+    await next.click();
+    assert.equal(await step(), 0);
+    await w.locator('input').first().fill('Mali');
+    await next.click(); await next.click();
+    assert.equal(await step(), 2);
+    await w.getByRole('button', { name: 'Back' }).click(); await w.getByRole('button', { name: 'Back' }).click();
+    assert.equal(await w.locator('input').first().inputValue(), 'Mali');
+    await next.click(); await next.click(); await next.click();
+    await text(w.locator('> p'), 'Booked');
+  });
+
+  ui('จัดลำดับ: ลากและใช้ลูกศร', async (page, demo) => {
+    const list = demo('c-reorder').locator('feel-reorder'), order = () => list.evaluate(l => l.order), grip = list.locator('button').first();
+    await grip.scrollIntoViewIfNeeded();
+    const b = await grip.boundingBox();
+    await page.mouse.move(b.x + 20, b.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 20, b.y + 145, { steps: 12 });
+    await page.mouse.up();
+    assert.deepEqual(await order(), ['Noodle shop', 'Viewpoint', 'Old pier']);
+    await page.waitForTimeout(300);
+    await list.locator('li').last().locator('button').press('ArrowUp');
+    assert.deepEqual(await order(), ['Noodle shop', 'Old pier', 'Viewpoint']);
+    assert.match(await page.evaluate(() => document.activeElement.ariaLabel), /Old pier/);
+  });
+
+  ui('ปัดแถว: ปัดด้วยนิ้ว ลบแล้วแถวหาย และแถบแจ้งปิดเปิดได้', async (page, demo) => {
+    const rows = demo('c-swipe').locator('feel-swipe'), front = rows.first().locator('.feel-swipe__front');
+    await front.scrollIntoViewIfNeeded();
+    const b = await front.boundingBox();
+    await page.mouse.move(b.x + 150, b.y + 25);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 50, b.y + 25, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(450);
+    await rows.first().getByRole('button', { name: 'Delete' }).click();
+    await page.waitForFunction(() => document.querySelectorAll('#c-swipe feel-swipe').length === 1);
+    const alert = demo('c-alert').locator('feel-alert');
+    const high = (await alert.boundingBox()).height;
+    await alert.getByRole('button').click();
+    await alert.waitFor({ state: 'hidden' });
+    await demo('c-alert').getByRole('button', { name: 'Show again' }).click();
+    await page.waitForTimeout(400);
+    assert.equal((await alert.boundingBox()).height, high);
+  });
+
+  ui('หยิบใส่ตะกร้า: ปุ่มกลายเป็นตัวเพิ่มลดและกลับได้', async (page, demo) => {
+    const add = demo('c-add').locator('feel-add'), value = () => add.evaluate(a => a.value);
+    await add.getByRole('button', { name: 'Add to cart' }).click();
+    await add.getByRole('button', { name: 'Increase' }).click();
+    assert.equal(await value(), 2);
+    for (let i = 0; i < 2; i++) await add.getByRole('button', { name: 'Decrease' }).click();
+    assert.equal(await value(), 0);
+    assert.equal(await add.getByRole('button', { name: 'Add to cart' }).isVisible(), true);
+  });
+
+  ui('ค้นหาทั้งเว็บด้วย Ctrl K และช่องค้นหาด้วย /', async page => {
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('peak-end');
+    await page.keyboard.press('Enter');
+    await text(page.locator('#pname'), 'Peak-end rule');
+    await page.keyboard.press('/');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'q');
+  });
+
+  ui('หมวด: กรองได้ ลิงก์จำหมวด และหลักการในแผ่นโค้ดพากลับได้', async page => {
+    await page.check('#kinds [value=nav]');
+    const names = () => page.$$eval('#wall article', a => a.map(e => e.id).sort());
+    const nav = await names();
+    assert.ok(nav.length > 5 && nav.includes('c-tabs') && !nav.includes('c-button'));
+    await page.reload();
+    await page.waitForSelector('article');
+    assert.deepEqual(await names(), nav);
+    await page.click('#c-tabs .cap');
+    await page.locator('#sfrom a').filter({ hasText: 'Move the way' }).click();
+    await text(page.locator('#pname'), 'Move the way');
+    assert.match(await page.innerText('#puse'), /Tabs/);
+  });
+
   ui('ลดการเคลื่อนไหว: ไม่มีการเลื่อน และ component ยังทำงาน', async (page, demo) => {
     assert.equal(await page.evaluate(async () => {
       const m = await import('/src/index.js'), el = document.querySelector('.target');
-      const all = [m.shake(el), m.reveal(el), ...m.stagger(el.parentNode)];
-      return all.flatMap(a => a.effect.getKeyframes()).filter(k => (k.transform ?? 'none') !== 'none' || k.translate || k.clipPath).length;
+      const all = [m.shake(el), m.reveal(el), m.pop(el), ...m.stagger(el.parentNode)];
+      return all.flatMap(a => a.effect.getKeyframes()).filter(k => (k.transform ?? 'none') !== 'none' || k.translate || k.scale || k.clipPath).length;
     }), 0);
     await demo('c-submit').locator('button').click();
     await page.waitForSelector('#c-submit feel-submit[state=done]');
