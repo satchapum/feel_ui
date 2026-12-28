@@ -39,7 +39,7 @@ export const COMPONENTS = [
 },
 {
   id: 'c-ring', name: 'Gauge', tag: 'feel-ring', from: ['proximity'],
-  desc: ['A ring that shows how much of something is used.', 'วงแหวนบอกว่าใช้ไปแล้วเท่าไร'],
+  desc: ['A ring that shows how much is used. It fills once, the first time you see it.', 'วงแหวนบอกว่าใช้ไปแล้วเท่าไร เส้นวิ่งเติมครั้งเดียวตอนเลื่อนมาเห็นครั้งแรก'],
   html: `<div class="feel-surface row">
   <feel-ring value="71" aria-label="Used space"></feel-ring>
   <div><b>Cloud space</b><br><small>142 of 200 GB</small></div>
@@ -78,7 +78,7 @@ export const COMPONENTS = [
 },
 {
   id: 'c-calendar', name: 'Calendar', tag: 'feel-calendar', from: ['region', 'restorff'],
-  desc: ['Pick a day by pointer or arrow keys. Page Up and Page Down change month.', 'เลือกวันด้วยเมาส์หรือลูกศร Page Up และ Page Down เปลี่ยนเดือน ภาษาไทยใช้ปี พ.ศ.'],
+  desc: ['Months slide in from the side you are heading to. By keyboard the change is instant.', 'เดือนใหม่เลื่อนเข้ามาจากทิศที่ไป เลือกวันด้วยเมาส์หรือลูกศร Page Up และ Page Down เปลี่ยนเดือน ภาษาไทยใช้ปี พ.ศ.'],
   html: `<feel-calendar value="2027-02-12"></feel-calendar>`,
   api: [['value', 'Date as YYYY-MM-DD', 'วันที่แบบ YYYY-MM-DD (ค.ศ.)'], ['feel-change', 'Event with detail.value', 'event ที่มี detail.value']],
 },
@@ -101,7 +101,7 @@ export const COMPONENTS = [
 },
 {
   id: 'c-check', name: 'Checkbox', tag: '.feel-check', from: ['hit'],
-  desc: ['A native checkbox with a tick that pops in.', 'checkbox ของเบราว์เซอร์ที่เครื่องหมายถูกเด้งเข้ามา'],
+  desc: ['A native checkbox whose tick is drawn in one stroke.', 'checkbox ของเบราว์เซอร์ที่เครื่องหมายถูกถูกขีดเข้ามาทีเดียว'],
   html: `<label class="feel-option"><input class="feel-check" type="checkbox" checked>Remember me</label>`,
   api: [['feel-option', 'Makes the whole row tappable', 'ทำให้กดได้ทั้งแถว']],
 },
@@ -142,7 +142,7 @@ export const COMPONENTS = [
 },
 {
   id: 'c-stepper', name: 'Stepper', tag: 'feel-stepper', from: ['fitts'],
-  desc: ['Add or take away one at a time. Stops at the limits.', 'เพิ่มหรือลดทีละหนึ่ง หยุดเมื่อถึงขีดจำกัด'],
+  desc: ['The number rolls the way it changes, and shakes its head at the limit.', 'ตัวเลขเลื่อนตามทิศที่เพิ่มหรือลด และสั่นเบา ๆ เมื่อถึงขีดจำกัด'],
   html: `<feel-stepper value="4" min="1" max="9" aria-label="Guests"></feel-stepper>`,
   api: [['value, min, max', 'Min is 0 by default', 'min ปกติคือ 0'], ['feel-change', 'Event with detail.value', 'event ที่มี detail.value']],
 },
@@ -230,7 +230,7 @@ export const COMPONENTS = [
 },
 {
   id: 'c-pages', name: 'Pagination', tag: 'feel-pages', from: ['hick'],
-  desc: ['Far pages fold into dots, and focus stays where you were.', 'เลขหน้าที่ไกลถูกย่อเป็นจุด และโฟกัสอยู่ที่เดิม'],
+  desc: ['The highlight slides to the new page. Far pages fold into dots, and focus stays put.', 'พื้นที่เน้นเลื่อนไปหน้าใหม่ เลขที่ไกลถูกย่อเป็นจุด และโฟกัสอยู่ที่เดิม'],
   html: `<feel-pages page="5" total="12"></feel-pages>`,
   api: [['page, total', 'Current page and page count', 'หน้าปัจจุบันและจำนวนหน้า'], ['feel-change', 'Event with detail.page', 'event ที่มี detail.page']],
 },
@@ -279,7 +279,7 @@ export const COMPONENTS = [
 },
 {
   id: 'c-tags', name: 'Tag input', tag: 'feel-tags', from: ['region', 'hit'],
-  desc: ['Enter or a comma adds a tag, Backspace takes the last one away.', 'กด Enter หรือจุลภาคเพื่อเพิ่ม กด Backspace เพื่อลบตัวท้าย'],
+  desc: ['Enter or a comma adds a tag, Backspace takes the last one away. The rest close the gap.', 'ตัวที่เหลือเลื่อนมาปิดช่องว่างเมื่อลบ กด Enter หรือจุลภาคเพื่อเพิ่ม กด Backspace เพื่อลบตัวท้าย'],
   html: `<feel-tags value="Quiet,Lakeside"></feel-tags>`,
   api: [['value', 'Starting tags, separated by commas', 'แท็กเริ่มต้น คั่นด้วยจุลภาค'], ['values', 'The tags now', 'แท็กที่มีตอนนี้'], ['feel-change', 'Event with detail.values', 'event ที่มี detail.values']],
 },
@@ -349,12 +349,29 @@ export const COMPONENTS = [
 },
 {
   id: 'c-progress', name: 'Progress', tag: '.feel-progress', from: ['doherty', 'goal'],
-  desc: ['The native progress element, restyled.', 'ใช้ progress ของเบราว์เซอร์ ปรับหน้าตาใหม่'],
+  desc: ['The native progress element. It glides between values, and sweeps when you leave the value out.', 'ใช้ progress ของเบราว์เซอร์ เลื่อนไปค่าใหม่อย่างนุ่มนวล ถ้าไม่ใส่ value จะวิ่งวนระหว่างรอ'],
   html: `<div class="feel-surface">
   <label>Uploading photos<progress class="feel-progress" max="24" value="20"></progress></label>
-  <small>20 of 24 photos</small>
-</div>`,
-  api: [['value, max', 'Set these on progress (built in)', 'ตั้งที่ progress (ของเบราว์เซอร์)']],
+  <small><span>20</span> of 24 photos</small>
+</div>
+<button class="feel-btn feel-btn--quiet">Upload again</button>`,
+  run: ({ $ }) => {
+    const bar = $('progress');
+    $('button').onclick = () => {
+      bar.removeAttribute('value');
+      $('small span').textContent = 0;
+      $('button').disabled = true;
+      let sent = 0;
+      const send = () => {
+        bar.value = sent;
+        $('small span').textContent = sent;
+        if (sent === 24) $('button').disabled = false;
+        else { sent += 4; setTimeout(send, 300); }
+      };
+      setTimeout(send, 1400);
+    };
+  },
+  api: [['value, max', 'Set these on progress (built in)', 'ตั้งที่ progress (ของเบราว์เซอร์)'], ['no value', 'Sweeps until you know how much is left', 'วิ่งวนจนกว่าจะรู้ว่าเหลือเท่าไร']],
 },
 {
   id: 'c-skeleton', name: 'Skeleton', tag: '.feel-skeleton', from: ['doherty'],
@@ -400,7 +417,7 @@ export const COMPONENTS = [
   api: [['gap', 'Delay between items, 50 ms by default', 'ระยะห่างต่อชิ้น ปกติ 50 มิลลิวินาที'], ['duration, distance', 'Length and travel', 'ความยาวและระยะเลื่อน']],
 },
 {
-  id: 'c-motion', name: 'Motion helpers', tag: 'pulse() shake() burst() reveal() flyTo()', from: ['pulse', 'secondary', 'mask', 'arcs'], uses: ['pulse', 'shake', 'burst', 'reveal', 'flyTo'],
+  id: 'c-motion', name: 'Motion helpers', tag: 'pulse() shake() burst() reveal() pop() flyTo()', from: ['pulse', 'secondary', 'mask', 'arcs'], uses: ['pulse', 'shake', 'burst', 'reveal', 'pop', 'flyTo'],
   desc: ['Small functions for any element. All of them calm down when the system asks.', 'ฟังก์ชันสั้น ๆ ที่เรียกกับ element ไหนก็ได้ ลดการเคลื่อนไหวให้เองเมื่อเครื่องตั้งไว้'],
   html: `<div class="target">Target</div>
 <div class="tries">
@@ -408,10 +425,11 @@ export const COMPONENTS = [
   <button class="feel-btn feel-btn--quiet">shake</button>
   <button class="feel-btn feel-btn--quiet">burst</button>
   <button class="feel-btn feel-btn--quiet">reveal</button>
+  <button class="feel-btn feel-btn--quiet">pop</button>
   <button class="feel-btn feel-btn--quiet">flyTo</button>
 </div>`,
-  run: ({ $, pulse, shake, burst, reveal, flyTo }) => {
-    const play = { pulse, shake, burst, reveal };
+  run: ({ $, pulse, shake, burst, reveal, pop, flyTo }) => {
+    const play = { pulse, shake, burst, reveal, pop };
     $('.tries').onclick = e => {
       const button = e.target.closest('button');
       if (!button) return;
@@ -420,7 +438,7 @@ export const COMPONENTS = [
       else play[name]($('.target'));
     };
   },
-  api: [['pulse, shake, burst, reveal', 'Take an element and options', 'รับ element และตัวเลือก'], ['flyTo(el, target)', 'Sends a copy along an arc, returns a promise', 'ส่งสำเนาลอยโค้งไปหาเป้า คืน promise']],
+  api: [['pulse, shake, burst, reveal, pop', 'Take an element and options', 'รับ element และตัวเลือก'], ['draw(svg)', 'Draws a line icon stroke by stroke', 'วาดไอคอนเส้นทีละเส้น'], ['flip(els, change)', 'Glides elements to where change() puts them', 'เลื่อน element จากที่เดิมไปที่ใหม่ที่ change() ย้ายไป'], ['flyTo(el, target)', 'Sends a copy along an arc, returns a promise', 'ส่งสำเนาลอยโค้งไปหาเป้า คืน promise']],
 },
 ];
 

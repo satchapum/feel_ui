@@ -45,6 +45,32 @@ export function burst(el, { colors = ['var(--feel-accent)', '#f5a524'], count = 
   }
 }
 
+/** เด้งเข้ามาเบา ๆ ใช้กับของชิ้นเล็กที่เพิ่งปรากฏหรือเพิ่งถูกเลือก */
+export function pop(el, { from = 0.7, delay = 0 } = {}) {
+  if (reducedMotion()) return fade(el);
+  return el.animate({ scale: [from, 1.08, 1], opacity: [0.4, 1, 1] }, { duration: 300, delay, easing: 'ease-out', fill: 'backwards' });
+}
+
+/** วาดเส้นของไอคอนทีละเส้นเหมือนเขียนด้วยปากกา รับ svg ที่เป็นเส้น */
+export function draw(icon, { duration = 350, delay = 0 } = {}) {
+  if (reducedMotion()) { fade(icon); return; }
+  for (const p of icon.querySelectorAll('path')) {
+    const n = p.getTotalLength();
+    p.animate({ strokeDasharray: [`${n} ${n}`, `${n} ${n}`], strokeDashoffset: [n, 0] }, { duration, delay, easing: ease.out, fill: 'backwards' });
+  }
+}
+
+/** ให้ของเลื่อนจากที่เดิมไปที่ใหม่หลังจาก change() ย้ายมัน (เทคนิค FLIP) */
+export function flip(els, change, { duration = 300 } = {}) {
+  const was = [...els].map(el => [el, el.getBoundingClientRect()]);
+  change();
+  if (reducedMotion()) return;
+  for (const [el, a] of was) {
+    const b = el.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top;
+    if (el.isConnected && (x || y)) el.animate({ transform: [`translate(${x}px,${y}px)`, 'none'] }, { duration, easing: ease.out });
+  }
+}
+
 /** เปิดเผยผ่านขอบที่เลื่อน ตัวเนื้อหาอยู่นิ่ง */
 export function reveal(el, { from = 'left', duration = 800 } = {}) {
   if (reducedMotion()) return fade(el);

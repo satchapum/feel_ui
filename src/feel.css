@@ -34,7 +34,8 @@
 .feel-surface { border-radius: var(--feel-radius); padding: 16px }
 .feel-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
 /* ปุ่มกลมเล็กที่อยู่ใน component อื่น */
-.feel-round { flex: none; display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; touch-action: manipulation }
+.feel-round { flex: none; display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; touch-action: manipulation; transition: background .15s, scale .16s var(--feel-out) }
+.feel-round:not([aria-disabled=true]):active { scale: .88 }
 .feel-round:hover { background: color-mix(in srgb, currentColor 8%, transparent) }
 .feel-round[aria-disabled=true] { opacity: .35; cursor: default }
 .feel-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
@@ -45,8 +46,9 @@
   display: inline-flex; gap: 8px; align-items: center; justify-content: center;
   background: var(--feel-primary); color: var(--feel-on-primary);
   font: inherit; font-weight: 550; cursor: pointer; touch-action: manipulation;
-  transition: transform .16s var(--feel-out);
+  transition: transform .16s var(--feel-out), filter .15s;
 }
+@media (hover: hover) { .feel-btn:not(:disabled):hover { filter: brightness(1.06) }.feel-btn--quiet:not(:disabled):hover { filter: none; background-image: linear-gradient(rgb(128 128 128 / .1) 0 0) } }
 .feel-btn:active { transform: scale(.97) }
 .feel-btn:disabled { opacity: .5; cursor: not-allowed; transform: none }
 .feel-btn--quiet { color: var(--feel-text); background: var(--feel-surface) }
@@ -62,6 +64,7 @@ feel-submit > button { position: relative; overflow: hidden; white-space: nowrap
 .feel-submit__face[hidden] { display: none }
 feel-submit[state=done] .feel-submit__face { background: var(--feel-success); color: #fff }
 feel-submit[state=error] .feel-submit__face { background: var(--feel-danger); color: #fff }
+.feel-submit__result { display: inline-flex; gap: 6px; align-items: center }
 .feel-spinner { width: 22px; height: 22px; border: 3px solid; border-top-color: transparent; border-radius: 50%; animation: feel-spin .7s linear infinite }
 @keyframes feel-spin { to { rotate: 1turn } }
 
@@ -72,6 +75,7 @@ feel-hold > button { position: relative; overflow: hidden; user-select: none; -w
   position: absolute; inset: 0; display: grid; place-items: center; background: var(--feel-danger); color: #fff;
   clip-path: inset(0 100% 0 0); transition: clip-path .2s var(--feel-out);
 }
+feel-hold[holding] > button { transform: scale(.97) }
 feel-hold[holding] .feel-hold__fill { clip-path: inset(0); transition: clip-path var(--feel-hold, 1.5s) linear }
 
 /* feel-menu */
@@ -88,10 +92,12 @@ feel-menu[data-up][align=end] > [data-menu] { transform-origin: 100% 100% }
 feel-menu[open] > [data-menu] { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease-out, transform .2s var(--feel-out), visibility 0s }
 feel-menu[data-instant] > [data-menu] { transition: none }
 feel-menu [role=menuitem] {
+  transition: background .1s, scale .16s var(--feel-out);
   display: flex; gap: 10px; align-items: center; width: 100%; min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px;
   background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer;
 }
 feel-menu [role=menuitem]:hover, feel-menu [role=menuitem]:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent) }
+feel-menu [role=menuitem]:active { scale: .97 }
 feel-menu [role=menuitem] kbd { margin-left: auto; padding-left: 20px; font: inherit; font-size: 14px; color: var(--feel-soft) }
 feel-menu .feel-danger { color: var(--feel-danger-text) }
 feel-menu [role=menuitem]:disabled { opacity: .5; cursor: not-allowed }
@@ -119,6 +125,7 @@ feel-field label { display: grid; gap: 4px; font-weight: 500 }
 .feel-input {
   width: 100%; height: 46px; padding: 0 14px; border: 1.5px solid var(--feel-line); border-radius: 14px;
   background: var(--feel-surface); color: var(--feel-text); font: inherit; font-size: 16px;
+  outline: 3px solid transparent; transition: border-color .2s, outline-color .2s;
 }
 .feel-input:focus-visible { outline: 3px solid color-mix(in srgb, var(--feel-accent) 35%, transparent); border-color: var(--feel-accent) }
 .feel-input[aria-invalid=true] { border-color: var(--feel-danger-text) }
@@ -132,6 +139,8 @@ feel-steps { display: grid; gap: 6px }
 
 /* skeleton */
 .feel-skeleton { display: block; min-height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--feel-text) 12%, transparent); animation: feel-breathe 1.4s ease-in-out infinite }
+/* แต่ละบรรทัดเหลื่อมกันเล็กน้อย ให้อ่านเป็นคลื่นเดียวจากบนลงล่าง */
+.feel-skeleton:nth-child(3n + 2) { animation-delay: .15s }.feel-skeleton:nth-child(3n) { animation-delay: .3s }
 @keyframes feel-breathe { 50% { opacity: .45 } }
 
 /* toast */
@@ -177,8 +186,9 @@ feel-segmented[vertical] { flex-direction: column; border-radius: var(--feel-rad
 feel-segmented[vertical] .feel-segmented__thumb { border-radius: 14px }
 feel-segmented > button {
   position: relative; display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px;
-  border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .2s;
+  border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .2s, scale .16s var(--feel-out);
 }
+feel-segmented > button:active { scale: .96 }
 feel-segmented[vertical] > button { justify-content: flex-start; border-radius: 14px }
 feel-segmented > [data-on] { color: var(--feel-accent) }
 
@@ -190,10 +200,11 @@ feel-segmented > [data-on] { color: var(--feel-accent) }
 .feel-switch:checked { background: #218a55 }
 .feel-switch:checked::before { transform: translateX(20px) }
 .feel-switch:checked:active::before { transform: translateX(16px) }
-.feel-check { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--feel-soft); transition: background .15s, border-color .15s }
-.feel-check::before { content: ""; width: 14px; height: 14px; background: var(--feel-on-primary); clip-path: polygon(14% 47%, 0 61%, 39% 100%, 100% 22%, 86% 10%, 38% 72%); transform: scale(0); transition: transform .25s var(--feel-out) }
+.feel-check { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--feel-soft); transition: background .15s, border-color .15s, scale .16s var(--feel-out) }
+.feel-check:active { scale: .88 }
+.feel-check::before { content: ""; width: 14px; height: 14px; background: linear-gradient(var(--feel-on-primary) 0 0) no-repeat 0 0 / 0 100%; clip-path: polygon(14% 47%, 0 61%, 39% 100%, 100% 22%, 86% 10%, 38% 72%); transition: background-size .25s var(--feel-out) }
 .feel-check:checked { background: var(--feel-primary); border-color: var(--feel-primary) }
-.feel-check:checked::before { transform: none }
+.feel-check:checked::before { background-size: 100% 100% }
 .feel-option { display: flex; gap: 12px; align-items: center; min-height: 44px; font-weight: 500; cursor: pointer }
 
 /* feel-range */
@@ -203,21 +214,29 @@ feel-range output { position: absolute; right: 0; top: 0; color: var(--feel-soft
 feel-range input { appearance: none; display: block; width: 100%; height: 36px; margin: 0; background: none; cursor: pointer; --_t: linear-gradient(to right, var(--feel-accent) calc(var(--feel-v) * (100% - 40px) + 20px), var(--feel-line) 0) }
 feel-range input::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: var(--_t) }
 feel-range input::-moz-range-track { height: 6px; border-radius: 6px; background: var(--_t) }
-feel-range input::-webkit-slider-thumb { appearance: none; width: 40px; height: 26px; margin-top: -10px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 2px 10px rgb(0 0 0 / .2) }
-feel-range input::-moz-range-thumb { width: 40px; height: 26px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 2px 10px rgb(0 0 0 / .2) }
+feel-range input::-webkit-slider-thumb { appearance: none; width: 40px; height: 26px; margin-top: -10px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 2px 10px rgb(0 0 0 / .2); transition: scale .2s var(--feel-out) }
+feel-range input::-moz-range-thumb { transition: scale .2s var(--feel-out); width: 40px; height: 26px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 2px 10px rgb(0 0 0 / .2) }
+/* หัวจับพองเมื่อถูกจับ ให้รู้ว่าติดมือแล้ว */
+feel-range input:active::-webkit-slider-thumb { scale: 1.14 }
+feel-range input:active::-moz-range-thumb { scale: 1.14 }
 
-/* progress */
+/* progress ถ้าไม่ใส่ value จะวิ่งวนบอกว่ายังไม่รู้ว่าอีกนานแค่ไหน */
 .feel-progress { appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 6px; overflow: hidden; background: var(--feel-line) }
 .feel-progress::-webkit-progress-bar { background: var(--feel-line) }
 .feel-progress::-webkit-progress-value { border-radius: 6px; background: var(--feel-accent); transition: width .4s var(--feel-out) }
 .feel-progress::-moz-progress-bar { border-radius: 6px; background: var(--feel-accent) }
+.feel-progress:indeterminate { background: linear-gradient(90deg, transparent, var(--feel-accent), transparent) no-repeat 0 0 / 45% 100% var(--feel-line); animation: feel-wait 1.3s ease-in-out infinite }
+.feel-progress:indeterminate::-webkit-progress-bar { background: none }
+.feel-progress:indeterminate::-moz-progress-bar { background: none }
+@keyframes feel-wait { from { background-position: -80% 0 } to { background-position: 180% 0 } }
 
 /* stepper, pages, copy */
 feel-stepper { display: inline-flex; align-items: center; padding: 4px; border-radius: 99px }
 feel-stepper output { min-width: 36px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums }
 feel-pages { display: inline-flex; flex-wrap: wrap; justify-content: center }
 feel-pages .feel-round { min-width: 34px }
-feel-pages [aria-current] { background: var(--feel-surface); color: var(--feel-accent); box-shadow: var(--feel-shadow); font-weight: 600 }
+feel-pages [aria-current] { position: relative; isolation: isolate; background: none; color: var(--feel-accent); font-weight: 600 }
+feel-pages [aria-current]::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--feel-surface); box-shadow: var(--feel-shadow) }
 .feel-pages__gap { width: 20px; line-height: 40px; text-align: center }
 feel-copy { display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 18px; border-radius: 99px }
 feel-copy code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 14px }
@@ -227,13 +246,16 @@ feel-code { position: relative; display: inline-flex; gap: 6px }
 feel-code input { position: absolute; inset: 0; width: 100%; z-index: 1; opacity: 0; font-size: 16px; cursor: text }
 .feel-code__cell { display: grid; place-items: center; width: 40px; height: 50px; border-radius: 14px; background: var(--feel-surface); box-shadow: var(--feel-shadow); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums }
 feel-code input:focus ~ [data-next] { outline: 2.5px solid var(--feel-accent) }
+feel-code input:focus ~ [data-next]:empty::after { content: ""; width: 2px; height: 22px; border-radius: 2px; background: var(--feel-accent); animation: feel-caret 1.1s step-end infinite }
+@keyframes feel-caret { 50% { opacity: 0 } }
 
 /* feel-tags */
-feel-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-radius: 24px; cursor: text }
+feel-tags { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-radius: 24px; cursor: text }
 .feel-tag { display: inline-flex; gap: 4px; align-items: center; height: 32px; padding: 0 6px 0 14px; border-radius: 99px; background: color-mix(in srgb, var(--feel-accent) 13%, transparent); font-weight: 500 }
 .feel-tag__x { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; cursor: pointer }
 .feel-tag__x svg { width: 15px; height: 15px }
 feel-tags input { flex: 1; min-width: 90px; height: 32px; padding: 0 8px; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 16px }
+feel-tags input:focus-visible { outline: 0 }
 feel-tags:focus-within { outline: 2.5px solid var(--feel-accent) }
 
 /* accordion: <details class="feel-accordion"> วางติดกันได้ ใส่ name เดียวกันให้เปิดทีละข้อ */
@@ -245,6 +267,8 @@ feel-tags:focus-within { outline: 2.5px solid var(--feel-accent) }
 .feel-accordion summary::after { content: ""; flex: none; width: 8px; height: 8px; border: solid; border-width: 0 1.8px 1.8px 0; transform: translateY(-2px) rotate(45deg); transition: transform .3s var(--feel-out) }
 .feel-accordion[open] summary::after { transform: translateY(2px) rotate(225deg) }
 .feel-accordion > p { margin: 0; padding-bottom: 16px; color: var(--feel-soft) }
+.feel-accordion[open] > p { animation: feel-appear .3s ease-out }
+@keyframes feel-appear { from { opacity: 0 } }
 .feel-accordion::details-content { height: 0; overflow: clip; transition: height .3s var(--feel-out), content-visibility .3s allow-discrete }
 .feel-accordion[open]::details-content { height: auto }
 
@@ -259,6 +283,9 @@ feel-table th button::after { content: "↑"; opacity: 0; transition: transform 
 feel-table [aria-sort] { color: var(--feel-text) }
 feel-table [aria-sort] button::after { opacity: 1 }
 feel-table [aria-sort=descending] button::after { transform: rotate(180deg) }
+feel-table td { transition: background .15s }
+feel-table td:first-child { border-radius: 12px 0 0 12px }feel-table td:last-child { border-radius: 0 12px 12px 0 }
+@media (hover: hover) { feel-table tbody tr:hover td { background: color-mix(in srgb, currentColor 5%, transparent) } }
 .feel-badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 14px; font-weight: 500; background: color-mix(in srgb, var(--feel-text) 8%, transparent) }
 .feel-badge--good { background: light-dark(#dff3e7, #1d3d2c); color: light-dark(#17663f, #8fe0b4) }
 
@@ -267,6 +294,7 @@ feel-table [aria-sort=descending] button::after { transform: rotate(180deg) }
 .feel-avatars > * { width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center; border-radius: 99px; border: 2.5px solid var(--feel-surface); font-size: 14px; font-weight: 600; color: #fff; background: #555; transition: transform .25s var(--feel-out) }
 .feel-avatars > :first-child { margin-left: 0 }
 .feel-avatars > :hover { transform: translateY(-5px) scale(1.12) }
+.feel-avatars > :hover ~ * { transform: translateX(7px) } /* คนข้าง ๆ ขยับหลบให้ */
 
 /* feel-calendar */
 feel-calendar { display: block; width: 100%; max-width: 320px; padding: 14px; border-radius: 24px }
@@ -274,7 +302,8 @@ feel-calendar { display: block; width: 100%; max-width: 320px; padding: 14px; bo
 .feel-calendar__head > span { flex: 1; padding-left: 8px }
 .feel-calendar__grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-variant-numeric: tabular-nums }
 .feel-calendar__grid > span { padding: 6px 0; font-size: 13px; color: var(--feel-soft) }
-.feel-calendar__grid button { height: 38px; padding: 0; border: 0; border-radius: 13px; background: none; color: inherit; font: inherit; cursor: pointer }
+.feel-calendar__grid button { height: 38px; padding: 0; border: 0; border-radius: 13px; background: none; color: inherit; font: inherit; cursor: pointer; transition: background .15s, scale .16s var(--feel-out) }
+.feel-calendar__grid button:active { scale: .88 }
 .feel-calendar__grid button:hover { background: color-mix(in srgb, currentColor 8%, transparent) }
 .feel-calendar__grid [aria-current] { color: var(--feel-accent); font-weight: 600 }
 .feel-calendar__grid [aria-pressed=true] { background: var(--feel-primary); color: var(--feel-on-primary); font-weight: 600 }
@@ -286,6 +315,8 @@ feel-carousel > [data-track] > * { flex: 0 0 100%; min-width: 0; width: 100%; as
 .feel-carousel__left, .feel-carousel__right { position: absolute; top: calc(50% - 20px); left: 10px; background: rgb(20 20 20 / .5); color: #fff; backdrop-filter: blur(12px) }
 .feel-carousel__right { left: auto; right: 10px }
 .feel-carousel__left:hover, .feel-carousel__right:hover { background: rgb(20 20 20 / .7) }
+.feel-carousel__left svg, .feel-carousel__right svg { transition: translate .2s var(--feel-out) }
+@media (hover: hover) { .feel-carousel__left:hover svg { translate: -2px }.feel-carousel__right:hover svg { translate: 2px } }
 .feel-carousel__dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; gap: 6px; justify-content: center; pointer-events: none }
 .feel-carousel__dots i { width: 7px; height: 7px; border-radius: 9px; background: rgb(255 255 255 / .55); transition: width .3s var(--feel-out), background .3s }
 .feel-carousel__dots [data-on] { width: 20px; background: #fff }
@@ -295,6 +326,11 @@ feel-upload { display: grid; gap: 8px }
 feel-upload label { position: relative; display: grid; justify-items: center; gap: 2px; padding: 24px 16px; text-align: center; border: 1.5px dashed var(--feel-soft); border-radius: 24px; background: var(--feel-surface); cursor: pointer; transition: background .2s, border-color .2s }
 feel-upload label:focus-within { outline: 3px solid var(--feel-accent); outline-offset: 2px }
 feel-upload[over] label { border-color: var(--feel-accent); background: color-mix(in srgb, var(--feel-accent) 12%, var(--feel-surface)) }
+/* ลูกศรยกขึ้นรอรับไฟล์ */
+feel-upload label svg { transition: translate .25s var(--feel-out) }
+@media (hover: hover) { feel-upload label:hover svg { translate: 0 -3px } }
+feel-upload[over] label svg { animation: feel-lift .7s ease-in-out infinite alternate }
+@keyframes feel-lift { to { translate: 0 -8px } }
 feel-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0 }
 feel-upload small { font-size: 14px; color: var(--feel-soft) }
 .feel-upload__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
@@ -316,6 +352,7 @@ feel-number { display: inline-block; font-size: 40px; font-weight: 600; letter-s
 feel-countdown { display: inline-flex; gap: 10px }
 .feel-countdown__part { display: grid; gap: 6px; justify-items: center; font-size: 14px; color: var(--feel-soft) }
 .feel-countdown__part b { display: grid; place-items: center; width: 62px; height: 56px; border-radius: 18px; background: var(--feel-surface); box-shadow: var(--feel-shadow); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--feel-accent) }
+feel-like .feel-icon { transition: fill .2s, color .2s }
 feel-like[on] .feel-icon { fill: #e5484d; color: #e5484d }
 
 ::view-transition-group(feel-expand) { animation-duration: .4s; animation-timing-function: cubic-bezier(.23, 1, .32, 1) }
@@ -325,6 +362,11 @@ feel-like[on] .feel-icon { fill: #e5484d; color: #e5484d }
   .feel-btn:active, feel-menu > [data-menu], feel-swap > *, .feel-dialog { transform: none !important }
   feel-swap > * { filter: none !important }
   .feel-btn, .feel-steps__bar { transition: none }
+  .feel-round, .feel-check, feel-segmented > button, feel-menu [role=menuitem], .feel-calendar__grid button { scale: none !important }
+  .feel-check::before, feel-range input::-webkit-slider-thumb, .feel-carousel__left svg, .feel-carousel__right svg, feel-upload label svg { transition: none }
+  .feel-avatars > *, feel-hold[holding] > button { transform: none !important }
+  feel-upload[over] label svg, feel-code [data-next]::after { animation: none !important }
+  .feel-progress:indeterminate { animation-duration: 3s }
   .feel-sheet { transform: none; transition: none }
   .feel-segmented__thumb, .feel-switch::before, .feel-number__digit > span, .feel-avatars > *, feel-ring circle, .feel-accordion::details-content { transition: none !important }
   .feel-skeleton { animation: none }

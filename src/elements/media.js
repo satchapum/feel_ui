@@ -1,5 +1,5 @@
 import { Base, define, emit, ICON, make, say, svg } from '../base.js';
-import { ease, reducedMotion } from '../motion.js';
+import { draw, ease, reducedMotion } from '../motion.js';
 
 /** ภาพเลื่อน ปัดได้ มีปุ่มและจุด <feel-carousel aria-label="รูป"><div data-track><img>…</div></feel-carousel> */
 export class FeelCarousel extends Base {
@@ -50,12 +50,14 @@ export class FeelUpload extends Base {
     this.append(list);
     const take = files => {
       const ok = [...files].filter(f => accepts(f, input.accept)).slice(0, input.multiple ? undefined : 1);
-      list.replaceChildren(...[...files].map(f => {
+      list.replaceChildren(...[...files].map((f, i) => {
         const li = make('li', ''), name = make('span', '');
         name.textContent = ok.includes(f) ? f.name : `${f.name} (${say(this, 'not accepted', 'ใช้ไฟล์นี้ไม่ได้')})`;
         li.toggleAttribute('data-bad', !ok.includes(f));
         li.append(svg(ICON.file), name, svg(ok.includes(f) ? ICON.check : ICON.close));
-        li.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(-8px)', 'none'] }, { duration: 250, easing: ease.out });
+        const delay = reducedMotion() ? 0 : Math.min(i, 6) * 50;
+        li.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(-8px)', 'none'] }, { duration: 250, delay, easing: ease.out, fill: 'backwards' });
+        draw(li.lastChild, { delay: delay + 150 });
         return li;
       }));
       if (ok.length) emit(this, 'feel-files', { files: ok });

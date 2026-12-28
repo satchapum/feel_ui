@@ -386,11 +386,64 @@ describe('feel ui', { concurrency: 4 }, () => {
     }
   });
 
+  // ชื่อ, วิธีกด, element ที่ต้องขยับ
+  const act = {
+    'c-sidebar': [d => d.locator('[value=home]').click(), '[value=home] svg'], 'c-tabbar': [d => d.locator('[value=trips]').click(), '[value=trips] svg'], 'c-segmented': [d => d.locator('[value=list]').click(), '.feel-segmented__thumb'],
+    'c-code': [d => d.locator('input').fill('528461'), '.feel-code__cell:last-child'], 'c-calendar': [d => d.getByRole('button', { name: 'Next month' }).click(), '[data-day]'],
+    'c-stepper': [d => d.getByRole('button', { name: 'Increase' }).click(), 'output'], 'c-pages': [d => d.getByRole('button', { name: 'Next page' }).click(), '[aria-current]'],
+    'c-tags': [d => d.locator('.feel-tag__x').first().click(), '.feel-tag:not([inert])'], 'c-table': [d => d.getByRole('button', { name: 'Name' }).click(), 'tbody tr'],
+    'c-check': [d => d.locator('input').click(), 'input'], 'c-switch': [d => d.locator('input').click(), 'input'], 'c-accordion': [d => d.locator('summary').nth(1).click(), '[open] > p'],
+    'c-number': [d => d.locator('button').click(), '.feel-number__digit > span'], 'c-steps': [d => d.locator('button').click(), '.feel-steps__bar'], 'c-field': [d => d.locator('button').click(), '.feel-field__msg'],
+    'c-progress': [d => d.locator('button').click(), 'progress'], 'c-like': [d => d.locator('button').click(), 'svg'], 'c-submit': [d => d.locator('button').click(), 'button'], 'c-swap': [d => d.locator('button').click(), 'svg'],
+    'c-menu': [d => d.locator('button').first().click(), '[data-menu]'], 'c-stagger': [d => d.locator('button').click(), 'li'], 'c-avatars': [d => d.locator('span').first().hover(), 'span:last-child'], 'c-tilt': [d => d.locator('.member').hover({ position: { x: 20, y: 20 } }), '.member'],
+    'c-skeleton': [async () => {}, '.feel-skeleton'], 'c-countdown': [() => new Promise(r => setTimeout(r, 1100)), 'b:last-of-type'],
+  };
+  ui('ทุกชิ้นขยับเมื่อใช้งาน', async (page, demo) => {
+    const still = [];
+    // จดทุก animation ที่เริ่ม เพราะบางตัวจบก่อนที่เทสต์จะมาดู
+    await page.evaluate(() => {
+      window.moved = new Set();
+      const note = () => { for (const a of document.getAnimations()) if (a.effect?.target) window.moved.add(a.effect.target); requestAnimationFrame(note); };
+      note();
+    });
+    for (const [id, [go, target]] of Object.entries(act)) {
+      await demo(id).scrollIntoViewIfNeeded();
+      await go(demo(id));
+      await page.waitForTimeout(80);
+      if (!await page.evaluate(([id, q]) => [...document.querySelectorAll(`#${id} .demo ${q}`)].some(e => window.moved.has(e)), [id, target])) still.push(id);
+    }
+    assert.deepEqual(still, []);
+  });
+
+  ui('วงแหวน: เส้นวิ่งเมื่อเห็นครั้งแรก แล้วจบที่ค่าจริง', async (page, demo) => {
+    const arc = demo('c-ring').locator('circle').last(), dash = () => arc.evaluate(a => parseFloat(getComputedStyle(a).strokeDasharray));
+    await demo('c-ring').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1300);
+    assert.equal(await dash(), 71);
+    await demo('c-ring').locator('feel-ring').evaluate(r => { r.setAttribute('value', '30'); });
+    await page.waitForTimeout(800);
+    assert.equal(await dash(), 30);
+  });
+
+  ui('แท็ก: ลบแล้วค่าเปลี่ยนทันที ชิ้นที่จางออกไม่ค้าง', async (page, demo) => {
+    const tags = demo('c-tags').locator('feel-tags');
+    await tags.locator('.feel-tag__x').first().click();
+    assert.deepEqual(await tags.evaluate(t => t.values), ['Lakeside']);
+    await page.waitForFunction(() => document.querySelectorAll('#c-tags .feel-tag').length === 1);
+  });
+
+  ui('progress: วิ่งวนระหว่างรอ แล้วเดินจนครบ', async (page, demo) => {
+    await demo('c-progress').locator('button').click();
+    assert.equal(await demo('c-progress').locator('progress').evaluate(p => p.matches(':indeterminate')), true);
+    await page.waitForFunction(() => document.querySelector('#c-progress progress').value === 24);
+    assert.equal(await demo('c-progress').locator('small').innerText(), '24 of 24 photos');
+  });
+
   ui('ลดการเคลื่อนไหว: ไม่มีการเลื่อน และ component ยังทำงาน', async (page, demo) => {
     assert.equal(await page.evaluate(async () => {
       const m = await import('/src/index.js'), el = document.querySelector('.target');
-      const all = [m.shake(el), m.reveal(el), ...m.stagger(el.parentNode)];
-      return all.flatMap(a => a.effect.getKeyframes()).filter(k => (k.transform ?? 'none') !== 'none' || k.translate || k.clipPath).length;
+      const all = [m.shake(el), m.reveal(el), m.pop(el), ...m.stagger(el.parentNode)];
+      return all.flatMap(a => a.effect.getKeyframes()).filter(k => (k.transform ?? 'none') !== 'none' || k.translate || k.scale || k.clipPath).length;
     }), 0);
     await demo('c-submit').locator('button').click();
     await page.waitForSelector('#c-submit feel-submit[state=done]');

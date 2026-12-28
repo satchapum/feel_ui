@@ -1,5 +1,5 @@
-import { Base, define, emit, make, say } from '../base.js';
-import { ease, reducedMotion } from '../motion.js';
+import { Base, define, emit, ICON, make, say, svg } from '../base.js';
+import { draw, ease, reducedMotion, shake } from '../motion.js';
 
 const STATES = ['idle', 'loading', 'done', 'error'];
 
@@ -64,8 +64,8 @@ export class FeelSubmit extends Base {
     this.#live.textContent = text;
     face.hidden = state === 'idle';
     if (state !== 'idle') {
-      const inner = make('span', state === 'loading' ? 'feel-spinner' : '');
-      if (state === 'loading') b.setAttribute('aria-busy', 'true'); else inner.textContent = text;
+      const inner = make('span', state === 'loading' ? 'feel-spinner' : 'feel-submit__result');
+      if (state === 'loading') b.setAttribute('aria-busy', 'true'); else inner.append(...(state === 'done' ? [svg(ICON.check)] : []), text);
       face.replaceChildren(inner);
       b.style.minWidth = '0';
       b.style.width = `${state === 'loading' ? b.offsetHeight : inner.offsetWidth + 40}px`;
@@ -73,6 +73,8 @@ export class FeelSubmit extends Base {
     if (!animate || reducedMotion()) return;
     b.animate({ width: [`${from}px`, `${b.offsetWidth}px`] }, { duration: 350, easing: ease.inOut });
     face.firstElementChild?.animate({ opacity: [0, 1] }, 250);
+    if (state === 'done') draw(face.querySelector('svg'), { delay: 150 });
+    if (state === 'error') shake(b, { distance: 6 });
   }
 }
 define('feel-submit', FeelSubmit);

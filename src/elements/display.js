@@ -1,5 +1,5 @@
 import { Base, define, emit, ICON, isThai, make, say, svg } from '../base.js';
-import { burst, ease, reducedMotion } from '../motion.js';
+import { burst, ease, flip, reducedMotion } from '../motion.js';
 
 const roll = (el, from) => {
   if (!reducedMotion()) el.animate({ transform: [`translateY(${from})`, 'none'], opacity: [0, 1] }, { duration: 300, easing: ease.out });
@@ -8,17 +8,28 @@ const roll = (el, from) => {
 /** วงแหวนบอกสัดส่วน <feel-ring value="71" aria-label="พื้นที่ที่ใช้"></feel-ring> */
 export class FeelRing extends Base {
   static observedAttributes = ['value', 'max'];
-  #arc; #text;
+  #arc; #text; #intro; #watch;
   connectedCallback() {
     if (!this.#arc) {
       this.setAttribute('role', 'meter');
       const s = svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="10" pathLength="100"/>');
       this.#arc = s.lastChild;
       this.append(s, this.#text = make('span', '', { 'aria-hidden': 'true' }));
+      this.#render();
+      this.#fill();
     }
-    this.#render();
+    if (this.#intro) this.#watch.observe(this);
   }
-  attributeChangedCallback() { if (this.#arc) this.#render(); }
+  disconnectedCallback() { this.#watch?.disconnect(); }
+  attributeChangedCallback() { if (this.#arc) { this.#intro?.cancel(); this.#render(); } }
+  /** เส้นวิ่งจากศูนย์ครั้งเดียว ตอนเลื่อนมาเห็นครั้งแรก */
+  #fill() {
+    if (reducedMotion()) return;
+    const run = this.#intro = this.#arc.animate({ strokeDasharray: ['0 100', this.#arc.style.strokeDasharray] }, { duration: 900, easing: ease.out });
+    run.pause();
+    run.finished.catch(() => {}).then(() => { this.#intro = null; this.#watch.disconnect(); });
+    this.#watch = new IntersectionObserver(seen => { if (seen.some(s => s.isIntersecting)) run.play(); }, { threshold: 0.6 });
+  }
   #render() {
     const max = Number(this.getAttribute('max')) || 100, value = Math.min(max, Math.max(0, Number(this.getAttribute('value')) || 0));
     this.#arc.style.strokeDasharray = `${value / max * 100} 100`;
@@ -140,10 +151,8 @@ export class FeelTable extends Base {
     for (const other of table.querySelectorAll('[aria-sort]')) other.removeAttribute('aria-sort');
     th.setAttribute('aria-sort', down ? 'descending' : 'ascending');
     const key = r => r.cells[col].dataset.value ?? r.cells[col].textContent.trim();
-    const was = new Map(rows.map(r => [r, r.offsetTop]));
     rows.sort((a, b) => key(a).localeCompare(key(b), undefined, { numeric: true }) * (down ? -1 : 1));
-    body.append(...rows);
-    if (!reducedMotion()) for (const r of rows) r.animate({ transform: [`translateY(${was.get(r) - r.offsetTop}px)`, 'none'] }, { duration: 300, easing: ease.out });
+    flip([...rows], () => body.append(...rows));
   }
 }
 define('feel-table', FeelTable);
