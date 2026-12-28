@@ -1,29 +1,31 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>feel ui component library</title>
-<meta name="claude:search" content="A minimal gallery of small live UI components on an off-white canvas: slider, calendar, menu, table, upload, toast and more, each with code to copy. Below it, a glass panel over a photo of raked sand plays 36 UX and animation principles, with a switch to compare using each one against ignoring it. English with a Thai option. Similar to a component showcase or Laws of UX.">
+<meta name="claude:search" content="A minimal gallery of small live UI components on a pale raked-sand canvas: slider, calendar, menu, table, upload, toast and more, each with code to copy. Below them, a clear glass panel plays 36 UX and animation principles, with a switch to compare using each one against ignoring it. English with a Thai option, light with a dark option. Similar to a component showcase or Laws of UX.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Geist:wght@400;500;550;600&display=swap">
 <link rel="stylesheet" href="src/feel.css">
 <link rel="stylesheet" href="site/style.css">
 </head><body>
-<header>
+<header class="feel-glass">
   <a class="logo feel-surface" href="#components">feel ui</a>
   <nav class="feel-surface" id="nav"><a href="#components"></a><a href="#principles"></a></nav>
-  <feel-segmented id="lang" value="en" aria-label="Language"><button value="en" lang="en">EN</button><button value="th" lang="th">ไทย</button></feel-segmented>
+  <div class="prefs"><button class="feel-round feel-surface" id="tone"><feel-swap><svg class="feel-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg><svg class="feel-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></feel-swap></button>
+  <feel-segmented id="lang" value="en" aria-label="Language"><button value="en" lang="en">EN</button><button value="th" lang="th">ไทย</button></feel-segmented></div>
 </header>
 <main>
   <section id="components">
     <h1 id="h1"></h1>
-    <p id="lead"></p>
+    <p class="lead" id="lead"></p>
     <input id="q" class="feel-input" type="search" autocomplete="off">
     <div id="wall"></div>
     <p id="none" hidden></p>
   </section>
-  <section id="principles" class="feel-glass">
-    <img class="scene" id="sand" src="site/img/sand.jpg" alt=""><img class="scene" id="dusk" src="site/img/dusk.jpg" alt="" loading="lazy">
-    <div class="glass">
-      <div class="index"><h2 id="h2"></h2><nav id="index"></nav></div>
+  <section id="principles">
+    <h2 id="h2"></h2>
+    <p class="lead" id="plead"></p>
+    <div class="glass feel-glass">
+      <nav class="index" id="index" aria-labelledby="h2"></nav>
       <div class="view">
         <div id="stage" class="stage"></div>
         <div class="code" id="pcode" hidden><pre><code></code></pre></div>

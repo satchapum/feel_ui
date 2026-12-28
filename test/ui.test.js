@@ -73,6 +73,23 @@ describe('feel ui', { concurrency: 4 }, () => {
     assert.match(await page.locator('#c-calendar .feel-calendar__head').innerText(), /2570/);
   });
 
+  ui('สลับโทน: ทั้งหน้าเปลี่ยนตาม และจำไว้', async page => {
+    const ink = () => page.evaluate(() => ['#h1', '#h2', '#pname', '.cap'].map(q => getComputedStyle(document.querySelector(q)).color));
+    const light = await ink();
+    await page.click('#tone');
+    const dark = await ink();
+    light.forEach((c, i) => assert.notEqual(c, dark[i]));
+    await page.reload();
+    assert.deepEqual(await ink(), dark);
+  });
+
+  ui('ลิงก์ไปหลักการ: เห็นทั้งเดโมและปุ่มควบคุมในจอเดียว', async page => {
+    await page.goto(`${url}#undo`);
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => ['#stage', '.controls'].map(q => document.querySelector(q).getBoundingClientRect()).every(b => b.top >= 60 && b.bottom <= innerHeight));
+    assert.equal(r, true);
+  });
+
   ui('ค้นหา: กรอง component และชี้ไปหลักการ', async page => {
     await page.fill('#q', 'feel-hold');
     assert.deepEqual(await page.$$eval('#wall article', a => a.map(e => e.id)), ['c-hold']);

@@ -1,12 +1,12 @@
 /* feel-ui: ปรับหน้าตาทั้งชุดได้ที่ตัวแปรด้านล่าง
    โหมดมืดทำงานเมื่อหน้าเว็บตั้ง color-scheme: light dark
-   ใส่ class="feel-glass" ที่กล่องที่วางบนภาพ ทุกอย่างข้างในจะเป็นกระจกมืด */
+   ใส่ class="feel-glass" ที่กล่องที่วางบนภาพ พื้นผิวข้างในจะเป็นกระจกฝ้า */
 :root {
   --feel-primary: #1670e3;
   --feel-on-primary: #fff;
   --feel-surface: light-dark(#fff, #262626);
   --feel-text: light-dark(#1c1c1a, #f3f3f1);
-  --feel-soft: light-dark(#6b6b66, #a9a9a4);
+  --feel-soft: light-dark(#5a5a55, #b0b0ab);
   --feel-line: light-dark(#e2e2dd, #3f3f3d);
   --feel-accent: light-dark(#1670e3, #5aa5ff);
   --feel-danger: #d0333a;
@@ -18,12 +18,12 @@
   --feel-out: cubic-bezier(.23, 1, .32, 1);
 }
 .feel-glass {
-  color-scheme: dark; color: #fff;
-  --feel-primary: #fff; --feel-on-primary: #111;
-  --feel-surface: rgb(16 16 16 / .5); --feel-text: #fff; --feel-soft: rgb(255 255 255 / .74); --feel-line: rgb(255 255 255 / .24);
-  --feel-accent: #fff; --feel-danger-text: #ffb3b0;
-  --feel-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 1px 0 rgb(255 255 255 / .22), 0 10px 30px rgb(0 0 0 / .25);
-  --feel-blur: blur(16px) saturate(1.3);
+  color: var(--feel-text);
+  --feel-surface: light-dark(rgb(255 255 255 / .58), rgb(24 24 24 / .5));
+  --feel-line: light-dark(rgb(0 0 0 / .14), rgb(255 255 255 / .2));
+  /* ขอบสว่างบาง ๆ แบบแผ่นกระจกจริง */
+  --feel-shadow: inset 0 0 0 1px light-dark(rgb(255 255 255 / .75), rgb(255 255 255 / .14)), inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / .2)), 0 0 0 .5px rgb(0 0 0 / .07), 0 10px 30px rgb(0 0 0 / .1);
+  --feel-blur: blur(16px) saturate(1.4);
 }
 
 /* พื้นผิวกลางที่ component ส่วนใหญ่ใช้ร่วมกัน */

@@ -93,13 +93,11 @@ const show = (id, go = true) => {
   linkRow($('#puse'), '', [...partOf(id).map(c => [c.name, `#${c.id}`]), [t('Source', 'ต้นทาง'), p.src]]);
   $('#pcode code').textContent = p.code;
   $('#mode').hidden = p.group === 'guide';
-  const dusk = p.group !== 'motion' && p.group !== 'micro';
-  $('#dusk').classList.toggle('on', dusk);
   for (const a of $('#index').querySelectorAll('a')) {
     const here = a.hash === `#${id}`;
     if (here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     // เลื่อนเฉพาะในรายการ ไม่ให้ทั้งหน้าขยับ
-    if (here) { const list = $('#index'), y = a.offsetTop - list.offsetTop; if (y < list.scrollTop || y > list.scrollTop + list.clientHeight - 60) list.scrollTop = y - list.clientHeight / 2; }
+    if (here) { const list = $('#index'), y = a.offsetTop; if (y < list.scrollTop || y > list.scrollTop + list.clientHeight - 60) list.scrollTop = y - list.clientHeight / 2; }
   }
   showCode(false);
   mount(go);
@@ -130,6 +128,16 @@ const filter = () => {
 };
 $('#q').oninput = filter;
 
+// ---------- โทนสว่างและมืด ----------
+const root = document.documentElement, dark = () => root.dataset.tone === 'dark';
+const toneLabel = () => { $('#tone feel-swap').toggleAttribute('on', dark()); $('#tone').setAttribute('aria-label', dark() ? t('Use light', 'ใช้โทนสว่าง') : t('Use dark', 'ใช้โทนมืด')); };
+try { if (localStorage.getItem('feel-tone') === 'dark') root.dataset.tone = 'dark'; } catch { /* ไม่จำก็ยังใช้ได้ */ }
+$('#tone').onclick = () => {
+  root.dataset.tone = dark() ? 'light' : 'dark';
+  try { localStorage.setItem('feel-tone', root.dataset.tone); } catch { /* ไม่จำก็ยังใช้ได้ */ }
+  toneLabel();
+};
+
 // ---------- ภาษาและเส้นทาง ----------
 const label = (q, text) => $(q).setAttribute('aria-label', text);
 const draw = () => {
@@ -137,7 +145,10 @@ const draw = () => {
   $('#h1').textContent = t('Small parts, made with care', 'ชิ้นส่วนเล็ก ๆ ที่ใส่ใจ');
   $('#lead').textContent = t(`${n[0]} components and the ${n[1]} principles behind them. Everything here works, so try it, then take the code.`, `${n[0]} component และ ${n[1]} หลักการเบื้องหลัง ทุกชิ้นลองกดได้จริง แล้วหยิบโค้ดไปใช้ได้เลย`);
   $('#q').placeholder = t('Search', 'ค้นหา'); label('#q', t('Search components and principles', 'ค้นหา component และหลักการ'));
-  const [a, b] = $('#nav').children; a.textContent = t('Components', 'ชิ้นส่วน'); b.textContent = $('#h2').textContent = t('Principles', 'หลักการ');
+  const [a, b] = $('#nav').children; a.textContent = t('Components', 'ชิ้นส่วน'); b.textContent = t('Principles', 'หลักการ');
+  $('#h2').textContent = t('Why they feel right', 'ทำไมถึงรู้สึกดี');
+  $('#plead').textContent = t('Play each principle, then switch it off to feel the difference.', 'เล่นแต่ละหลักการ แล้วลองปิดดูว่าต่างกันแค่ไหน');
+  toneLabel();
   const [off, use] = $('#mode').querySelectorAll('button'); off.textContent = t('Without', 'ไม่ใช้'); use.textContent = t('With', 'ใช้');
   label('#mode', t('Compare', 'เปรียบเทียบ')); label('#prev', t('Previous principle', 'หลักการก่อนหน้า')); label('#next', t('Next principle', 'หลักการถัดไป')); label('#play', t('Play demo', 'เล่นเดโม')); label('#sclose', t('Close', 'ปิด'));
   $('#scopy').textContent = t('Copy code', 'คัดลอกโค้ด');
@@ -151,7 +162,7 @@ const route = () => {
   const id = location.hash.slice(1), c = COMPONENTS.find(v => v.id === id);
   if (c) return openSheet(c);
   if (sheet.open) sheet.close();
-  if (byId[id]) { $('#principles').scrollIntoView({ behavior: 'instant' }); show(id); }
+  if (byId[id]) { $('.glass').scrollIntoView({ behavior: 'instant' }); show(id); }
 };
 addEventListener('hashchange', route);
 draw();

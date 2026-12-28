@@ -27,7 +27,7 @@ export const DEMOS = {
     return () => b.animate([k(-150, 1, 1, 0, 'ease-in'), k(-4, .86, 1.16, .26), k(0, 1.32, .68, .32, 'ease-out'), k(-85, 1, 1, .52, 'ease-in'), k(-2, .92, 1.1, .7), k(0, 1.18, .82, .75, 'ease-out'), k(-26, 1, 1, .86, 'ease-in'), k(0, 1.06, .94, .96), k(0, 1, 1, 1)], 1500);
   },
   anticipation(s, on) {
-    s.innerHTML = `<div class="ball" style="position:absolute;left:18%;display:grid;place-items:center;color:#222;width:64px;height:64px">${ic('send')}</div>`;
+    s.innerHTML = `<div class="ball" style="position:absolute;left:18%;display:grid;place-items:center;color:#fff;width:64px;height:64px">${ic('send')}</div>`;
     const b = s.firstChild;
     return () => { const w = s.clientWidth; b.animate(on ? [{ transform: 'none', easing: 'ease-in-out' }, { transform: 'translateX(-26px) scale(.92,1.06)', offset: .32, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: `translateX(${w}px) scale(1.15,.9)`, offset: .62 }, { transform: `translateX(${w}px)`, opacity: 0, offset: .63 }, { transform: 'scale(.9)', opacity: 0, offset: .82 }, { transform: 'none', opacity: 1 }] : [{ transform: 'none' }, { transform: `translateX(${w}px)`, offset: .3 }, { transform: `translateX(${w}px)`, opacity: 0, offset: .31 }, { transform: 'none', opacity: 0, offset: .82 }, { transform: 'none', opacity: 1 }], 1400); };
   },
@@ -91,7 +91,7 @@ export const DEMOS = {
     const id = 'd' + ++uid;
     s.innerHTML = `<div class="pn col" style="width:min(100%,260px)"><label for="${id}">${t('PIN code', 'รหัส PIN')}</label><input id="${id}" class="f" value="1234" inputmode="numeric" autocomplete="off"><span style="min-height:21px"></span><button class="feel-btn">${t('Unlock', 'ปลดล็อก')}</button></div>`;
     const f = s.querySelector('input');
-    const go = () => { f.style.borderColor = '#8d7f7f'; };
+    const go = () => { f.style.borderColor = '#8d8d88'; };
     f.oninput = () => { f.style.borderColor = ''; }; s.querySelector('button').onclick = go; return go;
   },
   solid(s, on) {
@@ -176,7 +176,7 @@ export const DEMOS = {
     put(); b.onclick = () => { if (!n) t0 = performance.now(); n++; if (n > 5) { m.textContent = t(`${Math.round((performance.now() - t0) / 5)} ms per tap. Tap to retry`, `เฉลี่ย ${Math.round((performance.now() - t0) / 5)} ms ต่อครั้ง กดเพื่อลองใหม่`); n = 0; } else m.textContent = t(`${6 - n} to go`, `เหลือ ${6 - n} ครั้ง`); put(); };
   },
   hit(s, on) {
-    s.innerHTML = `<div class="pn rw" style="gap:${on ? 4 : 28}px;padding:16px">${['pen', 'copy', 'bin', 'x'].map(i => `<button aria-label="${{ pen: t('Edit', 'แก้ไข'), copy: t('Copy', 'คัดลอก'), bin: t('Delete', 'ลบ'), x: t('Close', 'ปิด') }[i]}" style="border:0;padding:0;background:none;display:grid;place-items:center;width:${on ? 44 : 20}px;height:${on ? 44 : 20}px;outline:2px dashed #fff;outline-offset:-1px;border-radius:${on ? 10 : 4}px">${ic(i, 'style="width:20px;height:20px"')}</button>`).join('')}</div>${note(t('Dashes show what you can press: ', 'เส้นประคือพื้นที่ที่กดติด ') + (on ? '44×44' : '20×20'))}`;
+    s.innerHTML = `<div class="pn rw" style="gap:${on ? 4 : 28}px;padding:16px">${['pen', 'copy', 'bin', 'x'].map(i => `<button aria-label="${{ pen: t('Edit', 'แก้ไข'), copy: t('Copy', 'คัดลอก'), bin: t('Delete', 'ลบ'), x: t('Close', 'ปิด') }[i]}" style="border:0;padding:0;background:none;display:grid;place-items:center;width:${on ? 44 : 20}px;height:${on ? 44 : 20}px;outline:2px dashed var(--ink);outline-offset:-1px;border-radius:${on ? 10 : 4}px">${ic(i, 'style="width:20px;height:20px"')}</button>`).join('')}</div>${note(t('Dashes show what you can press: ', 'เส้นประคือพื้นที่ที่กดติด ') + (on ? '44×44' : '20×20'))}`;
     let a = 0, c = 0; s.onclick = e => { e.target.closest('button') ? a++ : c++; s.querySelector('.note').textContent = t(`${a} hit, ${c} missed`, `กดติด ${a} ครั้ง พลาด ${c} ครั้ง`); };
   },
   hick(s, on) {

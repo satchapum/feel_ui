@@ -39,7 +39,7 @@ npm i github:satchapum/feel_ui
 Code and options for every component are on the site, behind each “Code” button.
 
 - **Theme:** override the `--feel-*` variables at the top of `src/feel.css`. Dark mode follows `color-scheme: light dark`.
-- **Over photos:** put `class="feel-glass"` on the box and everything inside turns to dark glass.
+- **Over photos:** put `class="feel-glass"` on the box and the surfaces inside turn to frosted glass, light or dark to match `color-scheme`.
 - **Language:** built-in labels are English, or Thai under `lang="th"`.
 - **Motion:** everything follows `prefers-reduced-motion`.
 
