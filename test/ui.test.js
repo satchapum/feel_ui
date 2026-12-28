@@ -84,7 +84,7 @@ describe('feel ui', { concurrency: 4 }, () => {
 
   ui('แผ่นโค้ด: เปิด ปิด และลิงก์ไปหลักการ', async page => {
     await page.click('#c-menu .cap');
-    assert.match(await page.textContent('#scode'), /<feel-menu>/);
+    await text(page.locator('#scode'), '<feel-menu>'); // hashchange มาหลังคลิกเล็กน้อย
     await page.waitForTimeout(500);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('#sheet').open && location.hash === '#components');
