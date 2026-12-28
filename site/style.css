@@ -25,12 +25,15 @@ header > * { pointer-events: auto }
 #nav a:hover { background: color-mix(in srgb, currentColor 6%, transparent) }
 #lang button { padding: 0 12px }
 
-section { max-width: 1272px; margin: auto; padding: clamp(32px, 6vw, 80px) 16px 64px; scroll-margin-top: 56px }
-.prefs { display: flex; gap: 8px }#tone { min-width: 48px; height: 48px; padding: 0 }
+main > section { max-width: 1272px; margin: auto; padding: clamp(32px, 6vw, 80px) 16px 64px; scroll-margin-top: 56px }
+.prefs { display: flex; gap: 8px }:is(#tone, #find) { min-width: 48px; height: 48px; padding: 0 }
 h1, h2 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.1; letter-spacing: -.03em; font-weight: 550; text-wrap: balance }
 :lang(th) :is(h1, h2) { line-height: 1.35; letter-spacing: 0 }
 .lead { max-width: 56ch; margin: 14px 0 24px; color: var(--soft); font-size: 17px }
-#q { width: min(100%, 320px); border: 0; border-radius: 99px; padding-inline: 20px; box-shadow: var(--feel-shadow) }
+#q { border: 0; box-shadow: var(--feel-shadow) }
+.tools { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: center }.tools feel-search { width: min(100%, 300px) }
+.kinds { display: flex; gap: 8px; max-width: calc(100% + 32px); margin: -12px -16px; padding: 12px 16px; overflow-x: auto; scrollbar-width: none }.kinds .feel-chip { flex: none; gap: 0 }.kinds small { margin-left: 7px; font-size: 14px; color: var(--soft) }.kinds :checked ~ small { color: inherit }
+.skip { position: fixed; z-index: 99; left: 16px; top: 12px; text-decoration: none }.skip:not(:focus) { transform: translateY(-80px) }
 #none { margin-top: 32px }#none a { display: inline-block; padding: 8px 6px }
 
 /* ผนัง component: ไม่มีกรอบ ปล่อยให้ชิ้นส่วนเป็นตัวเอก */
@@ -39,7 +42,7 @@ h1, h2 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.1; letter-spacing: 
 article { scroll-margin: 90px }
 .demo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center }
 .demo > p { flex-basis: 100%; min-height: 25px; text-align: center; color: var(--soft) }
-.demo > :is(feel-table, feel-carousel, feel-tags, feel-copy, feel-steps, feel-upload, form, .photo, .rail, .todo, .feel-surface), .demo > div:has(> .feel-accordion) { width: 100% }
+.demo > :is(feel-tabs, feel-combobox, feel-swipe, feel-search, feel-alert, feel-reorder, feel-compare, feel-password, feel-wizard, feel-dual, feel-grow, feel-more, .feel-timeline, .feel-choice, .feel-tree, .feel-empty, .reader, feel-table, feel-carousel, feel-tags, feel-copy, feel-steps, feel-upload, form, .photo, .rail, .todo, .feel-surface), .demo > div:has(> .feel-accordion) { width: 100% }
 .demo form:not([method]) { display: grid; gap: 4px }
 .demo feel-number { flex-basis: 100%; text-align: center }
 .demo small { color: var(--soft); font-size: 14px }
@@ -65,6 +68,10 @@ article { scroll-margin: 90px }
 .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
 .todo li { padding: 11px 18px; border-radius: 99px; background: var(--feel-surface); box-shadow: var(--feel-shadow) }
 .target { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 26px; background: var(--feel-surface); box-shadow: var(--feel-shadow); font-weight: 550 }
+.demo:has(> .feel-chips) .feel-chips, .feel-swatches { justify-content: center }
+.demo .feel-timeline { max-width: 230px }.demo .feel-select { width: 170px }.demo feel-wizard label { display: grid; gap: 4px; font-weight: 500 }.demo feel-wizard section { min-height: 78px }
+.demo [data-pop] { display: grid; gap: 12px }.demo:has(.feel-status) { gap: 12px 24px }.demo:has(> feel-tip) { gap: 4px }
+.reader { height: 190px; padding: 18px; overflow-y: auto; border-radius: 24px; background: var(--feel-surface); box-shadow: var(--feel-shadow) }.reader p { margin-bottom: 14px }
 .tries { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }.tries .feel-btn { padding-inline: 15px }
 
 /* หลักการ: กรอบเส้นบางบนพื้นเดียวกับทั้งเว็บ */
@@ -124,7 +131,7 @@ footer a { display: inline-block; padding: 6px 0; margin-right: 20px }
 
 .shead { display: flex; justify-content: space-between; align-items: center }.shead h2 { font-size: 24px; letter-spacing: -.01em }
 #sheet > p { margin-top: 6px }#sheet pre { margin: 18px 0 14px; padding: 16px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 6%, transparent) }
-dl { margin: 20px 0 }dt { margin-top: 12px }dd { margin: 2px 0 0; color: var(--soft) }#sfrom a { display: inline-block; padding: 4px 6px }
+dl { margin: 20px 0 }dt { margin-top: 12px }dd { margin: 2px 0 0; color: var(--soft) }#sfromh { margin: 24px 0 6px; font-weight: 550 }#sfrom { display: grid; margin: 0 -12px }#sfrom a { display: grid; padding: 10px 12px; border-radius: 14px; text-decoration: none; transition: background .15s }#sfrom a:hover { background: color-mix(in srgb, currentColor 6%, transparent) }#sfrom b { font-weight: 550; color: var(--feel-accent) }#sfrom span { color: var(--soft); font-size: 15px }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
 @media (max-width: 860px) {
@@ -135,3 +142,4 @@ dl { margin: 20px 0 }dt { margin-top: 12px }dd { margin: 2px 0 0; color: var(--s
   .index { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; padding: 0 6px 16px }#index p { grid-column: 1 / -1 }#index a { min-height: 44px }
 }
 @media (max-width: 480px) { header { padding: 8px }.logo { display: none }#nav a { padding: 0 13px; font-size: 15px }#lang button { padding: 0 10px; font-size: 15px } }
+@media (max-width: 480px) { .prefs { gap: 4px }#find { display: none } }

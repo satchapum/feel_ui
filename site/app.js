@@ -1,6 +1,7 @@
 import * as feel from '../src/index.js';
-import { COMPONENTS, sourceOf } from './components.js';
+import { COMPONENTS, KINDS, sourceOf } from './components.js';
 import { DEMOS as SHARED } from './demos.js';
+import { MORE_DEMOS } from './demos-more.js';
 import { PLATFORM_DEMOS } from './demos-platform.js';
 import { getLang, setLang, t, translate, word } from './i18n.js';
 import { GROUPS, platformOf, PRINCIPLES } from './principles.js';
@@ -8,7 +9,7 @@ import { GROUPS, platformOf, PRINCIPLES } from './principles.js';
 const $ = (q, e = document) => e.querySelector(q);
 const pick = pair => getLang() === 'th' ? pair[1] : pair[0];
 const el = (tag, text, attrs = {}) => { const e = document.createElement(tag); e.textContent = text; for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
-const DEMOS = { ...SHARED, ...PLATFORM_DEMOS };
+const DEMOS = { ...SHARED, ...PLATFORM_DEMOS, ...MORE_DEMOS };
 const byId = Object.fromEntries(PRINCIPLES.map(([id, group, name, desc, when, code, src]) => [id, { id, group, name, desc, when, code, src }]));
 const partOf = id => COMPONENTS.filter(c => c.from.includes(id));
 /** ป้ายตามด้วยลิงก์หลายตัว */
@@ -51,7 +52,8 @@ const openSheet = c => {
   $('#sdesc').textContent = pick(c.desc);
   $('#scode').textContent = sourceOf(c);
   $('#sapi').replaceChildren(...c.api.flatMap(([k, en, th]) => { const dt = el('dt', ''); dt.append(el('code', k)); return [dt, el('dd', t(en, th))]; }));
-  linkRow($('#sfrom'), t('Built on', 'มาจากหลักการ'), c.from.map(id => [byId[id].name, `#${id}`]));
+  $('#sfromh').textContent = t('Principles at work', 'หลักการที่ใช้');
+  $('#sfrom').replaceChildren(...c.from.map(id => { const a = el('a', '', { href: `#${id}` }); a.append(el('b', byId[id].name), el('span', pick(byId[id].desc))); return a; }));
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
 };
@@ -131,11 +133,29 @@ const drawIndex = () => $('#index').replaceChildren(...GROUPS.flatMap(([g, name]
   return list.length ? [el('p', pick(name)), ...list.map(p => el('a', p[2], { href: `#${p[0]}` }))] : [];
 }));
 
-// ---------- ค้นหา ----------
+// ---------- ค้นหาและหมวด ----------
+let kind = new URLSearchParams(location.search).get('type');
+if (!KINDS.some(k => k[0] === kind)) kind = 'all';
+const drawKinds = () => $('#kinds').replaceChildren(...[['all', ['All', 'ทั้งหมด']], ...KINDS].map(([id, name]) => {
+  const chip = el('label', '', { class: 'feel-chip' }), radio = el('input', '', { type: 'radio', name: 'kind', value: id });
+  radio.checked = id === kind;
+  chip.append(radio, pick(name), el('small', id === 'all' ? COMPONENTS.length : COMPONENTS.filter(c => c.kind === id).length));
+  return chip;
+}));
+$('#kinds').onchange = e => {
+  kind = e.target.value;
+  const url = new URL(location.href);
+  if (kind === 'all') url.searchParams.delete('type'); else url.searchParams.set('type', kind);
+  url.hash = '';
+  history.replaceState(null, '', url); // แชร์ลิงก์ของหมวดที่กรองไว้ได้
+  e.target.parentNode.scrollIntoView({ block: 'nearest', inline: 'center', behavior: feel.reducedMotion() ? 'instant' : 'smooth' });
+  filter();
+  for (const c of cards) if (!c.hidden) c.animate({ opacity: [0, 1] }, 220);
+};
 const plain = s => s.toLowerCase().replace(/[’']/g, '');
 const filter = () => {
   const q = plain($('#q').value.trim()), hit = list => plain(list.join(' ')).includes(q);
-  COMPONENTS.forEach((c, i) => { cards[i].hidden = !hit([c.name, c.tag, ...c.desc]); });
+  COMPONENTS.forEach((c, i) => { cards[i].hidden = (kind !== 'all' && c.kind !== kind) || !hit([c.name, c.tag, ...c.desc, ...KINDS.find(k => k[0] === c.kind)[1]]); });
   arrange(true);
   const found = PRINCIPLES.filter(p => hit([p[2], ...p[3], ...p[4]]));
   const none = $('#none');
@@ -143,6 +163,18 @@ const filter = () => {
   if (!none.hidden) linkRow(none, !found.length ? t('Nothing found. Try another word.', 'ไม่พบ ลองคำอื่น') : t('Principles:', 'หลักการ:'), found.map(p => [p[2], `#${p[0]}`]));
 };
 $('#q').oninput = filter;
+
+// ---------- กล่องค้นหาทั้งเว็บ (Ctrl หรือ ⌘ + K) ----------
+const palette = $('#palette');
+const drawPalette = () => {
+  const groups = Object.fromEntries([...KINDS, ...GROUPS]);
+  palette.items = [
+    ...COMPONENTS.map(c => ({ value: c.id, label: c.name, group: t('Components', 'ชิ้นส่วน'), hint: pick(groups[c.kind]), words: `${c.tag} ${c.desc.join(' ')}` })),
+    ...PRINCIPLES.map(p => ({ value: p[0], label: p[2], group: t('Principles', 'หลักการ'), hint: pick(groups[p[1]]), words: `${p[3].join(' ')} ${p[4].join(' ')}` })),
+  ];
+};
+$('#find').onclick = () => palette.show();
+palette.addEventListener('feel-select', e => { if (location.hash === `#${e.detail.value}`) route(); else location.hash = e.detail.value; });
 
 // ---------- โทนสว่างและมืด ----------
 const root = document.documentElement, dark = () => root.dataset.tone === 'dark';
@@ -160,6 +192,9 @@ const draw = () => {
   const n = [COMPONENTS.length, PRINCIPLES.filter(p => p[1] !== 'guide').length];
   $('#h1').textContent = t('Small parts, made with care', 'ชิ้นส่วนเล็ก ๆ ที่ใส่ใจ');
   $('#lead').textContent = t(`${n[0]} components and the ${n[1]} principles behind them. Everything here works, so try it, then take the code.`, `${n[0]} component และ ${n[1]} หลักการเบื้องหลัง ทุกชิ้นลองกดได้จริง แล้วหยิบโค้ดไปใช้ได้เลย`);
+  $('#skip').textContent = t('Skip to content', 'ข้ามไปที่เนื้อหา');
+  label('#find', t('Search everything', 'ค้นหาทั้งเว็บ')); $('#find').title = 'Ctrl K, ⌘ K'; label('#kinds', t('Kind', 'หมวด')); label('.tools .feel-search__clear', t('Clear', 'ล้าง')); label('body > feel-top button', t('Back to top', 'กลับขึ้นบน'));
+  palette.setAttribute('placeholder', t('Search components and principles', 'ค้นหา component และหลักการ'));
   $('#q').placeholder = t('Search', 'ค้นหา'); label('#q', t('Search components and principles', 'ค้นหา component และหลักการ'));
   const [a, b] = $('#nav').children; a.textContent = t('Components', 'ชิ้นส่วน'); b.textContent = t('Principles', 'หลักการ');
   $('#h2').textContent = t('Why they feel right', 'ทำไมถึงรู้สึกดี');
@@ -172,7 +207,7 @@ const draw = () => {
   $('#scopy').textContent = t('Copy code', 'คัดลอกโค้ด');
   $('#foot').textContent = t('Names, prices and data in the demos are made up.', 'ชื่อ ราคา และข้อมูลในเดโมเป็นตัวอย่างสมมติ');
   $('#lang').value = getLang();
-  drawIndex(); drawWall(); filter();
+  drawIndex(); drawKinds(); drawPalette(); drawWall(); filter();
 };
 $('#lang').addEventListener('feel-change', e => { setLang(e.detail.value); draw(); show(now, false); });
 
@@ -183,6 +218,8 @@ const route = () => {
   if (byId[id]) { if (!fits([id, byId[id].group])) setSide('all'); $('.panel').scrollIntoView({ behavior: 'instant' }); show(id); }
 };
 addEventListener('hashchange', route);
+// ปุ่มกลับขึ้นบนหลบไปเมื่อเครื่องเล่นหลักการอยู่บนจอ ไม่ให้ทับปุ่มควบคุม
+new IntersectionObserver(([e]) => { $('body > feel-top').hidden = e.isIntersecting; }).observe($('.view'));
 draw();
 show(now, false);
 route();
