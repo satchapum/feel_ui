@@ -38,7 +38,7 @@ const drawWall = () => {
 };
 let columns = 0;
 const arrange = force => {
-  const n = Math.max(1, Math.min(4, Math.floor((wall.clientWidth + 32) / 292)));
+  const n = Math.max(1, Math.min(3, Math.floor((wall.clientWidth + 20) / 340)));
   if (n === columns && !force) return;
   columns = n;
   const shown = cards.filter(c => !c.hidden), cols = Array.from({ length: n }, () => el('div', ''));
@@ -198,16 +198,6 @@ const drawPalette = () => {
 $('#find').onclick = () => palette.show();
 palette.addEventListener('feel-select', e => { if (location.hash === `#${e.detail.value}`) route(); else location.hash = e.detail.value; });
 
-// ---------- โทนสว่างและมืด ----------
-const root = document.documentElement, dark = () => root.dataset.tone === 'dark';
-const toneLabel = () => { $('#tone feel-swap').toggleAttribute('on', dark()); $('#tone').setAttribute('aria-label', dark() ? t('Use light', 'ใช้โทนสว่าง') : t('Use dark', 'ใช้โทนมืด')); };
-try { if (localStorage.getItem('feel-tone') === 'dark') root.dataset.tone = 'dark'; } catch { /* ไม่จำก็ยังใช้ได้ */ }
-$('#tone').onclick = () => {
-  root.dataset.tone = dark() ? 'light' : 'dark';
-  try { localStorage.setItem('feel-tone', root.dataset.tone); } catch { /* ไม่จำก็ยังใช้ได้ */ }
-  toneLabel();
-};
-
 // ---------- ภาษาและเส้นทาง ----------
 const label = (q, text) => $(q).setAttribute('aria-label', text);
 const draw = () => {
@@ -221,7 +211,6 @@ const draw = () => {
   const [a, b] = $('#nav').children; a.textContent = t('Components', 'ชิ้นส่วน'); b.textContent = t('Principles', 'หลักการ');
   $('#h2').textContent = t('Why they feel right', 'ทำไมถึงรู้สึกดี');
   $('#plead').textContent = t('Play each principle, then switch it off to feel the difference.', 'เล่นแต่ละหลักการ แล้วลองปิดดูว่าต่างกันแค่ไหน');
-  toneLabel();
   for (const q of ['#side', '#for']) {
     const [all, web, app] = $(q).querySelectorAll('button'); all.textContent = t('All', 'ทั้งหมด'); web.textContent = sideName('web'); app.textContent = sideName('app');
     label(q, t('Made for', 'สำหรับ')); $(q).value = side;

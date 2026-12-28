@@ -11,3 +11,4 @@ export { FeelCarousel, FeelUpload } from './elements/media.js';
 export { FeelCombobox, FeelGrow, FeelPassword, FeelRating, FeelDual, FeelSearch } from './elements/forms.js';
 export { FeelTabs, FeelPalette, FeelWizard, FeelTop, FeelTip, FeelPopover } from './elements/navigate.js';
 export { FeelAlert, FeelCompare, FeelReorder, FeelSwipe, FeelMore, FeelAdd } from './elements/touch.js';
+export { FeelTheme } from './elements/theme.js';

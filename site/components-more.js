@@ -37,6 +37,19 @@ export const MORE = [
   api: [['value, max', 'Max is 5 by default', 'max ปกติคือ 5'], ['feel-change', 'Event with detail.value', 'event ที่มี detail.value']],
 },
 {
+  id: 'c-theme', kind: 'act', name: 'Theme switch', tag: 'feel-theme', from: ['crossfade', 'staging'],
+  desc: ['The new theme opens over the old one, so the whole page changes in one move. Six ways to do it.', 'ธีมใหม่ค่อย ๆ เปิดทับของเดิม ทั้งหน้าจึงเปลี่ยนในจังหวะเดียว มีให้เลือกหกแบบ'],
+  html: `<div class="themes">
+  <feel-theme effect="circle">Circle</feel-theme>
+  <feel-theme effect="wipe">Wipe</feel-theme>
+  <feel-theme effect="curtain">Curtain</feel-theme>
+  <feel-theme effect="doors">Doors</feel-theme>
+  <feel-theme effect="blinds">Blinds</feel-theme>
+  <feel-theme effect="fade">Fade</feel-theme>
+</div>`,
+  api: [['effect', 'circle, wipe, curtain, doors, blinds or fade', 'circle, wipe, curtain, doors, blinds หรือ fade'], ['Text inside', 'Optional. Without it, a round icon button', 'ใส่หรือไม่ก็ได้ ถ้าไม่ใส่จะเป็นปุ่มกลมมีแค่ไอคอน'], ['remember', 'Storage name for the choice, feel-theme if left out', 'ชื่อที่ใช้จำค่า ถ้าไม่ใส่คือ feel-theme'], ['data-theme', 'Set on the html element: light or dark', 'ตั้งที่ html เป็น light หรือ dark'], ['feel-change', 'Event with detail.value', 'event ที่มี detail.value'], ['switchTheme(change, { effect, from })', 'The same motion for your own button', 'แอนิเมชันเดียวกันสำหรับปุ่มของคุณเอง']],
+},
+{
   id: 'c-add', kind: 'act', name: 'Add to cart', tag: 'feel-add', from: ['pose', 'optimistic', 'expand'],
   desc: ['The button becomes a stepper in the same spot, and turns back at zero.', 'ปุ่มกลายเป็นตัวเพิ่มลดในที่เดิม เหลือศูนย์แล้วกลับเป็นปุ่ม'],
   html: `<feel-add max="9">
