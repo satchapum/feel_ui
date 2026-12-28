@@ -54,7 +54,8 @@ article { scroll-margin: 90px }
 .demo dialog b { font-size: 19px; font-weight: 600 }
 .demo dialog form { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px }
 .cap { display: flex; justify-content: center; gap: 8px; width: 100%; min-height: 44px; align-items: center; margin-top: 6px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--soft); font: inherit; font-size: 14px; cursor: pointer }
-.cap span + span { color: var(--feel-accent); font-weight: 500 }
+.cap .for { padding: 1px 9px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 6%, transparent); font-size: 13px }
+.cap span:last-child { color: var(--feel-accent); font-weight: 500 }
 .cap:hover span:first-child { color: var(--ink) }
 .photo { --feel-accent: var(--feel-text); display: grid; place-items: end center; aspect-ratio: 3 / 2; padding: 12px; border-radius: 24px; background: url(img/dusk.jpg) 60% 60% / cover }
 .photo feel-segmented { border-radius: 26px }.photo .feel-segmented__thumb { border-radius: 22px }
@@ -110,6 +111,7 @@ article { scroll-margin: 90px }
 
 .browse { display: flex; flex-direction: column; min-height: 0 }
 #side { align-self: flex-start; margin: 16px 0 0 14px }#side button { padding: 0 15px }
+#sheet > .name { margin-top: 6px }
 .name { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center }
 
 /* กรอบมือถือและหน้าต่างเบราว์เซอร์ในเดโม */
@@ -131,7 +133,8 @@ footer a { display: inline-block; padding: 6px 0; margin-right: 20px }
 
 .shead { display: flex; justify-content: space-between; align-items: center }.shead h2 { font-size: 24px; letter-spacing: -.01em }
 #sheet > p { margin-top: 6px }#sheet pre { margin: 18px 0 14px; padding: 16px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 6%, transparent) }
-dl { margin: 20px 0 }dt { margin-top: 12px }dd { margin: 2px 0 0; color: var(--soft) }#sfromh { margin: 24px 0 6px; font-weight: 550 }#sfrom { display: grid; margin: 0 -12px }#sfrom a { display: grid; padding: 10px 12px; border-radius: 14px; text-decoration: none; transition: background .15s }#sfrom a:hover { background: color-mix(in srgb, currentColor 6%, transparent) }#sfrom b { font-weight: 550; color: var(--feel-accent) }#sfrom span { color: var(--soft); font-size: 15px }
+dl { margin: 20px 0 }dt { margin-top: 12px }dd { margin: 2px 0 0; color: var(--soft) }#snative { margin-top: 24px }#snative dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 16px }#snative dt { margin: 0 }#snative dd { margin: 0; overflow-wrap: anywhere }
+:is(#sfromh, #snative h3) { margin: 24px 0 6px; font-weight: 550 }#sfrom { display: grid; margin: 0 -12px }#sfrom a { display: grid; padding: 10px 12px; border-radius: 14px; text-decoration: none; transition: background .15s }#sfrom a:hover { background: color-mix(in srgb, currentColor 6%, transparent) }#sfrom b { font-weight: 550; color: var(--feel-accent) }#sfrom span { color: var(--soft); font-size: 15px }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
 @media (max-width: 860px) {

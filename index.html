@@ -21,6 +21,7 @@
     <h1 id="h1"></h1>
     <p class="lead" id="lead"></p>
     <div class="tools"><feel-search hotkey="/"><input id="q" class="feel-input" type="search" autocomplete="off"></feel-search>
+    <feel-segmented id="for" value="all"><button value="all"></button><button value="web"></button><button value="app"></button></feel-segmented>
     <div class="kinds" id="kinds" role="radiogroup"></div></div>
     <div id="wall"></div>
     <p id="none" hidden></p>
@@ -30,7 +31,7 @@
     <p class="lead" id="plead"></p>
     <div class="panel">
       <div class="browse">
-        <feel-segmented id="side" value="all"><button value="all"></button><button value="mobile"></button><button value="web"></button></feel-segmented>
+        <feel-segmented id="side" value="all"><button value="all"></button><button value="web"></button><button value="app"></button></feel-segmented>
         <nav class="index" id="index" aria-labelledby="h2"></nav>
       </div>
       <div class="view">
@@ -61,11 +62,12 @@
 </footer>
 <dialog class="feel-sheet" id="sheet" closedby="any" aria-labelledby="sname">
   <div class="shead"><h2 id="sname"></h2><button class="feel-round" id="sclose"><svg class="feel-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
-  <p><code id="stag"></code></p>
+  <p class="name"><code id="stag"></code><span class="feel-badge" id="sside"></span></p>
   <p id="sdesc"></p>
   <pre><code id="scode"></code></pre>
   <button class="feel-btn" id="scopy"></button>
   <dl id="sapi"></dl>
+  <div id="snative"></div>
   <h3 id="sfromh"></h3>
   <div id="sfrom"></div>
 </dialog>

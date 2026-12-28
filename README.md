@@ -38,6 +38,8 @@ npm i github:satchapum/feel_ui
 
 Code and options for every component are on the site, behind each “Code” button.
 
+The code is for the web. Each component is labelled Web, Native app or both, and its “Code” panel names the closest SwiftUI and Jetpack Compose parts. The labels live in `site/platforms.js`.
+
 - **Theme:** override the `--feel-*` variables at the top of `src/feel.css`. Dark mode follows `color-scheme: light dark`.
 - **Over photos:** put `class="feel-glass"` on the box and the surfaces inside turn to frosted glass, light or dark to match `color-scheme`.
 - **Language:** built-in labels are English, or Thai under `lang="th"`.
