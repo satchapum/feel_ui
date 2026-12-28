@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import { chromium } from 'playwright';
 import { serve } from './serve.js';
+import { stamped } from './stamp.js';
 
 let server, browser, url;
 before(async () => {
@@ -26,6 +28,16 @@ const ui = (name, fn, options = {}) => test(name, async () => {
 const text = (locator, value) => locator.filter({ hasText: value }).waitFor({ timeout: 5000 });
 
 describe('feel ui', { concurrency: 4 }, () => {
+  test('เลขเวอร์ชันใน index.html ตรงกับไฟล์ ถ้าไม่ผ่านให้รัน npm run stamp', () => {
+    assert.ok(readFileSync(new URL('../index.html', import.meta.url), 'utf8') === stamped(), 'index.html ยังไม่อัปเดต: npm run stamp');
+  });
+
+  ui('ทุกไฟล์ css และ js โหลดด้วยเลขเวอร์ชัน จึงไม่ปนกับไฟล์เก่าที่จำไว้', async page => {
+    const loaded = await page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => /\/(src|site)\/.*\.(js|css)/.test(n)));
+    assert.ok(loaded.length > 15);
+    assert.deepEqual(loaded.filter(n => !/\?v=\w{10}$/.test(n)), []);
+  });
+
   ui('ทุกหลักการมีเดโม ลิงก์ภายในถูกต้อง และแปลครบ', async page => {
     const r = await page.evaluate(async () => {
       const { PRINCIPLES } = await import('/site/principles.js'), DEMOS = { ...(await import('/site/demos.js')).DEMOS, ...(await import('/site/demos-platform.js')).PLATFORM_DEMOS, ...(await import('/site/demos-more.js')).MORE_DEMOS }, { COMPONENTS } = await import('/site/components.js');

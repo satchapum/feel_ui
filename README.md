@@ -17,6 +17,8 @@ npm test        # needs a browser: npx playwright install chromium
 
 The site is plain files, so any static host can serve the repository root.
 
+After changing anything in `src/` or `site/`, run `npm run stamp`. It updates the file versions in `index.html`, so browsers never mix cached old files with new ones. A test fails if you forget.
+
 ## Use the components / ใช้ component
 
 ```sh
