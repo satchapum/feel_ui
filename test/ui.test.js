@@ -135,10 +135,50 @@ describe('feel ui', { concurrency: 4 }, () => {
     const ink = () => page.evaluate(() => ['#h1', '#h2', '#pname', '.cap'].map(q => getComputedStyle(document.querySelector(q)).color));
     const light = await ink();
     await page.click('#tone');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     const dark = await ink();
     light.forEach((c, i) => assert.notEqual(c, dark[i]));
     await page.reload();
     assert.deepEqual(await ink(), dark);
+  });
+
+  ui('ปุ่มสลับธีม: ครบหกแบบ ปุ่มทุกอันตรงกัน กดซ้ำระหว่างเล่นได้ และไม่ค้าง', async (page, demo) => {
+    const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+    const ran = () => page.evaluate(() => document.getAnimations().filter(a => a.effect.pseudoElement === '::view-transition-new(root)').map(a => Object.keys(a.effect.getKeyframes()[0]).find(k => k === 'clipPath' || k === 'opacity'))[0]);
+    const idle = () => page.waitForFunction(() => !document.documentElement.classList.contains('feel-turning'));
+    const buttons = demo('c-theme').locator('button');
+    assert.equal(await buttons.count(), 6);
+    let want = 'dark';
+    for (let i = 0; i < 6; i++) {
+      await buttons.nth(i).click();
+      await page.waitForFunction(() => document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-new(root)'));
+      assert.equal(await ran(), i === 5 ? 'opacity' : 'clipPath');
+      assert.equal(await theme(), want);
+      await idle();
+      want = want === 'dark' ? 'light' : 'dark';
+    }
+    assert.equal(await page.locator('#tone button').getAttribute('aria-label'), 'Use dark theme');
+    await page.evaluate(() => { const b = document.querySelector('#tone button'); b.click(); setTimeout(() => b.click(), 150); setTimeout(() => b.click(), 300); });
+    await page.waitForTimeout(400);
+    await idle();
+    assert.equal(await theme(), 'dark');
+    assert.equal(await page.locator('#tone button').getAttribute('aria-label'), 'Use light theme');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await buttons.first().click();
+    await page.waitForFunction(() => document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-new(root)'));
+    assert.equal(await ran(), 'opacity');
+  });
+
+  ui('แต่ละ component มีกรอบของตัวเอง ชื่อและปุ่มโค้ดอยู่ในกรอบ และกรอบไม่ทับกัน', async page => {
+    const r = await page.evaluate(() => {
+      const box = e => e.getBoundingClientRect(), all = [...document.querySelectorAll('article')];
+      return {
+        bare: all.filter(a => parseFloat(getComputedStyle(a).borderTopWidth) < 1).length,
+        out: all.filter(a => { const o = box(a), c = box(a.querySelector('.cap')); return c.left < o.left || c.right > o.right || c.bottom > o.bottom + 1; }).length,
+        overlap: all.filter((a, i) => all.slice(i + 1).some(b => { const p = box(a), q = box(b); return p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom; })).length,
+      };
+    });
+    assert.deepEqual(r, { bare: 0, out: 0, overlap: 0 });
   });
 
   ui('ลิงก์ไปหลักการ: เห็นทั้งเดโมและปุ่มควบคุมในจอเดียว', async page => {
@@ -428,8 +468,8 @@ describe('feel ui', { concurrency: 4 }, () => {
     for (const [id, [go, target]] of Object.entries(act)) {
       await demo(id).scrollIntoViewIfNeeded();
       await go(demo(id));
-      await page.waitForTimeout(80);
-      if (!await page.evaluate(([id, q]) => [...document.querySelectorAll(`#${id} .demo ${q}`)].some(e => window.moved.has(e)), [id, target])) still.push(id);
+      // รอได้ถึงสองวินาที เพราะเฟรมมาช้าเมื่อหลายหน้ารันพร้อมกัน
+      await page.waitForFunction(([id, q]) => [...document.querySelectorAll(`#${id} .demo ${q}`)].some(e => window.moved.has(e)), [id, target], { timeout: 2000 }).catch(() => still.push(id));
     }
     assert.deepEqual(still, []);
   });
@@ -573,7 +613,7 @@ describe('feel ui', { concurrency: 4 }, () => {
 
   ui('ป้าย web และ native app: กรองทั้งสองส่วน นับถูก ลิงก์จำได้ และบอกชื่อใน iOS กับ Android', async page => {
     const names = () => page.$$eval('#wall article', a => a.map(e => e.id));
-    assert.equal(await page.locator('#wall .for').count(), 66);
+    assert.equal(await page.locator('#wall .for').count(), 67);
     await page.click('#for [value=app]');
     const app = await names();
     assert.ok(app.includes('c-swipe') && app.includes('c-button') && !app.includes('c-pages'));

@@ -163,3 +163,36 @@ export function expandFrom(thumb, dialog) {
   swap(thumb, dialog, () => dialog.showModal());
   return close;
 }
+
+const poly = points => `polygon(${points.map(p => p.map(v => `${v}%`).join(' ')).join(',')})`;
+// บานเกล็ด: แถบแนวตั้งที่กว้างขึ้นพร้อมกัน ต่อกันเป็นรูปเดียวผ่านขอบบน
+const slats = (n, k) => poly(Array.from({ length: n }, (_, i) => { const a = i * 100 / n, b = a + 100 / n * k; return [[a, 0], [a, 100], [b, 100], [b, 0]]; }).flat());
+const COVERS = {
+  circle: ({ x, y }) => [`circle(0px at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 80}px at ${x}px ${y}px)`],
+  wipe: () => [poly([[0, 0], [0, 0], [-40, 100], [-40, 100]]), poly([[0, 0], [140, 0], [100, 100], [-40, 100]])],
+  curtain: () => ['inset(0 0 100% 0)', 'inset(0 0 0 0)'],
+  doors: () => ['inset(0 50% 0 50%)', 'inset(0 0 0 0)'],
+  blinds: () => [slats(8, 0), slats(8, 1.01)],
+};
+let turning;
+
+/**
+ * เปลี่ยนธีมทั้งหน้าใน change() โดยให้ธีมใหม่ค่อย ๆ เปิดทับของเดิม (View Transitions)
+ * effect: circle | wipe | curtain | doors | blinds | fade ส่วน from คือปุ่มที่วงกลมเริ่ม
+ */
+export async function switchTheme(change, { effect = 'circle', from, duration = 650 } = {}) {
+  if (!document.startViewTransition) return change();
+  const root = document.documentElement, r = from?.getBoundingClientRect();
+  const at = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight / 2 };
+  root.classList.add('feel-turning');
+  const t = turning = document.startViewTransition(change);
+  let play;
+  try {
+    await t.ready;
+    const cover = !reducedMotion() && COVERS[effect]?.(at), pseudoElement = '::view-transition-new(root)';
+    play = root.animate(cover ? { clipPath: cover } : { opacity: [0, 1] }, { duration: cover ? duration : 250, easing: cover ? 'cubic-bezier(.5,0,.2,1)' : 'ease', fill: 'both', pseudoElement });
+  } catch { /* หน้าถูกซ่อน หรือกดซ้ำก่อนจบ: ธีมเปลี่ยนแล้ว แค่ไม่มีแอนิเมชัน */ }
+  await t.finished.catch(() => {});
+  play?.cancel(); // ไม่งั้นรูปทรงจะค้างไปถึงการสลับครั้งหน้า
+  if (turning === t) root.classList.remove('feel-turning');
+}

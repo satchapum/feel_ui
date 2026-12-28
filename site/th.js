@@ -14,6 +14,7 @@ export const TH = {
   Guests: 'จำนวนคน', 'Quiet,Lakeside': 'เงียบ,ริมน้ำ', Places: 'สถานที่', 'Drop files to upload': 'วางไฟล์ที่นี่เพื่ออัปโหลด', 'PNG or JPG': 'PNG หรือ JPG', 'Add ฿250': 'เพิ่ม ฿250',
   'Cloud space': 'พื้นที่จัดเก็บ', '142 of 200 GB': '142 จาก 200 GB', Like: 'ถูกใจ', 'Used space': 'พื้นที่ที่ใช้',
   // ชุดที่สอง
+  Circle: 'วงกลม', Wipe: 'กวาด', Curtain: 'ม่าน', Doors: 'ประตู', Blinds: 'บานเกล็ด', Fade: 'จาง',
   Trip: 'ทริป', Plan: 'แผน', Cost: 'ค่าใช้จ่าย', People: 'คน', 'Leave at seven, lunch by the lake.': 'ออกเจ็ดโมง กินข้าวกลางวันริมทะเลสาบ', 'About ฿1,200 for each person.': 'ประมาณคนละ ฿1,200', 'Mali, Ton and Fern.': 'มะลิ ต้น และเฟิร์น',
   City: 'เมือง', 'Try “chi”': 'ลองพิมพ์ “เชียง”', Bangkok: 'กรุงเทพฯ', 'Chiang Mai': 'เชียงใหม่', 'Chiang Rai': 'เชียงราย', 'Khon Kaen': 'ขอนแก่น', Phuket: 'ภูเก็ต', 'Rate the trip': 'ให้คะแนนทริป', 'Add to cart': 'หยิบใส่ตะกร้า',
   Standard: 'ธรรมดา', '3 to 5 days': '3 ถึง 5 วัน', Express: 'ด่วน', Tomorrow: 'พรุ่งนี้', 'Lunch on Friday': 'กินข้าววันศุกร์', 'Your receipt': 'ใบเสร็จของคุณ', Later: 'ไว้ก่อน', 'Search trips': 'ค้นหาทริป',

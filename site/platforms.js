@@ -12,6 +12,7 @@ const NATIVE = {
   progress: ['ProgressView', 'LinearProgressIndicator'], steps: ['ProgressView', 'LinearProgressIndicator'], skeleton: ['redacted(reason: .placeholder)', 0], tabs: [0, 'PrimaryTabRow'], choice: ['Picker', 'RadioButton'], swipe: ['swipeActions()', 'SwipeToDismissBox'],
   search: ['searchable()', 'SearchBar'], reorder: ['onMove()', 0], chips: [0, 'FilterChip'], password: ['SecureField', 'SecureTextField'], popover: ['popover()', 0], dual: [0, 'RangeSlider'], grow: ['TextField, axis: .vertical', 'TextField'],
   countdown: ['Text(timerInterval:)', 0], hold: ['onLongPressGesture()', 'combinedClickable()'],
+  theme: ['preferredColorScheme()', 'MaterialTheme'],
   empty: ['ContentUnavailableView', 0], swatches: ['ColorPicker', 0], select: ['Picker, .menu', 'ExposedDropdownMenuBox'],
 };
 export const nativeOf = id => NATIVE[id.slice(2)];

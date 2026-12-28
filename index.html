@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="UI components you can try and copy, and the UX and animation principles behind them. No framework needed.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%231670e3'/%3E%3Ccircle cx='16' cy='12' r='5' fill='%23fff'/%3E%3Cpath d='M8 24h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try { const v = localStorage.getItem('feel-theme') ?? localStorage.getItem('feel-tone'); if (v) document.documentElement.dataset.theme = v } catch {}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Geist:wght@400;500;550;600&display=swap">
-<link rel="stylesheet" href="src/feel.css?v=8b60f897c8">
-<link rel="stylesheet" href="site/style.css?v=b9e0077b27">
+<link rel="stylesheet" href="src/feel.css?v=396d1273ae">
+<link rel="stylesheet" href="site/style.css?v=fff8b8467b">
 <script type="importmap">{
  "imports": {
-  "./site/app.js": "./site/app.js?v=768eff2f36",
-  "./site/components-more.js": "./site/components-more.js?v=58a80e131d",
+  "./site/app.js": "./site/app.js?v=56edda4d3c",
+  "./site/components-more.js": "./site/components-more.js?v=c274a74150",
   "./site/components.js": "./site/components.js?v=6de8a71373",
   "./site/demos-more.js": "./site/demos-more.js?v=fe911f429a",
   "./site/demos-platform.js": "./site/demos-platform.js?v=2ce496dd1c",
   "./site/demos.js": "./site/demos.js?v=02c1a69520",
   "./site/i18n.js": "./site/i18n.js?v=4d74563943",
   "./site/icons.js": "./site/icons.js?v=1986aa714e",
-  "./site/platforms.js": "./site/platforms.js?v=bec4656bee",
+  "./site/platforms.js": "./site/platforms.js?v=9c58b79bdb",
   "./site/principles.js": "./site/principles.js?v=9d894cd38d",
-  "./site/th.js": "./site/th.js?v=d10df58dcb",
-  "./src/base.js": "./src/base.js?v=3ba1fd4c14",
+  "./site/th.js": "./site/th.js?v=aedd525be3",
+  "./src/base.js": "./src/base.js?v=3b23a4dc5b",
   "./src/elements/calendar.js": "./src/elements/calendar.js?v=871d480897",
   "./src/elements/controls.js": "./src/elements/controls.js?v=365246e37b",
   "./src/elements/display.js": "./src/elements/display.js?v=f2a1e0de7c",
@@ -32,9 +33,10 @@
   "./src/elements/navigate.js": "./src/elements/navigate.js?v=88b22d1d13",
   "./src/elements/small.js": "./src/elements/small.js?v=ec75f9c070",
   "./src/elements/submit.js": "./src/elements/submit.js?v=4d08aab1b4",
+  "./src/elements/theme.js": "./src/elements/theme.js?v=49162c7b62",
   "./src/elements/touch.js": "./src/elements/touch.js?v=f8cd43579c",
-  "./src/index.js": "./src/index.js?v=907bcd8b09",
-  "./src/motion.js": "./src/motion.js?v=8621e20966",
+  "./src/index.js": "./src/index.js?v=4a6cbeafa8",
+  "./src/motion.js": "./src/motion.js?v=a3dffb6d1d",
   "./src/toast.js": "./src/toast.js?v=de504e8a56"
  }
 }</script>
@@ -43,7 +45,7 @@
 <header class="feel-glass">
   <a class="logo feel-surface" href="#components">feel ui</a>
   <nav class="feel-surface" id="nav"><a href="#components"></a><a href="#principles"></a></nav>
-  <div class="prefs"><button class="feel-round feel-surface" id="find"><svg class="feel-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/></svg></button><button class="feel-round feel-surface" id="tone"><feel-swap><svg class="feel-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg><svg class="feel-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></feel-swap></button>
+  <div class="prefs"><button class="feel-round feel-surface" id="find"><svg class="feel-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/></svg></button><feel-theme id="tone"></feel-theme>
   <feel-segmented id="lang" value="en" aria-label="Language"><button value="en" lang="en">EN</button><button value="th" lang="th">ไทย</button></feel-segmented></div>
 </header>
 <main>
@@ -103,5 +105,5 @@
 </dialog>
 <feel-palette id="palette" hotkey="k"></feel-palette>
 <feel-top></feel-top>
-<script type="module" src="site/app.js?v=768eff2f36"></script>
+<script type="module" src="site/app.js?v=56edda4d3c"></script>
 </body></html>

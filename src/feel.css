@@ -28,8 +28,8 @@
 }
 
 /* ขนาดที่ตั้งรวมขอบและระยะข้างในแล้ว ไม่ว่าหน้าที่นำไปใช้จะตั้งไว้แบบไหน */
-:where([class*=feel-], [class*=feel-] *, feel-add, feel-alert, feel-calendar, feel-carousel, feel-code, feel-combobox, feel-compare, feel-copy, feel-countdown, feel-dual, feel-field, feel-grow, feel-hold, feel-like, feel-menu, feel-more, feel-number, feel-pages, feel-palette, feel-password, feel-popover, feel-range, feel-rating, feel-reorder, feel-ring, feel-search, feel-segmented, feel-stepper, feel-steps, feel-submit, feel-swap, feel-swipe, feel-table, feel-tabs, feel-tags, feel-tilt, feel-tip, feel-top, feel-upload, feel-wizard),
-:where(feel-add, feel-alert, feel-calendar, feel-carousel, feel-code, feel-combobox, feel-compare, feel-copy, feel-countdown, feel-dual, feel-field, feel-grow, feel-hold, feel-like, feel-menu, feel-more, feel-number, feel-pages, feel-palette, feel-password, feel-popover, feel-range, feel-rating, feel-reorder, feel-ring, feel-search, feel-segmented, feel-stepper, feel-steps, feel-submit, feel-swap, feel-swipe, feel-table, feel-tabs, feel-tags, feel-tilt, feel-tip, feel-top, feel-upload, feel-wizard) *, :where([class*=feel-])::before, :where([class*=feel-], [class*=feel-] li)::after, :where(.feel-timeline li)::before { box-sizing: border-box }
+:where([class*=feel-], [class*=feel-] *, feel-add, feel-alert, feel-calendar, feel-carousel, feel-code, feel-combobox, feel-compare, feel-copy, feel-countdown, feel-dual, feel-field, feel-grow, feel-hold, feel-like, feel-menu, feel-more, feel-number, feel-pages, feel-palette, feel-password, feel-popover, feel-range, feel-rating, feel-reorder, feel-ring, feel-search, feel-segmented, feel-stepper, feel-steps, feel-submit, feel-swap, feel-swipe, feel-table, feel-tabs, feel-tags, feel-theme, feel-tilt, feel-tip, feel-top, feel-upload, feel-wizard),
+:where(feel-add, feel-alert, feel-calendar, feel-carousel, feel-code, feel-combobox, feel-compare, feel-copy, feel-countdown, feel-dual, feel-field, feel-grow, feel-hold, feel-like, feel-menu, feel-more, feel-number, feel-pages, feel-palette, feel-password, feel-popover, feel-range, feel-rating, feel-reorder, feel-ring, feel-search, feel-segmented, feel-stepper, feel-steps, feel-submit, feel-swap, feel-swipe, feel-table, feel-tabs, feel-tags, feel-theme, feel-tilt, feel-tip, feel-top, feel-upload, feel-wizard) *, :where([class*=feel-])::before, :where([class*=feel-], [class*=feel-] li)::after, :where(.feel-timeline li)::before { box-sizing: border-box }
 
 /* พื้นผิวกลางที่ component ส่วนใหญ่ใช้ร่วมกัน */
 .feel-surface, .feel-btn--quiet, feel-segmented, feel-stepper, feel-tags, feel-copy, feel-calendar, feel-table, .feel-accordion, .feel-upload__list li, .feel-toast, feel-menu > [data-menu] {
@@ -625,6 +625,16 @@ feel-add { display: inline-flex; min-height: 48px; align-items: center }
 feel-add > * { overflow: hidden; white-space: nowrap }
 feel-add > [hidden] { display: none }
 feel-add feel-stepper { justify-content: space-between }
+
+/* feel-theme: ตั้งธีมที่ data-theme ของ html */
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+feel-theme { display: inline-block }
+feel-theme > button { width: 100% }
+.feel-turning::view-transition { pointer-events: none }
+.feel-turning::view-transition-old(root), .feel-turning::view-transition-new(root) { animation: none; mix-blend-mode: normal }
+/* สีของทุกชิ้นต้องเปลี่ยนพร้อมกัน ไม่ค่อย ๆ จางตามหลังภาพใหม่ */
+.feel-turning :not(feel-swap > *) { transition: none !important }
 
 ::view-transition-group(feel-expand) { animation-duration: .4s; animation-timing-function: cubic-bezier(.23, 1, .32, 1) }
 
