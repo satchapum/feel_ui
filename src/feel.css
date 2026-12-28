@@ -643,7 +643,194 @@ feel-theme > button { width: 100% }
 ::view-transition-group(feel-expand) { animation-duration: var(--feel-expand, .4s); animation-timing-function: cubic-bezier(.23, 1, .32, 1) }
 
 /* ลดการเคลื่อนไหว: ตัดการเลื่อนและย่อขยาย เหลือการจางไว้บอกสถานะ */
+/* ---------- ส่วนของหน้าเว็บ: จัดวางตามความกว้างของกล่องที่อยู่ ไม่ใช่ของจอ ---------- */
+:where(feel-lens, feel-navbar, feel-filter, feel-cart, feel-gallery, feel-quotes, feel-chart, feel-toc), :where(feel-lens, feel-navbar, feel-filter, feel-cart, feel-gallery, feel-quotes, feel-chart, feel-toc) * { box-sizing: border-box }
+:where(feel-navbar, feel-filter, feel-cart, feel-gallery, feel-quotes, feel-chart, feel-toc, .feel-section) { display: block; width: 100%; container-type: inline-size }
+.feel-section :is(h2, h3, p), .feel-section :is(ul, figure) { margin: 0 }
+.feel-section h2 { font-size: clamp(28px, 7cqw, 52px); line-height: 1.12; letter-spacing: -.025em; font-weight: 600; text-wrap: balance }
+.feel-section h2:lang(th), :lang(th) .feel-section h2 { line-height: 1.35; letter-spacing: 0 }
+.feel-section h3 { font-size: 17px; font-weight: 600 }
+.feel-section p { color: var(--feel-soft); text-wrap: pretty }
+.feel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--feel-col, 200px)), 1fr)); gap: var(--feel-gap, 14px); margin: 0; padding: 0; list-style: none }
+
+.feel-grid > * { min-width: 0 }.feel-booking .feel-input { min-width: 0; padding-right: 10px }
+
+/* feel-lens */
+feel-lens { position: relative; display: block; overflow: clip; border-radius: calc(var(--feel-radius) * 1.33); touch-action: pan-y; user-select: none; -webkit-user-select: none }
+feel-lens > img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; pointer-events: none }
+.feel-lens__drop {
+  position: absolute; left: 0; top: 0; width: var(--feel-lens-size, 120px); height: var(--feel-lens-size, 120px); border-radius: var(--feel-lens-radius, 99px); cursor: grab; touch-action: none;
+  -webkit-backdrop-filter: blur(var(--feel-frost, 0px)) saturate(1.3); backdrop-filter: blur(var(--feel-frost, 0px)) var(--feel-lens,) saturate(1.3) brightness(1.06); background: rgb(255 255 255 / .06);
+  box-shadow: inset 1.5px 2px 1.5px -.5px rgb(255 255 255 / .95), inset -1.5px -2px 1.5px -.5px rgb(255 255 255 / .7), inset 0 0 0 .5px rgb(255 255 255 / .4), inset 0 0 18px rgb(255 255 255 / .22), 0 10px 30px rgb(0 0 30 / .28), 0 0 0 .5px rgb(0 0 0 / .12);
+  transition: box-shadow calc(.25s * var(--feel-time, 1));
+}
+.feel-lens__drop[data-held] { cursor: grabbing; box-shadow: inset 1.5px 2px 1.5px -.5px #fff, inset -1.5px -2px 1.5px -.5px rgb(255 255 255 / .8), inset 0 0 0 .5px rgb(255 255 255 / .5), inset 0 0 30px rgb(255 255 255 / .38), 0 20px 44px rgb(0 0 30 / .36), 0 0 0 .5px rgb(0 0 0 / .12) }
+
+/* feel-navbar */
+feel-navbar { position: relative; z-index: 5; padding: 6px; border-radius: var(--feel-pill); background: var(--feel-surface); color: var(--feel-text); box-shadow: var(--feel-shadow); -webkit-backdrop-filter: var(--feel-blur); backdrop-filter: var(--feel-blur); display: flex; align-items: center; gap: 6px }
+feel-navbar > a { margin-right: auto; padding: 0 14px; font-weight: 650; color: inherit; text-decoration: none; white-space: nowrap }
+feel-navbar > .feel-btn { white-space: nowrap }
+feel-navbar > nav { position: relative; display: flex }
+feel-navbar > nav a { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--feel-pill); color: inherit; font-weight: 500; text-decoration: none; white-space: nowrap }
+feel-navbar > nav a[aria-current] { color: var(--feel-accent) }
+.feel-navbar__pill { position: absolute; left: 0; top: 0; border-radius: var(--feel-pill); background: color-mix(in srgb, var(--feel-accent) 12%, transparent); transition: transform calc(.3s * var(--feel-time, 1)) var(--feel-out), width calc(.3s * var(--feel-time, 1)) var(--feel-out), height calc(.3s * var(--feel-time, 1)) var(--feel-out) }
+.feel-navbar__pill[hidden], .feel-navbar__open { display: none }
+.feel-navbar__open { min-width: 44px; height: 44px }
+.feel-navbar__open path { transform-origin: 50% 50%; transition: transform calc(.3s * var(--feel-time, 1)) var(--feel-out) }
+feel-navbar[open] .feel-navbar__open path:first-child { transform: translateY(3px) rotate(45deg) }feel-navbar[open] .feel-navbar__open path:last-child { transform: translateY(-3px) rotate(-45deg) }
+@container (max-width: 520px) {
+  feel-navbar > nav { position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-direction: column; padding: 6px; border-radius: var(--feel-radius); background: var(--feel-solid); box-shadow: var(--feel-shadow); visibility: hidden; opacity: 0; transform: translateY(-8px) scale(.98); transform-origin: 100% 0; transition: opacity calc(.14s * var(--feel-time, 1)), transform calc(.2s * var(--feel-time, 1)) var(--feel-out), visibility 0s calc(.2s * var(--feel-time, 1)) }
+  feel-navbar[open] > nav { visibility: visible; opacity: 1; transform: none; transition-delay: 0s }
+  feel-navbar > nav a, .feel-navbar__pill { border-radius: calc(var(--feel-radius) * .7) }
+  .feel-navbar__open { display: grid }
+}
+
+/* หน้าแรก: ข้อความกับภาพ วางข้างกันเมื่อกว้างพอ */
+.feel-hero { display: grid; gap: 28px; align-items: center }
+.feel-hero > div { display: grid; gap: 14px; justify-items: start }
+.feel-hero > div > p:not(.feel-badge) { font-size: 18px; max-width: 42ch }
+.feel-hero__do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px }
+.feel-hero > img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--feel-radius) * 1.5) }
+.feel-hero h2 > span { display: inline-block; white-space: pre-wrap }
+@container (min-width: 640px) { .feel-hero { grid-template-columns: 1.1fr 1fr } }
+
+/* กล่องเล็กในตาราง ใช้กับจุดเด่น ราคา ตัวเลข และบทความ */
+.feel-tile { position: relative; display: grid; gap: 6px; align-content: start; padding: 20px; border-radius: calc(var(--feel-radius) * 1.2); background: var(--feel-surface); color: var(--feel-text); box-shadow: var(--feel-shadow) }
+.feel-tile > .feel-icon { width: 28px; height: 28px; margin-bottom: 6px; stroke-width: 1.7; color: var(--feel-accent) }
+.feel-tile ul { display: grid; gap: 6px; margin: 6px 0 12px; padding: 0; list-style: none }
+.feel-tile li { display: flex; gap: 8px; align-items: center }.feel-tile li .feel-icon { width: 17px; height: 17px; color: var(--feel-accent) }
+.feel-tile .feel-btn { width: 100%; align-self: end }
+.feel-tile[data-best] { outline: 2px solid var(--feel-accent); outline-offset: -2px }
+.feel-tile feel-number { font-size: 34px }
+.feel-tile small { color: var(--feel-soft); font-size: 14px }
+.feel-tile__top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.feel-pricing { display: grid; gap: 18px; justify-items: center }.feel-pricing > .feel-grid { width: 100% }
+
+/* แถบโลโก้ที่ไหลไปเรื่อย ๆ ชี้หรือโฟกัสแล้วหยุด */
+.feel-marquee { display: flex; width: 100%; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent) }
+.feel-marquee > * { flex: none; display: flex; gap: var(--feel-gap, 44px); min-width: 100%; justify-content: space-around; margin: 0; padding: 8px calc(var(--feel-gap, 44px) / 2); list-style: none; font-size: 20px; font-weight: 650; letter-spacing: -.01em; color: var(--feel-soft); animation: feel-flow calc(22s * var(--feel-time, 1)) linear infinite }
+.feel-marquee:is(:hover, :focus-within) > * { animation-play-state: paused }
+@keyframes feel-flow { to { transform: translateX(-100%) } }
+
+/* feel-quotes */
+.feel-quotes__box { display: grid }
+.feel-quotes__box > figure { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden }
+.feel-quotes__box > [data-on] { opacity: 1; visibility: visible }
+feel-quotes blockquote { margin: 0 0 14px; font-size: clamp(19px, 4.4cqw, 26px); line-height: 1.4; font-weight: 500; letter-spacing: -.01em; text-wrap: balance }
+feel-quotes figcaption { font-weight: 600 }feel-quotes figcaption small { display: block; font-size: 14px; font-weight: 400; color: var(--feel-soft) }
+.feel-quotes__faces { display: flex; gap: 8px; margin-top: 18px }
+.feel-quotes__faces button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--feel-text) 9%, transparent); color: var(--feel-text); font: inherit; font-weight: 600; cursor: pointer; outline: 2.5px solid transparent; outline-offset: 2px; transition: background calc(.25s * var(--feel-time, 1)), color calc(.25s * var(--feel-time, 1)) }
+.feel-quotes__faces button:focus-visible { outline-color: var(--feel-accent) }
+.feel-quotes__faces [aria-pressed=true] { background: var(--feel-primary); color: var(--feel-on-primary) }
+
+/* กรอกอีเมลแถวเดียว */
+.feel-signup { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 28px 20px; border-radius: calc(var(--feel-radius) * 1.5); background: color-mix(in srgb, var(--feel-accent) 9%, transparent) }
+.feel-signup form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 440px }
+.feel-signup form > :first-child { flex: 1 1 190px; min-width: 0 }.feel-signup form .feel-btn { flex: 0 1 auto; min-height: 46px }
+@container (max-width: 380px) { .feel-signup form .feel-btn { flex: 1 } }
+
+/* ท้ายเว็บ */
+.feel-footer { display: grid; gap: 24px; padding-top: 24px; border-top: 1px solid var(--feel-line); grid-template-columns: repeat(2, 1fr); font-size: 15px }
+.feel-footer > :first-child { grid-column: 1 / -1; display: grid; gap: 4px }
+.feel-footer nav { display: grid; justify-items: start; align-content: start }
+.feel-footer nav b { margin-bottom: 4px; font-weight: 600 }
+.feel-footer nav a { padding: 6px 0; color: var(--feel-soft); text-decoration: none; background: linear-gradient(currentColor 0 0) no-repeat 0 calc(100% - 6px) / 0 1.5px; transition: background-size calc(.3s * var(--feel-time, 1)) var(--feel-out), color calc(.2s * var(--feel-time, 1)) }
+.feel-footer nav a:is(:hover, :focus-visible) { color: var(--feel-text); background-size: 100% 1.5px }
+@container (min-width: 520px) { .feel-footer { grid-template-columns: 1.6fr 1fr 1fr }.feel-footer > :first-child { grid-column: auto } }
+
+/* สินค้า */
+.feel-product { display: grid; gap: 4px; max-width: 320px; width: 100%; margin: auto }
+.feel-product__pic { position: relative; display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 10px; border-radius: calc(var(--feel-radius) * 1.33); overflow: hidden; background: color-mix(in oklab, var(--feel-tint, #c9b79c) 45%, white); transition: background calc(.4s * var(--feel-time, 1)) }
+.feel-product__pic img { width: 74%; height: 74%; object-fit: contain; transition: scale calc(.5s * var(--feel-time, 1)) var(--feel-out) }
+@media (hover: hover) { :is(.feel-product, .feel-goods > li):hover .feel-product__pic img { scale: 1.07 } }
+.feel-product__row { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.feel-goods .feel-product__pic { margin-bottom: 8px }
+.feel-goods > li { display: grid; align-content: start }.feel-goods small { color: var(--feel-soft); font-size: 14px }
+.feel-goods[class] > [hidden] { display: none }
+
+/* feel-filter */
+feel-filter > .feel-chips { margin-bottom: 16px }
+.feel-work { position: relative; overflow: hidden; border-radius: calc(var(--feel-radius) * 1.2) }
+.feel-work img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: scale calc(.6s * var(--feel-time, 1)) var(--feel-out) }
+.feel-work > span { position: absolute; inset: auto 0 0; display: grid; padding: 30px 16px 12px; background: linear-gradient(transparent, rgb(0 0 0 / .72) 55%); color: #fff; font-weight: 600 }.feel-work small { color: #fff; font-size: 14px; font-weight: 400 }
+@media (hover: hover) { .feel-work:hover img { scale: 1.05 } }
+
+/* feel-cart */
+feel-cart { padding: 18px; border-radius: calc(var(--feel-radius) * 1.33); background: var(--feel-surface); color: var(--feel-text); box-shadow: var(--feel-shadow) }
+feel-cart > ul { margin: 8px 0 0; padding: 0; list-style: none }
+feel-cart li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--feel-line) }
+feel-cart li > img { width: 52px; height: 52px; padding: 7px; object-fit: contain; border-radius: calc(var(--feel-radius) * .7); background: color-mix(in oklab, var(--feel-tint, #c9b79c) 45%, white) }
+feel-cart li > span { flex: 1; min-width: 0; font-weight: 550 }.feel-cart__price { display: block; font-size: 14px; font-weight: 400; color: var(--feel-soft) }
+feel-cart li feel-stepper { box-shadow: none; background: color-mix(in srgb, var(--feel-text) 6%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 }
+feel-cart li feel-stepper output { min-width: 22px }
+.feel-cart__note { margin: 0 0 8px; font-size: 15px; font-weight: 500 }feel-cart[data-free] .feel-cart__note { color: var(--feel-good) }feel-cart[data-free] .feel-steps__bar { background: var(--feel-good) }
+.feel-cart__sum { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-weight: 600 }.feel-cart__sum feel-number { font-size: 26px }
+.feel-cart__empty { margin: 0; padding: 26px 0; text-align: center; color: var(--feel-soft) }:is(.feel-cart__empty, .feel-cart__note, .feel-steps__track)[hidden] { display: none }
+feel-cart > .feel-btn { width: 100% }
+
+/* feel-gallery */
+.feel-gallery__main { position: relative; overflow: hidden; border-radius: calc(var(--feel-radius) * 1.33); aspect-ratio: var(--feel-shape, 3 / 2) }
+.feel-gallery__main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0 }
+.feel-gallery__main [data-on] { opacity: 1; z-index: 1 }
+.feel-gallery__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 88px); gap: 10px; padding-top: 10px }
+.feel-gallery__row button { padding: 0; border: 0; border-radius: calc(var(--feel-radius) * .75); overflow: hidden; background: none; cursor: pointer; opacity: .62; outline: 2.5px solid transparent; outline-offset: 2px; transition: opacity calc(.2s * var(--feel-time, 1)), outline-color calc(.2s * var(--feel-time, 1)), scale calc(.16s * var(--feel-time, 1)) var(--feel-out) }
+.feel-gallery__row button:active { scale: .95 }.feel-gallery__row :is([aria-current=true], button:hover) { opacity: 1 }.feel-gallery__row [aria-current=true], .feel-gallery__row button:focus-visible { outline-color: var(--feel-accent) }
+.feel-gallery__row img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover }
+
+/* feel-chart */
+.feel-chart__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px }
+.feel-chart__what { color: var(--feel-soft) }.feel-chart__head b { font-size: 24px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums }
+.feel-chart__plot { display: flex; height: var(--feel-tall, 170px); border-radius: 4px; outline-offset: 6px; background: linear-gradient(var(--feel-line) 0 0) 0 0 / 100% 1px no-repeat, linear-gradient(var(--feel-line) 0 0) 0 calc((100% - 26px) / 2) / 100% 1px no-repeat, linear-gradient(var(--feel-line) 0 0) 0 calc(100% - 26px) / 100% 1px no-repeat }
+.feel-chart__col { flex: 1; min-width: 0; display: grid; grid-template-rows: 1fr 26px; justify-items: center; align-items: end; cursor: default }
+.feel-chart__col i { width: min(30px, 100% - 6px); height: calc(var(--_h) * 100%); min-height: 2px; border-radius: min(5px, var(--feel-pill)) min(5px, var(--feel-pill)) 0 0; background: var(--feel-accent); transform-origin: 50% 100%; transition: height calc(.5s * var(--feel-time, 1)) var(--feel-out), opacity calc(.2s * var(--feel-time, 1)) }
+.feel-chart__col small { align-self: center; font-size: 13px; color: var(--feel-soft); white-space: nowrap }
+[data-reading] .feel-chart__col:not([data-on]) i { opacity: .38 }.feel-chart__col[data-on] small { color: var(--feel-text); font-weight: 600 }
+
+/* ตัวเลขสรุป: ขึ้นหรือลงบอกด้วยลูกศรและคำ ไม่ใช่สีอย่างเดียว */
+.feel-trend { display: inline-flex; gap: 4px; align-items: center; font-size: 14px; font-weight: 550; color: var(--feel-good) }.feel-trend::before { content: "↑" }
+.feel-trend--down { color: var(--feel-danger-text) }.feel-trend--down::before { content: "↓" }
+.feel-spark { display: block; width: 100%; height: 38px; fill: none; stroke: var(--feel-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible }.feel-spark path { vector-effect: non-scaling-stroke }
+
+/* ความเคลื่อนไหวและความเห็น */
+.feel-feed { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none }
+.feel-feed > li { display: grid; grid-template-columns: 40px 1fr; gap: 2px 12px; padding: 10px 0 }
+.feel-feed > li > :first-child { grid-row: span 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; background: color-mix(in srgb, var(--feel-accent) 14%, transparent); color: var(--feel-accent); font-weight: 600; font-style: normal }
+.feel-feed p { margin: 0 }.feel-feed small { color: var(--feel-soft); font-size: 14px }
+.feel-feed__do { display: flex; gap: 4px; margin-left: -10px }.feel-feed__do button { display: flex; gap: 6px; align-items: center; padding: 0 10px; font-size: 14px; color: var(--feel-soft) }
+
+.feel-feed + form { display: grid; gap: 8px; width: 100% }.feel-feed + form > .feel-btn { justify-self: start }
+
+/* การ์ดบทความ */
+.feel-post { display: grid; gap: 14px; color: inherit; text-decoration: none }
+.feel-post img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(var(--feel-radius) * 1.2); transition: border-radius calc(.4s * var(--feel-time, 1)) var(--feel-out) }
+.feel-post > span { display: grid; gap: 6px; align-content: center }
+.feel-post b { font-size: 21px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em }
+.feel-post b > span { background: linear-gradient(currentColor 0 0) no-repeat 0 100% / 0 1.5px; transition: background-size calc(.45s * var(--feel-time, 1)) var(--feel-out) }
+.feel-post:is(:hover, :focus-visible) b > span { background-size: 100% 1.5px }
+.feel-post small { color: var(--feel-soft); font-size: 14px }
+@container (min-width: 560px) { .feel-post { grid-template-columns: 1.1fr 1fr; gap: 22px } }
+
+/* feel-toc */
+feel-toc { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-start }feel-toc > :last-child { flex: 3 1 300px; min-width: 0 }
+.feel-toc__nav { flex: 1 1 170px; position: relative; display: flex; flex-direction: column; border-left: 2px solid var(--feel-line) }
+.feel-toc__nav button { min-height: 40px; padding: 4px 14px; border: 0; background: none; color: var(--feel-soft); font: inherit; font-size: 15px; text-align: start; cursor: pointer; transition: color calc(.2s * var(--feel-time, 1)) }
+.feel-toc__nav :is([aria-current], button:hover) { color: var(--feel-text) }.feel-toc__nav [aria-current] { font-weight: 550 }
+.feel-toc__nav i { position: absolute; left: -2px; top: 0; width: 2.5px; border-radius: 9px; background: var(--feel-accent); transition: transform calc(.35s * var(--feel-time, 1)) var(--feel-out), height calc(.35s * var(--feel-time, 1)) }
+feel-toc > [data-scroll] { height: var(--feel-tall, 250px); overflow-y: auto; overscroll-behavior: auto }
+feel-toc > :last-child :is(h2, h3, h4) { margin: 0 0 6px; font-size: 19px; font-weight: 600 }feel-toc > :last-child p { margin: 0 0 22px; max-width: 62ch; color: var(--feel-soft) }
+
+/* จอง */
+.feel-booking { display: grid; gap: 14px; padding: 20px; border-radius: calc(var(--feel-radius) * 1.33); background: var(--feel-surface); color: var(--feel-text); box-shadow: var(--feel-shadow); -webkit-backdrop-filter: var(--feel-blur); backdrop-filter: var(--feel-blur) }
+.feel-booking > .feel-grid label { display: grid; gap: 4px; font-weight: 500 }
+.feel-booking__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; font-weight: 500 }
+.feel-booking__row > b { display: grid; font-weight: 500 }.feel-booking__row small { font-size: 14px; color: var(--feel-soft) }.feel-booking feel-number { font-size: 26px }
+.feel-booking__row feel-stepper { box-shadow: none; background: color-mix(in srgb, var(--feel-text) 6%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none }
+
 @media (prefers-reduced-motion: reduce) {
+  .feel-marquee { overflow-x: auto }.feel-marquee > * { animation: none; flex: 0 0 auto }.feel-marquee > * + * { display: none }
+  .feel-navbar__pill, .feel-navbar__open path, .feel-chart__col i, .feel-toc__nav i { transition: none }
+  :is(.feel-product, .feel-goods > li) img, .feel-work img { scale: none !important }
+  feel-navbar > nav { transform: none !important }
   .feel-btn:active, feel-menu > [data-menu], feel-swap > *, .feel-dialog { transform: none !important }
   feel-swap > * { filter: none !important }
   .feel-btn, .feel-steps__bar { transition: none }

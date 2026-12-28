@@ -1,4 +1,5 @@
 export * from './motion.js';
+export { liquidGlass, bendEdges, canRefract } from './glass.js';
 export { toast } from './toast.js';
 export { FeelSubmit } from './elements/submit.js';
 export { FeelHold } from './elements/hold.js';
@@ -12,3 +13,5 @@ export { FeelCombobox, FeelGrow, FeelPassword, FeelRating, FeelDual, FeelSearch 
 export { FeelTabs, FeelPalette, FeelWizard, FeelTop, FeelTip, FeelPopover } from './elements/navigate.js';
 export { FeelAlert, FeelCompare, FeelReorder, FeelSwipe, FeelMore, FeelAdd } from './elements/touch.js';
 export { FeelTheme } from './elements/theme.js';
+export { FeelLens } from './elements/lens.js';
+export { FeelNavbar, FeelFilter, FeelCart, FeelGallery, FeelQuotes, FeelChart, FeelToc } from './elements/sections.js';

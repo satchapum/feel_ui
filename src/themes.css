@@ -62,3 +62,71 @@
   --feel-pill: 0px;
   --feel-shadow: 0 0 0 1px light-dark(#111, #6a6a6a);
 }
+
+/* Liquid Glass: ได้แรงบันดาลใจจากวัสดุของ Apple แต่เขียนขึ้นใหม่ทั้งหมด
+   ใช้ธีมนี้อย่างเดียวจะได้กระจกฝ้าที่ขอบมีแสง เรียก liquidGlass() จาก feel-ui เพิ่มเพื่อให้ขอบหักเห แสงตามเมาส์ และเรืองตอนแตะ
+   ควรมีภาพหรือสีอยู่ข้างหลัง กระจกถึงจะมีอะไรให้หักเห */
+@property --feel-lens { syntax: "*"; inherits: false }
+@property --feel-glow { syntax: "<number>"; inherits: false; initial-value: 0 }
+:root[data-look=glass] {
+  --feel-page: light-dark(#e1dbdd, #1b1933);
+  --feel-surface: light-dark(rgb(255 255 255 / .32), rgb(38 38 52 / .36));
+  --feel-solid: light-dark(#f8f8fb, #24242e);
+  --feel-text: light-dark(#101014, #fff);
+  --feel-soft: light-dark(#3b3b45, #dedee8);
+  --feel-line: light-dark(rgb(20 20 50 / .16), rgb(255 255 255 / .2));
+  --feel-primary: #0a56c9;
+  --feel-accent: light-dark(#0b469f, #9ccaff);
+  --feel-danger-text: light-dark(#a3161c, #ffb0b0);
+  --feel-good: light-dark(#0d5230, #8ff0bb);
+  --feel-radius: 24px;
+  --feel-font: -apple-system, BlinkMacSystemFont, Geist, Anuphan, "Helvetica Neue", "Noto Sans Thai", Thonburi, sans-serif;
+  --feel-rim: light-dark(rgb(255 255 255 / .95), rgb(255 255 255 / .62));
+  --feel-shadow: inset 1px 1.5px 1px -.5px var(--feel-rim), inset -1px -1.5px 1px -.5px light-dark(rgb(255 255 255 / .8), rgb(255 255 255 / .34)), inset 0 0 0 .5px light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .16)), inset 0 0 12px light-dark(rgb(255 255 255 / .35), rgb(255 255 255 / .06)), 0 0 0 .5px rgb(0 0 40 / .08), 0 6px 22px light-dark(rgb(30 30 80 / .14), rgb(0 0 0 / .36));
+  --feel-frost: 2px;
+  --feel-blur: blur(var(--feel-frost)) saturate(1.5);
+}
+/* พื้นผิวลอยที่มีตัวหนังสือเยอะ กระจกหนาขึ้นและฝ้าขึ้น */
+:root[data-look=glass] :is(feel-menu > [data-menu], feel-popover > [data-pop], feel-combobox > ul, .feel-toast, .feel-dialog, .feel-sheet, .feel-expanded, .feel-select::picker(select)) {
+  --feel-surface: light-dark(rgb(250 250 255 / .74), rgb(34 34 46 / .76)); --feel-frost: 14px;
+  background-color: var(--feel-surface); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+}
+:root[data-look=glass] :is(.feel-dialog, .feel-sheet, .feel-expanded) { --feel-surface: light-dark(rgb(250 250 255 / .82), rgb(30 30 42 / .84)); box-shadow: var(--feel-shadow), 0 24px 60px rgb(0 0 0 / .3); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8) }
+:root[data-look=glass] :is(.feel-dialog, .feel-sheet, .feel-expanded)::backdrop { background: rgb(0 0 20 / .22); backdrop-filter: none }
+:root[data-look=glass] :is(.feel-btn, .feel-chip, .feel-choice, .feel-code__cell, .feel-countdown__part b, feel-top .feel-round) { box-shadow: var(--feel-shadow); -webkit-backdrop-filter: var(--feel-blur); backdrop-filter: var(--feel-blur) }
+/* เนื้อหาไม่ใช่กระจก แค่วัสดุโปร่งที่อ่านง่าย กระจกเก็บไว้ให้ปุ่มและเมนู */
+:root[data-look=glass] :is(.feel-tile, feel-cart, feel-table, .feel-accordion, .feel-signup) { box-shadow: inset 0 0 0 .5px var(--feel-line); background: light-dark(rgb(255 255 255 / .5), rgb(16 16 30 / .5)); -webkit-backdrop-filter: none; backdrop-filter: none }
+/* ปุ่มหลักเป็นกระจกย้อมสี ไม่ใช่สีทึบ */
+:root[data-look=glass] .feel-btn:not(.feel-btn--quiet) { --feel-rim: rgb(255 255 255 / .6); background-color: color-mix(in srgb, var(--feel-primary) 86%, transparent) }
+:root[data-look=glass] .feel-btn--danger { background-color: color-mix(in srgb, var(--feel-danger) 92%, transparent) }
+/* liquidGlass() ใส่ data-glass ให้ */
+:root[data-look=glass] [data-glass] {
+  --_in: light-dark(rgb(255 255 255 / .4), rgb(255 255 255 / .07));
+  -webkit-backdrop-filter: blur(var(--feel-frost)) saturate(1.5); backdrop-filter: blur(var(--feel-frost)) var(--feel-lens,) saturate(1.5);
+  background-image: radial-gradient(circle at var(--feel-gx, 50%) var(--feel-gy, 50%), rgb(255 255 255 / calc(var(--feel-glow) * 1%)), transparent min(140px, 90%));
+  box-shadow:
+    inset calc(var(--feel-lx, -.5) * -1.4px) calc(var(--feel-ly, -.9) * -1.4px) 1px -.4px var(--feel-rim),
+    inset calc(var(--feel-lx, -.5) * 1.2px) calc(var(--feel-ly, -.9) * 1.2px) 1px -.4px color-mix(in srgb, var(--feel-rim) 62%, transparent),
+    inset calc(var(--feel-lx, -.5) * -4px) calc(var(--feel-ly, -.9) * -4px) 8px -3px var(--feel-rim),
+    inset 0 0 0 .5px color-mix(in srgb, var(--feel-rim) 40%, transparent), inset 0 0 14px var(--_in),
+    0 0 0 .5px rgb(0 0 40 / .08), 0 8px 24px light-dark(rgb(30 30 80 / .15), rgb(0 0 0 / .4));
+  transition-property: --feel-glow, transform, opacity, visibility, filter, color, background-color, width, height, outline-color; transition-duration: calc(.35s * var(--feel-time, 1));
+}
+@media (hover: hover) { :root[data-look=glass] [data-glass]:hover { --feel-glow: 14 } }
+:root[data-look=glass] [data-glass][data-press] { --feel-glow: 46; transition-duration: .12s }
+/* กระจกไม่ซ้อนกระจก: ชิ้นที่อยู่ข้างในเป็นแค่สีบาง ๆ */
+:root[data-look=glass] [data-glass] :is(.feel-btn--quiet, .feel-surface, .feel-chip, .feel-choice, feel-stepper, feel-segmented, .feel-round) { box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background-color: color-mix(in srgb, var(--feel-text) 7%, transparent) }
+:root[data-look=glass] [data-glass] .feel-round { background-color: transparent }
+/* หัวจับและแผ่นเลือกกลายเป็นหยดกระจกใสตอนถูกจับ */
+:root[data-look=glass] .feel-segmented__thumb { transition-property: transform, width, height, scale, background, box-shadow }
+:root[data-look=glass] feel-segmented:active .feel-segmented__thumb { scale: 1.08 1.2; background: light-dark(rgb(255 255 255 / .3), rgb(255 255 255 / .1)); box-shadow: inset 1px 1px 1px -.5px var(--feel-rim), inset -1px -1px 1px -.5px var(--feel-rim), 0 4px 14px rgb(0 0 40 / .16) }
+:root[data-look=glass] .feel-switch::before { width: 32px; transition: transform calc(.45s * var(--feel-time, 1)) cubic-bezier(.3, 1.35, .5, 1), scale calc(.25s * var(--feel-time, 1)) var(--feel-out), background calc(.2s * var(--feel-time, 1)) }
+:root[data-look=glass] .feel-switch:checked::before, :root[data-look=glass] .feel-switch:checked:active::before { transform: translateX(14px) }
+:root[data-look=glass] .feel-switch:active::before { scale: 1.3 1.4; background: rgb(255 255 255 / .38); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .8), inset 0 0 8px rgb(255 255 255 / .6), 0 4px 12px rgb(0 0 40 / .25) }
+:root[data-look=glass] :is(feel-range, feel-dual) input:active::-webkit-slider-thumb { scale: 1.45; background: rgb(255 255 255 / .3); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .85), inset 0 0 8px rgb(255 255 255 / .6), 0 4px 14px rgb(0 0 40 / .28) }
+:root[data-look=glass] :is(feel-range, feel-dual) input:active::-moz-range-thumb { scale: 1.45; background: rgb(255 255 255 / .3); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .85), inset 0 0 8px rgb(255 255 255 / .6), 0 4px 14px rgb(0 0 40 / .28) }
+/* ตามค่าของเครื่อง: ลดความโปร่งใสให้ทึบขึ้น เพิ่มความต่างให้ขอบชัด */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-look=glass] { --feel-surface: light-dark(rgb(250 250 253 / .95), rgb(32 32 42 / .96)); --feel-frost: 20px }
+}
+@media (prefers-contrast: more) { :root[data-look=glass] { --feel-shadow: 0 0 0 1.5px var(--feel-text) }:root[data-look=glass] [data-glass] { box-shadow: 0 0 0 1.5px var(--feel-text) } }

@@ -2,13 +2,14 @@
 // โค้ดที่แสดงดึงมาจากสองค่านี้ตรง ๆ จึงตรงกับเดโมเสมอ คำแปลไทยของข้อความอยู่ใน th.js
 // uses = ชื่อที่ต้อง import, from = หลักการที่มาจาก, desc และ api = [อังกฤษ, ไทย]
 import { MORE } from './components-more.js';
+import { LENS, PAGE } from './components-page.js';
 import { translate } from './i18n.js';
 import { icon } from './icons.js';
 import { applyHtml, controlsOf, cssOf, optionsOf, styleCode } from './tune.js';
 
 /** หมวดของ component ตามงานที่ใช้ */
 export const KINDS = [
-  ['act', ['Actions', 'ปุ่มและคำสั่ง']], ['form', ['Forms', 'ฟอร์ม']], ['nav', ['Navigation', 'การนำทาง']], ['tell', ['Feedback', 'บอกสถานะ']], ['show', ['Content', 'เนื้อหา']], ['move', ['Touch and motion', 'สัมผัสและขยับ']],
+  ['act', ['Actions', 'ปุ่มและคำสั่ง']], ['form', ['Forms', 'ฟอร์ม']], ['nav', ['Navigation', 'การนำทาง']], ['tell', ['Feedback', 'บอกสถานะ']], ['show', ['Content', 'เนื้อหา']], ['move', ['Touch and motion', 'สัมผัสและขยับ']], ['page', ['Page sections', 'ส่วนของหน้าเว็บ']],
 ];
 
 const BASE = [
@@ -445,15 +446,57 @@ const BASE = [
 ];
 
 // ของใหม่แทรกสลับกับของเดิม ให้หน้าแรกเห็นหลายแบบ
-export const COMPONENTS = BASE.flatMap((c, i) => i < MORE.length ? [c, MORE[i]] : [c]);
+export const COMPONENTS = [...BASE.flatMap((c, i) => i < MORE.length ? [c, MORE[i]] : [c]).toSpliced(5, 0, LENS), ...PAGE];
 
-/** โค้ดที่ก๊อปไปใช้ได้: html ตามด้วย script ที่ตัดเปลือกฟังก์ชันออก */
-export const sourceOf = (c, state = {}) => {
-  const controls = controlsOf(c.id), opt = optionsOf(controls, state);
-  const html = styleCode(cssOf(controls, state)) + applyHtml(translate(c.html), controls, state).replace(/<svg.*?<\/svg>/g, '<svg>…</svg>').replaceAll('site/img/', '');
-  if (!c.run) return html;
-  const lines = translate(c.run.toString()).replace(/\bopt\.(\w+)/g, (_, k) => typeof opt[k] === 'string' ? `'${opt[k].replace(/[\\']/g, '\\$&')}'` : opt[k]).split('\n').slice(1, -1);
+/** ชิ้นส่วนของโค้ดหลังใส่ค่าที่ปรับ: css, html และบรรทัดของ script ที่ตัดเปลือกฟังก์ชันออก */
+const partsOf = (c, state) => {
+  const controls = controlsOf(c.id), opt = optionsOf(controls, state), rules = cssOf(controls, state);
+  const lines = c.run ? translate(c.run.toString()).replace(/\bopt\.(\w+)/g, (_, k) => typeof opt[k] === 'string' ? `'${opt[k].replace(/[\\']/g, '\\$&')}'` : opt[k]).split('\n').slice(1, -1) : [];
   const indent = Math.min(...lines.filter(l => l.trim()).map(l => l.search(/\S/)));
+  return { rules, html: applyHtml(translate(c.html), controls, state), lines: lines.map(l => l.slice(indent)) };
+};
+
+/** โค้ดที่ก๊อปไปใช้ได้ของชิ้นเดียว */
+export const sourceOf = (c, state = {}) => {
+  const { rules, html, lines } = partsOf(c, state);
+  const code = styleCode(rules) + html.replace(/<svg.*?<\/svg>/g, '<svg>…</svg>').replaceAll('site/img/', '');
+  if (!c.run) return code;
   const uses = c.uses ? `import { ${c.uses.join(', ')} } from 'feel-ui';\n` : "import 'feel-ui';\n";
-  return `${html}\n\n<script type="module">\n${uses}const $ = s => document.querySelector(s);\n\n${lines.map(l => l.slice(indent)).join('\n')}\n</script>`;
+  return `${code}\n\n<script type="module">\n${uses}const $ = s => document.querySelector(s);\n\n${lines.join('\n')}\n</script>`;
+};
+
+/** ทั้งหน้าเว็บจากหลายชิ้นต่อกัน เปิดเป็นไฟล์เดียวได้เลย home คือที่อยู่ของเว็บนี้ ใช้โหลด library และรูป */
+export const pageOf = (list, { title, lang, look, theme, home, tuned = {}, map = { imports: {} } }) => {
+  const glass = look === 'glass', all = list.map(c => ({ c, name: c.id.slice(2), ...partsOf(c, tuned[c.id] ?? {}) }));
+  const uses = [...new Set([...list.flatMap(c => c.uses ?? []), ...(glass ? ['liquidGlass'] : [])])].sort();
+  const css = all.flatMap(p => [...p.rules].map(([on, o]) => `  #${p.name} ${on} { ${Object.entries(o).map(([k, v]) => `${k}: ${v}`).join('; ')} }`));
+  const script = all.filter(p => p.lines.length).map(p => `{\n  const $ = inside('${p.name}');\n${p.lines.map(l => l && `  ${l}`).join('\n')}\n}`);
+  return `<!DOCTYPE html>
+<html lang="${lang}"${look === 'clear' ? '' : ` data-look="${look}"`} data-theme="${theme}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<link rel="stylesheet" href="${home}src/feel.css">
+<link rel="stylesheet" href="${home}src/themes.css">
+<script type="importmap">${JSON.stringify({ imports: { ...map.imports, 'feel-ui': map.main ?? `${home}src/index.js` } })}</script>
+<style>
+  :root { color-scheme: ${theme}; background: var(--feel-page) }
+  body { margin: 0; color: var(--feel-text); font: 16px/1.6 var(--feel-font, system-ui, "Noto Sans Thai", sans-serif) }
+${glass ? `  body::before { content: ""; position: fixed; z-index: -1; inset: 0; background: url(${home}site/img/glass-${theme}.jpg) 50% / cover }\n` : ''}  main { display: grid; gap: clamp(56px, 9vw, 104px); max-width: 1040px; margin: auto; padding: 16px 16px 48px }
+  main > div { min-width: 0 }
+  main > div > * + * { margin-top: 16px }
+  #navbar { position: sticky; top: 12px; z-index: 10 }
+${css.length ? `${css.join('\n')}\n` : ''}</style>
+</head>
+<body>
+<main>
+${all.map(p => `<div id="${p.name}">\n${p.html.replaceAll('site/img/', `${home}site/img/`)}\n</div>`).join('\n\n')}
+</main>
+
+<script type="module">
+import ${uses.length ? `{ ${uses.join(', ')} } from ` : ''}'feel-ui';
+${script.length ? `const inside = id => s => document.querySelector(\`#\${id} \${s}\`);\n\n${script.join('\n\n')}\n` : ''}${glass ? '\nliquidGlass();\n' : ''}</script>
+</body>
+</html>`;
 };
