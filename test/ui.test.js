@@ -1,0 +1,350 @@
+import assert from 'node:assert/strict';
+import { after, before, describe, test } from 'node:test';
+import { chromium } from 'playwright';
+import { serve } from './serve.js';
+
+let server, browser, url;
+before(async () => {
+  server = await serve(0);
+  url = `http://127.0.0.1:${server.address().port}/`;
+  browser = await chromium.launch();
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+/** แต่ละข้อมีหน้าของตัวเอง จึงรันพร้อมกันได้ และทุกข้อต้องไม่มี error ในหน้า */
+const ui = (name, fn, options = {}) => test(name, async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, ...options }), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route(/^https:/, r => r.abort()); // ไม่พึ่งฟอนต์จากอินเทอร์เน็ต
+  try {
+    await page.goto(url);
+    await page.waitForSelector('article');
+    await fn(page, id => page.locator(`#${id} .demo`), errors);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+const text = (locator, value) => locator.filter({ hasText: value }).waitFor({ timeout: 5000 });
+
+describe('feel ui', { concurrency: 4 }, () => {
+  ui('ทุกหลักการมีเดโม ลิงก์ภายในถูกต้อง และแปลครบ', async page => {
+    const r = await page.evaluate(async () => {
+      const { PRINCIPLES } = await import('/site/principles.js'), { DEMOS } = await import('/site/demos.js'), { COMPONENTS } = await import('/site/components.js');
+      const ids = new Set([...PRINCIPLES.map(p => p[0]), ...COMPONENTS.map(c => c.id)]);
+      const thai = /[\u0e00-\u0e7f]/, pair = ([en, th]) => en && th && !thai.test(en);
+      return {
+        missing: PRINCIPLES.filter(p => !DEMOS[p[0]]).map(p => p[0]),
+        broken: COMPONENTS.flatMap(c => c.from.filter(id => !ids.has(id))),
+        double: ids.size - PRINCIPLES.length - COMPONENTS.length,
+        untranslated: [...PRINCIPLES.filter(p => !pair(p[3]) || !pair(p[4])).map(p => p[0]), ...COMPONENTS.filter(c => !pair(c.desc) || c.api.some(a => a.length !== 3)).map(c => c.id)],
+        sources: PRINCIPLES.filter(p => !/^https:/.test(p[6])).map(p => p[0]),
+      };
+    });
+    assert.deepEqual(r, { missing: [], broken: [], double: 0, untranslated: [], sources: [] });
+  });
+
+  for (const lang of ['en', 'th']) ui(`เล่นทุกหลักการทั้งสองแบบ (${lang})`, async page => {
+    if (lang === 'th') await page.click('#lang [value=th]');
+    const r = await page.evaluate(async lang => {
+      const bad = [], seen = [];
+      for (const a of [...document.querySelectorAll('#index a')]) {
+        const id = a.hash.slice(1);
+        document.querySelector(`#index a[href="#${id}"]`).click();
+        await new Promise(r => setTimeout(r, 40));
+        for (const v of ['0', '1']) {
+          document.querySelector(`#mode [value="${v}"]`).click();
+          const s = document.querySelector('#stage').innerHTML;
+          if (!s || s.includes('${') || s.includes('undefined') || (lang === 'en' && /[\u0e01-\u0e3a\u0e40-\u0e7f]/.test(s))) bad.push(`${id} ${v}`);
+        }
+        seen.push(document.querySelector('#pname').textContent);
+      }
+      return { bad, seen: new Set(seen).size };
+    }, lang);
+    assert.deepEqual(r, { bad: [], seen: 37 });
+    await page.waitForTimeout(1500);
+  });
+
+  ui('สลับภาษา: เปลี่ยนทั้งหน้า จำไว้ และไม่มีไทยหลุดในหน้าอังกฤษ', async page => {
+    const thai = () => page.evaluate(() => (document.querySelector('main').innerText.replace(/฿/g, '').match(/[\u0e00-\u0e7f]+/g) ?? []));
+    assert.deepEqual(await thai(), []);
+    await page.click('#lang [value=th]');
+    assert.ok((await thai()).length > 100);
+    await page.reload();
+    assert.equal(await page.getAttribute('html', 'lang'), 'th');
+    assert.match(await page.locator('#c-calendar .feel-calendar__head').innerText(), /2570/);
+  });
+
+  ui('ค้นหา: กรอง component และชี้ไปหลักการ', async page => {
+    await page.fill('#q', 'feel-hold');
+    assert.deepEqual(await page.$$eval('#wall article', a => a.map(e => e.id)), ['c-hold']);
+    await page.fill('#q', 'miller');
+    assert.match(await page.innerText('#none'), /Miller/);
+    await page.fill('#q', 'zzz');
+    assert.match(await page.innerText('#none'), /Nothing found/);
+  });
+
+  ui('แผ่นโค้ด: เปิด ปิด และลิงก์ไปหลักการ', async page => {
+    await page.click('#c-menu .cap');
+    assert.match(await page.textContent('#scode'), /<feel-menu>/);
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#sheet').open && location.hash === '#components');
+    await page.click('#c-menu .cap');
+    await page.click('#sfrom a');
+    await text(page.locator('#pname'), 'Origin-aware');
+    assert.equal(await page.locator('#sheet').evaluate(d => d.open), false);
+  });
+
+  ui('feel-submit: โหลด สำเร็จ กลับที่เดิม และกันกดซ้ำ', async (page, demo) => {
+    const el = demo('c-submit').locator('feel-submit'), btn = el.locator('button');
+    const wide = (await btn.boundingBox()).width;
+    await btn.click();
+    assert.equal(await el.getAttribute('state'), 'loading');
+    await page.waitForTimeout(450);
+    const b = await btn.boundingBox();
+    assert.ok(Math.abs(b.width - b.height) < 1, 'ระหว่างโหลดต้องเป็นวงกลม');
+    await btn.click({ force: true });
+    await page.waitForSelector('#c-submit feel-submit[state=done]');
+    await page.waitForSelector('#c-submit feel-submit[state=idle]');
+    await page.waitForTimeout(400);
+    assert.equal((await btn.boundingBox()).width, wide);
+  });
+
+  ui('feel-submit: งานพลาดแสดง error และส่งต่อให้ผู้เรียก', async page => {
+    assert.deepEqual(await page.evaluate(async () => {
+      const el = document.querySelector('#c-submit feel-submit');
+      return [await el.run(async () => { throw new Error('พัง'); }).catch(e => e.message), el.state];
+    }), ['พัง', 'error']);
+  });
+
+  ui('feel-hold: แตะสั้นไม่ทำงาน กดค้างทำงาน', async (page, demo) => {
+    const btn = demo('c-hold').locator('button'), out = demo('c-hold').locator('p span');
+    await btn.click();
+    await page.waitForTimeout(1700);
+    assert.equal(await out.isVisible(), false);
+    await btn.hover();
+    await page.mouse.down();
+    await out.waitFor({ timeout: 5000 });
+    await page.mouse.up();
+  });
+
+  ui('feel-hold: คีย์บอร์ดกดค้าง และโปรแกรมอ่านจอกดสองครั้ง', async (page, demo) => {
+    const btn = demo('c-hold').locator('button'), out = demo('c-hold').locator('p span');
+    await btn.focus();
+    await page.keyboard.down('Enter');
+    await out.waitFor({ timeout: 5000 });
+    await page.keyboard.up('Enter');
+    await out.evaluate(p => { p.hidden = true; });
+    await btn.evaluate(b => b.click());
+    assert.equal(await out.isVisible(), false);
+    await btn.evaluate(b => b.click());
+    assert.equal(await out.isVisible(), true);
+  });
+
+  ui('feel-menu: คีย์บอร์ด Esc คลิกข้างนอก และเลือก', async (page, demo) => {
+    const menu = demo('c-menu').locator('feel-menu'), btn = menu.locator('> button');
+    const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
+    await btn.focus();
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focused(), 'Rename');
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await focused(), 'Delete');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focused(), 'Rename');
+    await page.keyboard.press('Escape');
+    assert.equal(await focused(), 'Options');
+    assert.equal(await btn.getAttribute('aria-expanded'), 'false');
+    await btn.click();
+    await page.click('#lead');
+    assert.equal(await btn.getAttribute('aria-expanded'), 'false');
+    await btn.click();
+    await menu.locator('[value=copy]').click();
+    await text(demo('c-menu').locator('> p'), 'Duplicate');
+  });
+
+  ui('toast: เลิกทำ จำกัด 3 อัน และบอกเหตุผลที่ปิด', async (page, demo) => {
+    const btn = demo('c-toast').locator('button');
+    await btn.click();
+    assert.equal(await btn.isDisabled(), true);
+    await page.click('.feel-toast__action');
+    assert.equal(await btn.isDisabled(), false);
+    assert.deepEqual(await page.evaluate(async () => {
+      const { toast } = await import('/src/index.js'), why = [];
+      for (let i = 0; i < 4; i++) toast(`${i}`, { duration: 600, onClose: r => why.push(`${i} ${r}`) });
+      await new Promise(r => setTimeout(r, 1500));
+      return why;
+    }), ['0 replaced', '1 timeout', '2 timeout', '3 timeout']);
+  });
+
+  ui('dialog แผ่นข้าง และรูปขยาย: เปิดและปิดด้วย Esc', async (page, demo) => {
+    for (const [id, trigger] of [['c-dialog', '> button'], ['c-sheet', '> button'], ['c-expand', '.thumb']]) {
+      const open = v => page.waitForFunction(([id, v]) => document.querySelector(`#${id} dialog`).open === v, [id, v]);
+      await demo(id).locator(trigger).click();
+      await open(true);
+      await page.waitForTimeout(600);
+      await page.keyboard.press('Escape');
+      await open(false);
+      await page.waitForTimeout(600);
+    }
+  });
+
+  ui('feel-field: ผูกข้อความกับช่อง และล้างเมื่อพิมพ์', async (page, demo) => {
+    const input = demo('c-field').locator('input');
+    await demo('c-field').locator('button').click();
+    assert.equal(await input.getAttribute('aria-invalid'), 'true');
+    assert.equal(await page.locator(`#${await input.getAttribute('aria-describedby')}`).textContent(), 'Enter all 4 digits');
+    await input.fill('1234');
+    assert.equal(await input.getAttribute('aria-invalid'), null);
+  });
+
+  ui('feel-steps: เดินจนครบแล้วเริ่มใหม่', async (page, demo) => {
+    const seen = [];
+    for (let i = 0; i < 4; i++) { await demo('c-steps').locator('button').click(); seen.push(await demo('c-steps').locator('feel-steps').getAttribute('aria-valuetext')); }
+    assert.deepEqual(seen, ['2 steps left', '1 step left', 'All done', '4 steps left']);
+  });
+
+  ui('rubberDrag: เลยขอบแล้วฝืด ปล่อยแล้วกลับมาที่ขอบ', async (page, demo) => {
+    const knob = demo('c-drag').locator('.knob');
+    await knob.scrollIntoViewIfNeeded();
+    const a = await knob.boundingBox(), x = a.x + 40, y = a.y + 40;
+    const max = await knob.evaluate(k => k.parentNode.clientWidth - k.offsetWidth);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + max + 200, y, { steps: 5 });
+    const over = (await knob.boundingBox()).x - a.x - max;
+    assert.ok(over > 5 && over < 120, `เลยขอบ ${over}`);
+    await page.mouse.up();
+    await page.waitForTimeout(800);
+    assert.ok(Math.abs((await knob.boundingBox()).x - a.x - max) < 1);
+  });
+
+  ui('feel-segmented: ลูกศรเปลี่ยนตัวเลือก และแผ่นพื้นตามไป', async (page, demo) => {
+    const seg = demo('c-segmented').locator('feel-segmented');
+    await seg.locator('[value=board]').focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await seg.getAttribute('value'), 'time');
+    assert.equal(await seg.locator('[aria-checked=true]').innerText(), 'Time');
+    await page.waitForTimeout(500);
+    const a = await seg.locator('.feel-segmented__thumb').boundingBox(), b = await seg.locator('[value=time]').boundingBox();
+    assert.ok(Math.abs(a.x - b.x) < 1 && Math.abs(a.width - b.width) < 1);
+  });
+
+  ui('feel-calendar: ลูกศร ข้ามเดือน และเดือนสั้น', async (page, demo) => {
+    const cal = demo('c-calendar').locator('feel-calendar'), title = cal.locator('.feel-calendar__head > span');
+    await cal.locator('[data-day="2027-02-12"]').click();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+    assert.equal(await title.innerText(), 'March 2027');
+    await page.keyboard.press('Enter');
+    assert.equal(await cal.getAttribute('value'), '2027-03-05');
+    await cal.evaluate(c => { c.value = '2027-01-31'; });
+    await cal.locator('button').nth(1).click();
+    assert.equal(await title.innerText(), 'February 2027');
+    assert.equal(await cal.locator('[tabindex="0"]').innerText(), '28');
+  });
+
+  ui('ช่องกรอก: รหัสรับการวาง แท็กเพิ่มลบ และตัวเพิ่มลดหยุดที่ขอบ', async (page, demo) => {
+    const code = demo('c-code').locator('input');
+    await code.fill('528 461 99');
+    assert.equal(await code.inputValue(), '528461');
+    const tags = demo('c-tags').locator('feel-tags'), values = () => tags.evaluate(t => t.values);
+    await tags.locator('input').fill('Near town');
+    await page.keyboard.press('Enter');
+    await tags.locator('input').fill('Quiet');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await values(), ['Quiet', 'Lakeside', 'Near town']);
+    await page.keyboard.press('Backspace');
+    assert.deepEqual(await values(), ['Quiet', 'Lakeside']);
+    const more = demo('c-stepper').locator('button').nth(1);
+    for (let i = 0; i < 7; i++) await more.click({ force: true });
+    assert.equal(await demo('c-stepper').locator('output').innerText(), '9');
+    assert.equal(await more.getAttribute('aria-disabled'), 'true');
+  });
+
+  ui('ตารางเรียงได้ แบ่งหน้าคงโฟกัส และตัวเลขกลิ้งถูกค่า', async (page, demo) => {
+    const names = () => demo('c-table').locator('tbody td:first-child').allInnerTexts();
+    await demo('c-table').getByRole('button', { name: 'Seen' }).click();
+    assert.deepEqual(await names(), ['Mali', 'Ton', 'Fern']);
+    await demo('c-table').getByRole('button', { name: 'Seen' }).click();
+    assert.deepEqual(await names(), ['Fern', 'Ton', 'Mali']);
+    const pages = demo('c-pages');
+    await pages.getByRole('button', { name: 'Next page' }).click();
+    assert.equal(await pages.locator('[aria-current]').innerText(), '6');
+    assert.equal(await page.evaluate(() => document.activeElement.ariaLabel), 'Next page');
+    await demo('c-number').locator('button').click();
+    assert.equal(await demo('c-number').locator('.feel-sr').textContent(), '฿1,500');
+  });
+
+  ui('อัปโหลด: รับไฟล์ที่กำหนด และบอกเมื่อไฟล์ใช้ไม่ได้', async (page, demo) => {
+    const up = demo('c-upload').locator('feel-upload');
+    await up.locator('input').setInputFiles([{ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') }]);
+    assert.deepEqual(await up.locator('li').allInnerTexts(), ['a.png']);
+    await up.evaluate(el => {
+      const d = new DataTransfer(); d.items.add(new File(['x'], 'b.txt', { type: 'text/plain' }));
+      el.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true }));
+    });
+    assert.match(await up.locator('li[data-bad]').innerText(), /b\.txt \(not accepted\)/);
+  });
+
+  ui('carousel เลื่อนและวน ถูกใจสลับได้ และช่องเลื่อนบอกค่า', async (page, demo) => {
+    const car = demo('c-carousel').locator('feel-carousel'), index = i => page.waitForFunction(i => document.querySelector('#c-carousel feel-carousel').index === i, i);
+    await car.getByRole('button', { name: 'Next' }).click();
+    await index(1);
+    await page.waitForTimeout(400);
+    await car.getByRole('button', { name: 'Next' }).click();
+    await index(0);
+    const like = demo('c-like').locator('button');
+    await like.click();
+    assert.equal(await like.getAttribute('aria-pressed'), 'true');
+    await demo('c-range').locator('input').fill('70');
+    assert.equal(await demo('c-range').locator('output').innerText(), '70%');
+  });
+
+  ui('feel-countdown: เดินถึงศูนย์แล้วแจ้ง', async page => {
+    assert.equal(await page.evaluate(() => new Promise(ok => {
+      const c = document.createElement('feel-countdown');
+      c.setAttribute('seconds', '1');
+      c.addEventListener('feel-end', () => ok(c.querySelectorAll('b')[2].textContent));
+      document.body.append(c);
+    })), '00');
+  });
+
+  ui('โค้ดของทุกชิ้นก๊อปไปวางหน้าเปล่าแล้วใช้ได้ ทั้งสองภาษา', async (page, demo, errors) => {
+    const read = () => page.evaluate(async () => { const { COMPONENTS, sourceOf } = await import('/site/components.js'); return COMPONENTS.map(c => [c.id, sourceOf(c)]); });
+    const en = await read();
+    await page.click('#lang [value=th]');
+    let code;
+    await page.route('**/blank.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!DOCTYPE html><script type="importmap">{"imports":{"feel-ui":"/src/index.js"}}</script><link rel="stylesheet" href="/src/feel.css">${code}` }));
+    for (const [id, source] of [...en, ...await read()]) {
+      code = source;
+      await page.goto(`${url}blank.html`);
+      const b = page.locator('button:visible').first();
+      if (await b.count()) await b.click();
+      assert.deepEqual(errors, [], id);
+    }
+  });
+
+  ui('ลดการเคลื่อนไหว: ไม่มีการเลื่อน และ component ยังทำงาน', async (page, demo) => {
+    assert.equal(await page.evaluate(async () => {
+      const m = await import('/src/index.js'), el = document.querySelector('.target');
+      const all = [m.shake(el), m.reveal(el), ...m.stagger(el.parentNode)];
+      return all.flatMap(a => a.effect.getKeyframes()).filter(k => (k.transform ?? 'none') !== 'none' || k.translate || k.clipPath).length;
+    }), 0);
+    await demo('c-submit').locator('button').click();
+    await page.waitForSelector('#c-submit feel-submit[state=done]');
+  }, { reducedMotion: 'reduce' });
+
+  ui('ไม่มีการเลื่อนแนวนอน และไม่มีชิ้นไหนล้นคอลัมน์', async page => {
+    for (const lang of ['en', 'th']) {
+      await page.click(`#lang [value=${lang}]`);
+      for (const width of [360, 390, 720, 1024, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.waitForTimeout(150);
+        const r = await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('article')].filter(a => [...a.firstChild.children].some(c => c.getBoundingClientRect().width > a.clientWidth + 1)).map(a => a.id)]);
+        assert.deepEqual(r, [true, []], `${lang} ${width}px`);
+      }
+    }
+  });
+
+  test('import ฝั่งเซิร์ฟเวอร์ได้โดยไม่พัง', async () => {
+    assert.equal(typeof (await import('../src/index.js')).toast, 'function');
+  });
+});

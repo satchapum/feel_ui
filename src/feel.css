@@ -1,0 +1,332 @@
+/* feel-ui: ปรับหน้าตาทั้งชุดได้ที่ตัวแปรด้านล่าง
+   โหมดมืดทำงานเมื่อหน้าเว็บตั้ง color-scheme: light dark
+   ใส่ class="feel-glass" ที่กล่องที่วางบนภาพ ทุกอย่างข้างในจะเป็นกระจกมืด */
+:root {
+  --feel-primary: #1670e3;
+  --feel-on-primary: #fff;
+  --feel-surface: light-dark(#fff, #262626);
+  --feel-text: light-dark(#1c1c1a, #f3f3f1);
+  --feel-soft: light-dark(#6b6b66, #a9a9a4);
+  --feel-line: light-dark(#e2e2dd, #3f3f3d);
+  --feel-accent: light-dark(#1670e3, #5aa5ff);
+  --feel-danger: #d0333a;
+  --feel-danger-text: light-dark(#c1272d, #ff8f8f);
+  --feel-success: #1c7a4c;
+  --feel-radius: 18px;
+  --feel-shadow: 0 0 0 .5px rgb(0 0 0 / .05), 0 1px 2px rgb(0 0 0 / .04), 0 8px 24px rgb(0 0 0 / .06);
+  --feel-blur: none;
+  --feel-out: cubic-bezier(.23, 1, .32, 1);
+}
+.feel-glass {
+  color-scheme: dark; color: #fff;
+  --feel-primary: #fff; --feel-on-primary: #111;
+  --feel-surface: rgb(16 16 16 / .5); --feel-text: #fff; --feel-soft: rgb(255 255 255 / .74); --feel-line: rgb(255 255 255 / .24);
+  --feel-accent: #fff; --feel-danger-text: #ffb3b0;
+  --feel-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 1px 0 rgb(255 255 255 / .22), 0 10px 30px rgb(0 0 0 / .25);
+  --feel-blur: blur(16px) saturate(1.3);
+}
+
+/* พื้นผิวกลางที่ component ส่วนใหญ่ใช้ร่วมกัน */
+.feel-surface, .feel-btn--quiet, feel-segmented, feel-stepper, feel-tags, feel-copy, feel-calendar, feel-table, .feel-accordion, .feel-upload__list li, .feel-toast, feel-menu > [data-menu] {
+  background: var(--feel-surface); color: var(--feel-text); box-shadow: var(--feel-shadow);
+  -webkit-backdrop-filter: var(--feel-blur); backdrop-filter: var(--feel-blur);
+}
+.feel-surface { border-radius: var(--feel-radius); padding: 16px }
+.feel-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+/* ปุ่มกลมเล็กที่อยู่ใน component อื่น */
+.feel-round { flex: none; display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; touch-action: manipulation }
+.feel-round:hover { background: color-mix(in srgb, currentColor 8%, transparent) }
+.feel-round[aria-disabled=true] { opacity: .35; cursor: default }
+.feel-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* ปุ่ม */
+.feel-btn {
+  min-height: 44px; padding: 0 20px; border: 0; border-radius: 99px;
+  display: inline-flex; gap: 8px; align-items: center; justify-content: center;
+  background: var(--feel-primary); color: var(--feel-on-primary);
+  font: inherit; font-weight: 550; cursor: pointer; touch-action: manipulation;
+  transition: transform .16s var(--feel-out);
+}
+.feel-btn:active { transform: scale(.97) }
+.feel-btn:disabled { opacity: .5; cursor: not-allowed; transform: none }
+.feel-btn--quiet { color: var(--feel-text); background: var(--feel-surface) }
+.feel-btn--danger { background: var(--feel-danger); color: #fff }
+/* ไอคอนเล็กแต่พื้นที่กดอย่างน้อย 44px */
+.feel-hit { position: relative }
+.feel-hit::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50% }
+
+/* feel-submit */
+feel-submit { display: inline-block; position: relative }
+feel-submit > button { position: relative; overflow: hidden; white-space: nowrap; min-height: 48px; border-radius: 99px }
+.feel-submit__face { position: absolute; inset: 0; display: grid; place-items: center; background: var(--feel-primary); border-radius: inherit }
+.feel-submit__face[hidden] { display: none }
+feel-submit[state=done] .feel-submit__face { background: var(--feel-success); color: #fff }
+feel-submit[state=error] .feel-submit__face { background: var(--feel-danger); color: #fff }
+.feel-spinner { width: 22px; height: 22px; border: 3px solid; border-top-color: transparent; border-radius: 50%; animation: feel-spin .7s linear infinite }
+@keyframes feel-spin { to { rotate: 1turn } }
+
+/* feel-hold */
+feel-hold { display: inline-block; position: relative }
+feel-hold > button { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none }
+.feel-hold__fill {
+  position: absolute; inset: 0; display: grid; place-items: center; background: var(--feel-danger); color: #fff;
+  clip-path: inset(0 100% 0 0); transition: clip-path .2s var(--feel-out);
+}
+feel-hold[holding] .feel-hold__fill { clip-path: inset(0); transition: clip-path var(--feel-hold, 1.5s) linear }
+
+/* feel-menu */
+feel-menu { display: inline-block; position: relative }
+feel-menu > [data-menu] {
+  position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; min-width: 170px; padding: 6px;
+  border-radius: var(--feel-radius);
+  transform-origin: 0 0; opacity: 0; visibility: hidden; transform: scale(.9);
+  transition: opacity .12s ease-out, transform .12s ease-out, visibility 0s .12s;
+}
+feel-menu[align=end] > [data-menu] { left: auto; right: 0; transform-origin: 100% 0 }
+feel-menu[data-up] > [data-menu] { top: auto; bottom: calc(100% + 8px); transform-origin: 0 100% }
+feel-menu[data-up][align=end] > [data-menu] { transform-origin: 100% 100% }
+feel-menu[open] > [data-menu] { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease-out, transform .2s var(--feel-out), visibility 0s }
+feel-menu[data-instant] > [data-menu] { transition: none }
+feel-menu [role=menuitem] {
+  display: flex; gap: 10px; align-items: center; width: 100%; min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px;
+  background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer;
+}
+feel-menu [role=menuitem]:hover, feel-menu [role=menuitem]:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent) }
+feel-menu [role=menuitem] kbd { margin-left: auto; padding-left: 20px; font: inherit; font-size: 14px; color: var(--feel-soft) }
+feel-menu .feel-danger { color: var(--feel-danger-text) }
+feel-menu [role=menuitem]:disabled { opacity: .5; cursor: not-allowed }
+
+/* feel-swap */
+feel-swap { display: inline-grid; place-items: center }
+feel-swap > * { grid-area: 1 / 1; transition: opacity .25s ease, filter .25s ease, transform .25s ease }
+feel-swap:not([on]) > :nth-child(2), feel-swap[on] > :nth-child(1) { opacity: 0; filter: blur(5px); transform: scale(.7) }
+
+/* feel-tilt */
+feel-tilt { display: block; perspective: 600px }
+feel-tilt > * {
+  position: relative; transform: rotateX(var(--feel-rx, 0deg)) rotateY(var(--feel-ry, 0deg));
+  box-shadow: var(--feel-sx, 0px) var(--feel-sy, 16px) 28px rgb(0 0 0 / .3);
+  transition: transform .2s ease-out, box-shadow .2s ease-out;
+}
+feel-tilt > *::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--feel-glare, 0);
+  background: radial-gradient(circle at var(--feel-gx, 50%) var(--feel-gy, 50%), #fff, transparent 60%);
+}
+
+/* feel-field */
+feel-field { display: grid; gap: 4px }
+feel-field label { display: grid; gap: 4px; font-weight: 500 }
+.feel-input {
+  width: 100%; height: 46px; padding: 0 14px; border: 1.5px solid var(--feel-line); border-radius: 14px;
+  background: var(--feel-surface); color: var(--feel-text); font: inherit; font-size: 16px;
+}
+.feel-input:focus-visible { outline: 3px solid color-mix(in srgb, var(--feel-accent) 35%, transparent); border-color: var(--feel-accent) }
+.feel-input[aria-invalid=true] { border-color: var(--feel-danger-text) }
+.feel-field__msg { min-height: 1.5em; font-size: 14px; color: var(--feel-danger-text) }
+
+/* feel-steps */
+feel-steps { display: grid; gap: 6px }
+.feel-steps__track { display: block; height: 6px; border-radius: 6px; overflow: hidden; background: var(--feel-line) }
+.feel-steps__bar { display: block; height: 100%; background: var(--feel-accent); transform-origin: 0 50%; transition: transform .35s var(--feel-out) }
+.feel-steps__text { font-size: 15px; color: var(--feel-soft) }
+
+/* skeleton */
+.feel-skeleton { display: block; min-height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--feel-text) 12%, transparent); animation: feel-breathe 1.4s ease-in-out infinite }
+@keyframes feel-breathe { 50% { opacity: .45 } }
+
+/* toast */
+.feel-toasts { position: fixed; z-index: 1000; inset: auto 16px max(16px, env(safe-area-inset-bottom)); display: grid; gap: 8px; justify-items: center; pointer-events: none }
+.feel-toast { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 18px; border-radius: 99px; pointer-events: auto }
+.feel-toast__action { min-height: 44px; margin-right: -8px; padding: 0 8px; border: 0; background: none; color: var(--feel-accent); font: inherit; font-weight: 600; cursor: pointer }
+
+/* dialog: ใช้กับ <dialog class="feel-dialog"> แล้วเปิดด้วย showModal() */
+.feel-dialog, .feel-expanded { border: 0; border-radius: 24px; background: var(--feel-surface); color: var(--feel-text); box-shadow: 0 24px 60px rgb(0 0 0 / .3) }
+.feel-dialog { padding: 24px; width: min(calc(100% - 32px), 420px) }
+.feel-expanded { padding: 0; overflow: hidden; width: min(calc(100% - 32px), 640px) }
+.feel-dialog::backdrop, .feel-expanded::backdrop, .feel-sheet::backdrop { background: rgb(0 0 0 / .4); backdrop-filter: blur(2px) }
+.feel-dialog, .feel-dialog::backdrop { opacity: 0; transition: opacity .2s ease-out, transform .25s var(--feel-out), overlay .25s allow-discrete, display .25s allow-discrete }
+.feel-dialog { transform: scale(.95) }
+.feel-dialog[open], .feel-dialog[open]::backdrop { opacity: 1; transform: none }
+@starting-style {
+  .feel-dialog[open], .feel-dialog[open]::backdrop { opacity: 0 }
+  .feel-dialog[open] { transform: scale(.95) }
+}
+/* แผ่นเลื่อนจากขวา จอแคบเลื่อนขึ้นจากล่าง */
+.feel-sheet {
+  position: fixed; inset: 12px 12px 12px auto; margin: 0; width: min(440px, 100% - 24px); max-width: none; height: auto; max-height: none; padding: 24px; overflow: auto; overscroll-behavior: contain;
+  border: 0; border-radius: 28px; background: var(--feel-surface); color: var(--feel-text); box-shadow: 0 24px 60px rgb(0 0 0 / .3);
+  transform: translateX(calc(100% + 24px)); transition: transform .4s var(--feel-out), overlay .4s allow-discrete, display .4s allow-discrete;
+}
+.feel-sheet::backdrop { opacity: 0; transition: opacity .3s, overlay .4s allow-discrete, display .4s allow-discrete }
+.feel-sheet[open] { transform: none }
+.feel-sheet[open]::backdrop { opacity: 1 }
+@starting-style {
+  .feel-sheet[open] { transform: translateX(calc(100% + 24px)) }
+  .feel-sheet[open]::backdrop { opacity: 0 }
+}
+@media (max-width: 600px) {
+  .feel-sheet { inset: auto 8px 8px; width: auto; max-height: 82dvh; transform: translateY(calc(100% + 24px)) }
+  @starting-style { .feel-sheet[open] { transform: translateY(calc(100% + 24px)) } }
+}
+
+/* feel-segmented: ใช้เป็นตัวเลือก แถบเมนู หรือ sidebar */
+feel-segmented { position: relative; display: inline-flex; padding: 4px; border-radius: 99px }
+feel-segmented[vertical] { flex-direction: column; border-radius: var(--feel-radius) }
+.feel-segmented__thumb { position: absolute; left: 0; top: 0; border-radius: 99px; background: color-mix(in srgb, var(--feel-accent) 13%, transparent); transition: transform .35s var(--feel-out), width .35s var(--feel-out), height .35s var(--feel-out) }
+.feel-segmented__thumb[hidden] { display: none }
+feel-segmented[vertical] .feel-segmented__thumb { border-radius: 14px }
+feel-segmented > button {
+  position: relative; display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px;
+  border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .2s;
+}
+feel-segmented[vertical] > button { justify-content: flex-start; border-radius: 14px }
+feel-segmented > [data-on] { color: var(--feel-accent) }
+
+/* switch และ checkbox: ใช้ input ของเบราว์เซอร์ */
+.feel-switch, .feel-check { appearance: none; flex: none; margin: 0; cursor: pointer; touch-action: manipulation }
+.feel-switch { width: 52px; height: 32px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--feel-text) 22%, transparent); transition: background .2s }
+.feel-switch::before { content: ""; display: block; width: 26px; height: 26px; border-radius: 99px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .25); transition: transform .3s var(--feel-out), width .2s }
+.feel-switch:active::before { width: 30px }
+.feel-switch:checked { background: #218a55 }
+.feel-switch:checked::before { transform: translateX(20px) }
+.feel-switch:checked:active::before { transform: translateX(16px) }
+.feel-check { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--feel-soft); transition: background .15s, border-color .15s }
+.feel-check::before { content: ""; width: 14px; height: 14px; background: var(--feel-on-primary); clip-path: polygon(14% 47%, 0 61%, 39% 100%, 100% 22%, 86% 10%, 38% 72%); transform: scale(0); transition: transform .25s var(--feel-out) }
+.feel-check:checked { background: var(--feel-primary); border-color: var(--feel-primary) }
+.feel-check:checked::before { transform: none }
+.feel-option { display: flex; gap: 12px; align-items: center; min-height: 44px; font-weight: 500; cursor: pointer }
+
+/* feel-range */
+feel-range { position: relative; display: block; width: 100% }
+feel-range label { display: block; font-weight: 500 }
+feel-range output { position: absolute; right: 0; top: 0; color: var(--feel-soft); font-variant-numeric: tabular-nums }
+feel-range input { appearance: none; display: block; width: 100%; height: 36px; margin: 0; background: none; cursor: pointer; --_t: linear-gradient(to right, var(--feel-accent) calc(var(--feel-v) * (100% - 40px) + 20px), var(--feel-line) 0) }
+feel-range input::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: var(--_t) }
+feel-range input::-moz-range-track { height: 6px; border-radius: 6px; background: var(--_t) }
+feel-range input::-webkit-slider-thumb { appearance: none; width: 40px; height: 26px; margin-top: -10px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 2px 10px rgb(0 0 0 / .2) }
+feel-range input::-moz-range-thumb { width: 40px; height: 26px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 2px 10px rgb(0 0 0 / .2) }
+
+/* progress */
+.feel-progress { appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 6px; overflow: hidden; background: var(--feel-line) }
+.feel-progress::-webkit-progress-bar { background: var(--feel-line) }
+.feel-progress::-webkit-progress-value { border-radius: 6px; background: var(--feel-accent); transition: width .4s var(--feel-out) }
+.feel-progress::-moz-progress-bar { border-radius: 6px; background: var(--feel-accent) }
+
+/* stepper, pages, copy */
+feel-stepper { display: inline-flex; align-items: center; padding: 4px; border-radius: 99px }
+feel-stepper output { min-width: 36px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums }
+feel-pages { display: inline-flex; flex-wrap: wrap; justify-content: center }
+feel-pages .feel-round { min-width: 34px }
+feel-pages [aria-current] { background: var(--feel-surface); color: var(--feel-accent); box-shadow: var(--feel-shadow); font-weight: 600 }
+.feel-pages__gap { width: 20px; line-height: 40px; text-align: center }
+feel-copy { display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 18px; border-radius: 99px }
+feel-copy code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-size: 14px }
+
+/* feel-code */
+feel-code { position: relative; display: inline-flex; gap: 6px }
+feel-code input { position: absolute; inset: 0; width: 100%; z-index: 1; opacity: 0; font-size: 16px; cursor: text }
+.feel-code__cell { display: grid; place-items: center; width: 40px; height: 50px; border-radius: 14px; background: var(--feel-surface); box-shadow: var(--feel-shadow); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums }
+feel-code input:focus ~ [data-next] { outline: 2.5px solid var(--feel-accent) }
+
+/* feel-tags */
+feel-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border-radius: 24px; cursor: text }
+.feel-tag { display: inline-flex; gap: 4px; align-items: center; height: 32px; padding: 0 6px 0 14px; border-radius: 99px; background: color-mix(in srgb, var(--feel-accent) 13%, transparent); font-weight: 500 }
+.feel-tag__x { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; cursor: pointer }
+.feel-tag__x svg { width: 15px; height: 15px }
+feel-tags input { flex: 1; min-width: 90px; height: 32px; padding: 0 8px; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 16px }
+feel-tags:focus-within { outline: 2.5px solid var(--feel-accent) }
+
+/* accordion: <details class="feel-accordion"> วางติดกันได้ ใส่ name เดียวกันให้เปิดทีละข้อ */
+.feel-accordion { interpolate-size: allow-keywords; padding: 0 18px }
+.feel-accordion:first-of-type { border-radius: var(--feel-radius) var(--feel-radius) 0 0 }
+.feel-accordion:last-of-type { border-radius: 0 0 var(--feel-radius) var(--feel-radius) }
+.feel-accordion summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 500; cursor: pointer; list-style: none }
+.feel-accordion summary::-webkit-details-marker { display: none }
+.feel-accordion summary::after { content: ""; flex: none; width: 8px; height: 8px; border: solid; border-width: 0 1.8px 1.8px 0; transform: translateY(-2px) rotate(45deg); transition: transform .3s var(--feel-out) }
+.feel-accordion[open] summary::after { transform: translateY(2px) rotate(225deg) }
+.feel-accordion > p { margin: 0; padding-bottom: 16px; color: var(--feel-soft) }
+.feel-accordion::details-content { height: 0; overflow: clip; transition: height .3s var(--feel-out), content-visibility .3s allow-discrete }
+.feel-accordion[open]::details-content { height: auto }
+
+/* feel-table */
+feel-table { display: block; overflow: auto; border-radius: var(--feel-radius); padding: 6px }
+feel-table table { width: 100%; border-collapse: collapse; text-align: start }
+feel-table th, feel-table td { padding: 11px 12px; text-align: start; white-space: nowrap }
+feel-table th { padding: 0; font-weight: 500; font-size: 14px; color: var(--feel-soft) }
+feel-table th:not([data-sort]) { padding: 0 12px }
+feel-table th button { display: flex; gap: 6px; width: 100%; min-height: 40px; align-items: center; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer }
+feel-table th button::after { content: "↑"; opacity: 0; transition: transform .2s, opacity .2s }
+feel-table [aria-sort] { color: var(--feel-text) }
+feel-table [aria-sort] button::after { opacity: 1 }
+feel-table [aria-sort=descending] button::after { transform: rotate(180deg) }
+.feel-badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 14px; font-weight: 500; background: color-mix(in srgb, var(--feel-text) 8%, transparent) }
+.feel-badge--good { background: light-dark(#dff3e7, #1d3d2c); color: light-dark(#17663f, #8fe0b4) }
+
+/* avatars */
+.feel-avatars { display: flex }
+.feel-avatars > * { width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center; border-radius: 99px; border: 2.5px solid var(--feel-surface); font-size: 14px; font-weight: 600; color: #fff; background: #555; transition: transform .25s var(--feel-out) }
+.feel-avatars > :first-child { margin-left: 0 }
+.feel-avatars > :hover { transform: translateY(-5px) scale(1.12) }
+
+/* feel-calendar */
+feel-calendar { display: block; width: 100%; max-width: 320px; padding: 14px; border-radius: 24px }
+.feel-calendar__head { display: flex; align-items: center; font-weight: 600 }
+.feel-calendar__head > span { flex: 1; padding-left: 8px }
+.feel-calendar__grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-variant-numeric: tabular-nums }
+.feel-calendar__grid > span { padding: 6px 0; font-size: 13px; color: var(--feel-soft) }
+.feel-calendar__grid button { height: 38px; padding: 0; border: 0; border-radius: 13px; background: none; color: inherit; font: inherit; cursor: pointer }
+.feel-calendar__grid button:hover { background: color-mix(in srgb, currentColor 8%, transparent) }
+.feel-calendar__grid [aria-current] { color: var(--feel-accent); font-weight: 600 }
+.feel-calendar__grid [aria-pressed=true] { background: var(--feel-primary); color: var(--feel-on-primary); font-weight: 600 }
+
+/* feel-carousel */
+feel-carousel { position: relative; display: block; border-radius: 24px; overflow: hidden }
+feel-carousel > [data-track] { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
+feel-carousel > [data-track] > * { flex: 0 0 100%; min-width: 0; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; scroll-snap-align: start }
+.feel-carousel__left, .feel-carousel__right { position: absolute; top: calc(50% - 20px); left: 10px; background: rgb(20 20 20 / .5); color: #fff; backdrop-filter: blur(12px) }
+.feel-carousel__right { left: auto; right: 10px }
+.feel-carousel__left:hover, .feel-carousel__right:hover { background: rgb(20 20 20 / .7) }
+.feel-carousel__dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; gap: 6px; justify-content: center; pointer-events: none }
+.feel-carousel__dots i { width: 7px; height: 7px; border-radius: 9px; background: rgb(255 255 255 / .55); transition: width .3s var(--feel-out), background .3s }
+.feel-carousel__dots [data-on] { width: 20px; background: #fff }
+
+/* feel-upload */
+feel-upload { display: grid; gap: 8px }
+feel-upload label { position: relative; display: grid; justify-items: center; gap: 2px; padding: 24px 16px; text-align: center; border: 1.5px dashed var(--feel-soft); border-radius: 24px; background: var(--feel-surface); cursor: pointer; transition: background .2s, border-color .2s }
+feel-upload label:focus-within { outline: 3px solid var(--feel-accent); outline-offset: 2px }
+feel-upload[over] label { border-color: var(--feel-accent); background: color-mix(in srgb, var(--feel-accent) 12%, var(--feel-surface)) }
+feel-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0 }
+feel-upload small { font-size: 14px; color: var(--feel-soft) }
+.feel-upload__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
+.feel-upload__list:empty { display: none }
+.feel-upload__list li { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 99px }
+.feel-upload__list span { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.feel-upload__list svg:last-child { color: var(--feel-success) }
+.feel-upload__list [data-bad], .feel-upload__list [data-bad] svg:last-child { color: var(--feel-danger-text) }
+
+/* ring, number, countdown, like */
+feel-ring { position: relative; display: inline-grid; place-items: center; width: 68px; height: 68px; font-weight: 600; font-size: 15px }
+feel-ring .feel-icon { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; stroke-width: 2.6 }
+feel-ring circle:first-child { stroke: var(--feel-line) }
+feel-ring circle:last-child { stroke: var(--feel-accent); transition: stroke-dasharray .6s var(--feel-out) }
+feel-number { display: inline-block; font-size: 40px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums }
+.feel-number__box { display: inline-flex }
+.feel-number__digit { height: 1.2em; overflow: hidden }
+.feel-number__digit > span { display: block; white-space: pre; transition: transform .6s var(--feel-out) }
+feel-countdown { display: inline-flex; gap: 10px }
+.feel-countdown__part { display: grid; gap: 6px; justify-items: center; font-size: 14px; color: var(--feel-soft) }
+.feel-countdown__part b { display: grid; place-items: center; width: 62px; height: 56px; border-radius: 18px; background: var(--feel-surface); box-shadow: var(--feel-shadow); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--feel-accent) }
+feel-like[on] .feel-icon { fill: #e5484d; color: #e5484d }
+
+::view-transition-group(feel-expand) { animation-duration: .4s; animation-timing-function: cubic-bezier(.23, 1, .32, 1) }
+
+/* ลดการเคลื่อนไหว: ตัดการเลื่อนและย่อขยาย เหลือการจางไว้บอกสถานะ */
+@media (prefers-reduced-motion: reduce) {
+  .feel-btn:active, feel-menu > [data-menu], feel-swap > *, .feel-dialog { transform: none !important }
+  feel-swap > * { filter: none !important }
+  .feel-btn, .feel-steps__bar { transition: none }
+  .feel-sheet { transform: none; transition: none }
+  .feel-segmented__thumb, .feel-switch::before, .feel-number__digit > span, .feel-avatars > *, feel-ring circle, .feel-accordion::details-content { transition: none !important }
+  .feel-skeleton { animation: none }
+  .feel-spinner { animation-duration: 2s }
+}

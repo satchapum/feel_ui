@@ -1,0 +1,61 @@
+# feel ui
+
+Small UI components built on UX and animation principles, plus a showcase site where you can try them all.
+No framework, no build step, no runtime dependencies.
+
+ชุด component และเว็บรวมหลักการ UX กับแอนิเมชันที่ลองกดได้ทุกชิ้น ใช้กับ HTML ธรรมดาหรือ framework ไหนก็ได้
+
+## Run the site / เปิดเว็บในเครื่อง
+
+```sh
+npm install
+npm run dev     # http://localhost:5173
+npm test        # needs a browser: npx playwright install chromium
+```
+
+The site is plain files, so any static host can serve the repository root.
+
+## Use the components / ใช้ component
+
+```sh
+npm i github:satchapum/feel_ui
+```
+
+```html
+<link rel="stylesheet" href="node_modules/feel-ui/src/feel.css">
+
+<feel-hold duration="1500">
+  <button class="feel-btn feel-btn--quiet">Hold to delete</button>
+</feel-hold>
+
+<script type="module">
+  import { toast } from 'feel-ui'; // a bundler resolves this name
+  document.querySelector('feel-hold').addEventListener('feel-confirm', () => toast('Deleted'));
+</script>
+```
+
+Code and options for every component are on the site, behind each “Code” button.
+
+- **Theme:** override the `--feel-*` variables at the top of `src/feel.css`. Dark mode follows `color-scheme: light dark`.
+- **Over photos:** put `class="feel-glass"` on the box and everything inside turns to dark glass.
+- **Language:** built-in labels are English, or Thai under `lang="th"`.
+- **Motion:** everything follows `prefers-reduced-motion`.
+
+## Layout / โครงสร้าง
+
+| Path | What |
+| --- | --- |
+| `src/` | The library: `feel.css`, `motion.js` (functions), `toast.js`, `elements/` (custom elements) |
+| `site/` | The showcase: `components.js` and `principles.js` hold the content, `demos.js` the principle demos |
+| `test/` | Browser tests with Playwright |
+
+To add a component, add it to `src/`, export it from `src/index.js`, then add an entry to `site/components.js`.
+The code shown on the site is taken from that entry, so it always matches the demo.
+
+## Limits / ข้อจำกัด
+
+- `feel-menu` is positioned inside its parent, so a parent with `overflow: hidden` clips it.
+- `feel-upload` only collects files. Sending them is up to you.
+- Exit animations of dialogs and the accordion need a recent browser. Older ones open and close without them.
+
+The photos in `site/img/` were computer-generated for this project.

@@ -1,0 +1,21 @@
+{
+  "name": "feel-ui",
+  "version": "0.1.0",
+  "description": "Small, framework-free UI components built on UX and animation principles",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./motion": "./src/motion.js",
+    "./feel.css": "./src/feel.css"
+  },
+  "files": ["src"],
+  "sideEffects": ["./src/index.js", "./src/elements/*.js", "./src/feel.css"],
+  "scripts": {
+    "dev": "node test/serve.js",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
