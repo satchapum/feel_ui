@@ -215,9 +215,8 @@ describe('feel ui', { concurrency: 4 }, () => {
     const wide = (await btn.boundingBox()).width;
     await btn.click();
     assert.equal(await el.getAttribute('state'), 'loading');
-    await page.waitForTimeout(450);
-    const b = await btn.boundingBox();
-    assert.ok(Math.abs(b.width - b.height) < 1, 'ระหว่างโหลดต้องเป็นวงกลม');
+    // ระหว่างโหลดต้องเป็นวงกลม
+    await page.waitForFunction(() => { const e = document.querySelector('#c-submit feel-submit'), b = e.querySelector('button').getBoundingClientRect(); return e.getAttribute('state') === 'loading' && Math.abs(b.width - b.height) < 1; });
     await btn.click({ force: true });
     await page.waitForSelector('#c-submit feel-submit[state=done]');
     await page.waitForSelector('#c-submit feel-submit[state=idle]');
@@ -441,6 +440,12 @@ describe('feel ui', { concurrency: 4 }, () => {
 
   // ชื่อ, วิธีกด, element ที่ต้องขยับ
   const act = {
+    'c-lens': [async d => { const b = await d.locator('.feel-lens__drop').boundingBox(), m = d.page().mouse; await m.move(b.x + 60, b.y + 60); await m.down(); await m.move(b.x + 20, b.y + 60, { steps: 4 }); await m.up(); }, '.feel-lens__drop'],
+    'c-navbar': [d => d.getByRole('link', { name: 'Prices' }).click(), '.feel-navbar__pill'], 'c-hero': [async () => {}, '.feel-hero h2'], 'c-features': [async () => {}, 'li'], 'c-logos': [async () => {}, 'ul'], 'c-pricing': [d => d.locator('[value=year]').click(), '.feel-number__digit > span'],
+    'c-quotes': [d => d.locator('button').nth(1).click(), '[data-on]'], 'c-signup': [d => d.locator('input').fill('a@b.co').then(() => d.locator('form button').click()), '[role=status]'], 'c-contact': [d => d.locator('[type=email]').fill('a@b.co').then(() => d.locator('textarea').fill('a')).then(() => d.locator('button').click()), 'feel-submit button'],
+    'c-footer': [d => d.locator('a').first().hover(), 'a'], 'c-product': [d => d.locator('input').nth(1).click(), '.feel-product__pic img'], 'c-products': [d => d.locator('input').nth(1).click(), 'li:nth-child(2)'], 'c-gallery': [d => d.locator('button').nth(1).click(), '.feel-gallery__main [data-on]'],
+    'c-cart': [d => d.getByRole('button', { name: 'Increase' }).first().click(), '.feel-steps__bar'], 'c-works': [d => d.locator('input').nth(2).click(), 'li:nth-child(2)'], 'c-stats': [async () => {}, '.feel-spark path'], 'c-chart': [d => d.locator('[value=last]').click(), '.feel-chart__col i'],
+    'c-activity': [d => d.locator('button').click(), 'li'], 'c-post': [d => d.locator('a').hover(), 'b > span'], 'c-toc': [d => d.locator('nav button').nth(1).click(), 'nav i'], 'c-comments': [d => d.locator('textarea').fill('a').then(() => d.locator('form > button').click()), 'li:last-child'], 'c-booking': [d => d.getByRole('button', { name: 'Increase' }).click(), '.feel-number__digit > span'],
     'c-sidebar': [d => d.locator('[value=home]').click(), '[value=home] svg'], 'c-tabbar': [d => d.locator('[value=trips]').click(), '[value=trips] svg'], 'c-segmented': [d => d.locator('[value=list]').click(), '.feel-segmented__thumb'],
     'c-code': [d => d.locator('input').fill('528461'), '.feel-code__cell:last-child'], 'c-calendar': [d => d.getByRole('button', { name: 'Next month' }).click(), '[data-day]'],
     'c-stepper': [d => d.getByRole('button', { name: 'Increase' }).click(), 'output'], 'c-pages': [d => d.getByRole('button', { name: 'Next page' }).click(), '[aria-current]'],
@@ -613,7 +618,7 @@ describe('feel ui', { concurrency: 4 }, () => {
 
   ui('ป้าย web และ native app: กรองทั้งสองส่วน นับถูก ลิงก์จำได้ และบอกชื่อใน iOS กับ Android', async page => {
     const names = () => page.$$eval('#wall article', a => a.map(e => e.id));
-    assert.equal(await page.locator('#wall .for').count(), 67);
+    assert.equal(await page.locator('#wall .for').count(), 89);
     await page.click('#for [value=app]');
     const app = await names();
     assert.ok(app.includes('c-swipe') && app.includes('c-button') && !app.includes('c-pages'));
@@ -707,7 +712,7 @@ describe('feel ui', { concurrency: 4 }, () => {
       const root = document.documentElement, ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), probe = document.body.appendChild(document.createElement('i')), out = [];
       const light = v => { probe.style.color = v; ctx.fillStyle = getComputedStyle(probe).color; ctx.fillRect(0, 0, 1, 1); const c = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722; };
       const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-      for (const look of ['', 'moss', 'clay', 'dusk', 'bloom', 'ink']) for (const theme of ['light', 'dark']) {
+      for (const look of ['', 'moss', 'clay', 'dusk', 'bloom', 'ink', 'glass']) for (const theme of ['light', 'dark']) {
         root.dataset.look = look; root.dataset.theme = theme;
         for (const [a, b] of [['text', 'page'], ['text', 'solid'], ['soft', 'page'], ['soft', 'solid'], ['accent', 'page'], ['accent', 'solid'], ['on-primary', 'primary'], ['danger-text', 'solid']]) {
           const r = ratio(`var(--feel-${a})`, `var(--feel-${b})`);
@@ -717,6 +722,107 @@ describe('feel ui', { concurrency: 4 }, () => {
       return out;
     });
     assert.deepEqual(weak, []);
+  });
+
+  ui('ธีมกระจก: ขอบหักเห กระจกไม่ซ้อนกระจก ตัวหนังสืออ่านออกบนภาพทุกจุด และเลิกใช้แล้วไม่เหลือร่องรอย', async (page, demo) => {
+    const back = () => page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage);
+    assert.equal(await back(), 'none');
+    await page.locator('#looks [value=glass]').check({ force: true });
+    await page.waitForFunction(() => document.querySelectorAll('filter[id^=feel-lens]').length > 5 && !document.documentElement.classList.contains('feel-turning'));
+    assert.match(await back(), /glass-light\.jpg/);
+    const nav = page.locator('#nav');
+    assert.match(await nav.evaluate(e => getComputedStyle(e).backdropFilter), /blur\(5px\) url\(.*#feel-lens-\d+.*\) saturate/);
+    assert.equal(await page.locator('[data-glass] [data-glass]').count(), 0);
+    await demo('c-segmented').locator('feel-segmented').scrollIntoViewIfNeeded();
+    const b = await demo('c-segmented').locator('feel-segmented').boundingBox();
+    await page.mouse.move(b.x + 20, b.y + 20);
+    await page.mouse.down();
+    await page.waitForFunction(() => Number(document.querySelector('#c-segmented feel-segmented').style.scale) > 1);
+    await page.mouse.up();
+    await page.waitForFunction(() => !document.querySelector('#c-segmented feel-segmented').style.scale);
+    const weak = await page.evaluate(async () => {
+      const lum = c => { const v = c.map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return v[0] * 0.2126 + v[1] * 0.7152 + v[2] * 0.0722; };
+      const ctx = Object.assign(document.createElement('canvas'), { width: 200, height: 130 }).getContext('2d', { willReadFrequently: true }), probe = document.body.appendChild(document.createElement('i')), out = [];
+      for (const theme of ['light', 'dark']) {
+        document.documentElement.dataset.theme = theme;
+        const img = new Image(); img.src = `site/img/glass-${theme}.jpg`; await img.decode();
+        ctx.drawImage(img, 0, 0, 200, 130);
+        const d = ctx.getImageData(0, 0, 200, 130).data, all = [];
+        for (let i = 0; i < d.length; i += 4) all.push(lum([d[i], d[i + 1], d[i + 2]]));
+        for (const k of ['text', 'soft', 'accent']) {
+          probe.style.color = `var(--feel-${k})`;
+          const l = lum(getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number)), worst = Math.min(...[Math.min(...all), Math.max(...all)].map(p => (Math.max(p, l) + 0.05) / (Math.min(p, l) + 0.05)));
+          if (worst < 4.5) out.push(`${theme} ${k} ${worst.toFixed(2)}`);
+        }
+      }
+      return out;
+    });
+    assert.deepEqual(weak, []);
+    await page.locator('#looks [value=clear]').check({ force: true });
+    await page.waitForFunction(() => !document.documentElement.dataset.look && !document.documentElement.classList.contains('feel-turning'));
+    assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('[data-glass], [data-look]').length, [...document.querySelectorAll('filter[id^=feel-lens]')].filter(f => !document.querySelector('.feel-lens__drop').style.cssText.includes(f.id)).length, document.querySelector('#nav').getAttribute('style')]), [0, 0, null]);
+  });
+
+  ui('ประเภทเว็บ: กรองชิ้นที่ใช้ ลิงก์จำได้ และทุกประเภทเปิดเป็นหน้าเต็มที่ทำงานได้ทั้งสองภาษา', async (page, demo, errors) => {
+    const names = () => page.$$eval('#wall article', a => a.map(e => e.id));
+    await page.locator('#sites [value=shop]').check({ force: true });
+    let now = await names();
+    assert.ok(now.includes('c-cart') && now.includes('c-rating') && !now.includes('c-toc'));
+    assert.match(page.url(), /build=shop/);
+    await page.reload();
+    await page.waitForSelector('article');
+    assert.deepEqual((await names()).sort(), now.sort());
+    const wrong = await page.evaluate(async () => { const { SITES } = await import('/site/sites.js'), { COMPONENTS } = await import('/site/components.js'); const ids = COMPONENTS.map(c => c.id), used = SITES.flatMap(s => [...s.page, ...s.also]); return { unknown: used.filter(id => !ids.includes(id)), twice: SITES.filter(s => new Set([...s.page, ...s.also]).size < s.page.length + s.also.length).map(s => s.id), lost: COMPONENTS.filter(c => c.kind === 'page' && !used.includes(c.id)).map(c => c.id) }; });
+    assert.deepEqual(wrong, { unknown: [], twice: [], lost: [] });
+    for (const lang of ['en', 'th']) {
+      await page.click(`#lang [value=${lang}]`);
+      for (const id of ['landing', 'shop', 'portfolio', 'dashboard', 'blog', 'booking']) {
+        await page.locator(`#sites [value=${id}]`).check({ force: true });
+        await page.click('#seepage');
+        const frame = page.frameLocator('#pageframe iframe'), want = await page.evaluate(async id => (await import('/site/sites.js')).SITES.find(s => s.id === id).page.length, id);
+        await frame.locator('main > div').last().waitFor();
+        assert.equal(await frame.locator('main > div').count(), want);
+        await page.waitForTimeout(350);
+        const r = await frame.locator('body').evaluate((b, lang) => ({ wide: b.scrollWidth <= innerWidth, thai: lang === 'th' || !/[\u0e01-\u0e3a]/.test(b.innerText), alive: [...b.querySelectorAll('*')].filter(e => e.localName.startsWith('feel-') && !customElements.get(e.localName)).length }), lang);
+        assert.deepEqual(r, { wide: true, thai: true, alive: 0 }, `${id} ${lang}`);
+        assert.deepEqual(errors, [], id);
+        await page.click('#pageclose');
+      }
+    }
+  });
+
+  ui('ชิ้นของร้านค้า บล็อก และเว็บจอง: ตะกร้ารวมราคา กรองสินค้า สารบัญตามที่อ่าน และวันที่ไม่ย้อน', async (page, demo) => {
+    const cart = demo('c-cart').locator('feel-cart'), total = () => cart.evaluate(c => c.total);
+    assert.equal(await total(), 1230);
+    await cart.getByRole('button', { name: 'Increase' }).first().click();
+    assert.equal(await total(), 1620);
+    assert.match(await cart.locator('.feel-cart__note').innerText(), /free delivery/);
+    await cart.locator('li').nth(1).getByRole('button', { name: 'Decrease' }).click();
+    await page.waitForFunction(() => document.querySelectorAll('#c-cart li').length === 1);
+    for (let i = 0; i < 3; i++) await cart.getByRole('button', { name: 'Decrease' }).click();
+    await cart.locator('.feel-cart__empty').waitFor();
+    assert.equal(await cart.locator('> .feel-btn').isDisabled(), true);
+    await demo('c-products').getByRole('radio', { name: 'Light' }).check();
+    assert.deepEqual(await demo('c-products').locator('li:visible b').allInnerTexts(), ['Reading lamp']);
+    const toc = demo('c-toc');
+    await toc.locator('[data-scroll]').evaluate(e => e.scrollTo(0, 9999));
+    await text(toc.locator('nav [aria-current]'), 'The way back');
+    await toc.getByRole('button', { name: 'Start early' }).click();
+    await text(toc.locator('nav [aria-current]'), 'Start early');
+    const box = demo('c-booking');
+    await box.locator('[name=from]').fill('2027-03-01');
+    assert.equal(await box.locator('[name=to]').inputValue(), '2027-03-02');
+    assert.equal(await box.locator('.feel-sr').textContent(), '฿1,800');
+    const chart = demo('c-chart').locator('.feel-chart__plot');
+    await chart.focus();
+    await page.keyboard.press('End');
+    assert.match(await demo('c-chart').locator('.feel-chart__head').innerText(), /Sun\s*฿8,700/);
+    const nav = demo('c-navbar').locator('feel-navbar');
+    await page.setViewportSize({ width: 390, height: 800 });
+    await nav.getByRole('button', { name: 'Menu' }).click();
+    await nav.getByRole('link', { name: 'Stories' }).click();
+    assert.equal(await nav.getAttribute('open'), null);
+    assert.equal(await nav.locator('[aria-current]').innerText(), 'Stories');
   });
 
   ui('ลดการเคลื่อนไหว: ไม่มีการเลื่อน และ component ยังทำงาน', async (page, demo) => {

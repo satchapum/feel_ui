@@ -1,5 +1,5 @@
 import * as feel from '../src/index.js';
-import { COMPONENTS, KINDS, sourceOf } from './components.js';
+import { COMPONENTS, KINDS, pageOf, sourceOf } from './components.js';
 import { DEMOS as SHARED } from './demos.js';
 import { MORE_DEMOS } from './demos-more.js';
 import { PLATFORM_DEMOS } from './demos-platform.js';
@@ -7,6 +7,7 @@ import { getLang, setLang, t, translate, word } from './i18n.js';
 import { madeFor, nativeOf } from './platforms.js';
 import { applyHtml, controlsOf, cssOf, drawPanel, optionsOf, shuffle } from './tune.js';
 import { GROUPS, platformOf, PRINCIPLES } from './principles.js';
+import { SITES } from './sites.js';
 
 const $ = (q, e = document) => e.querySelector(q), root = document.documentElement;
 const pick = pair => getLang() === 'th' ? pair[1] : pair[0];
@@ -59,6 +60,7 @@ const togglePanel = (c, card, button) => {
 const drawWall = () => {
   cards = COMPONENTS.map(c => {
     const card = el('article', '', { id: c.id });
+    card.toggleAttribute('data-wide', c.kind === 'page');
     card.innerHTML = `<div class="demo"></div><div class="cap"><div><b>${c.name}</b><small class="for">${sideName(madeFor(c.id))}</small></div><button class="adjust" aria-expanded="false" aria-label="${t('Adjust', 'ปรับแต่ง')}: ${c.name}">${t('Adjust', 'ปรับแต่ง')}</button><button class="getcode" aria-haspopup="dialog" aria-label="${t('Code', 'โค้ด')}: ${c.name}">${t('Code', 'โค้ด')}</button></div><div class="tune" hidden></div>`;
     drawDemo(c, card.firstChild);
     mark(c, card);
@@ -68,14 +70,25 @@ const drawWall = () => {
   });
   arrange(true);
 };
-let columns = 0;
+let columns = '';
+/** ส่วนของหน้าเว็บต้องการที่กว้าง จึงแยกไปวางไม่เกินสองคอลัมน์ ชิ้นเล็กวางได้ถึงสาม */
 const arrange = force => {
-  const n = Math.max(1, Math.min(3, Math.floor((wall.clientWidth + 20) / 340)));
-  if (n === columns && !force) return;
-  columns = n;
-  const shown = cards.filter(c => !c.hidden), cols = Array.from({ length: n }, () => el('div', ''));
-  wall.replaceChildren(...cols);
-  for (const c of shown) cols.reduce((a, b) => b.offsetHeight < a.offsetHeight ? b : a).append(c);
+  const fit = (min, max) => Math.max(1, Math.min(max, Math.floor((wall.clientWidth + 20) / min))), small = fit(340, 3), wide = fit(500, 2);
+  if (`${small} ${wide}` === columns && !force) return;
+  columns = `${small} ${wide}`;
+  const site = SITES.find(s => s.id === build), order = site ? [...site.page, ...site.also] : null;
+  const shown = cards.filter(c => !c.hidden).sort((a, b) => order ? order.indexOf(a.id) - order.indexOf(b.id) : 0);
+  const parts = shown.filter(c => !c.hasAttribute('data-wide')), pages = shown.filter(c => c.hasAttribute('data-wide'));
+  const block = (list, n, name) => {
+    if (!list.length) return [];
+    const cols = Array.from({ length: n }, () => el('div', '')), box = el('div', '', { class: 'cols' });
+    box.append(...cols);
+    return [[...(parts.length && pages.length ? [el('h2', name, { class: 'part' })] : []), box], () => { for (const c of list) cols.reduce((a, b) => b.offsetHeight < a.offsetHeight ? b : a).append(c); }];
+  };
+  const blocks = [block(parts, small, t('Small parts', 'ชิ้นเล็ก')), block(pages, wide, t('Page sections', 'ส่วนของหน้าเว็บ'))];
+  if (site) blocks.reverse();
+  wall.replaceChildren(...blocks.flatMap(b => b[0] ?? []));
+  for (const b of blocks) b[1]?.();
 };
 new ResizeObserver(() => arrange()).observe(wall);
 
@@ -195,7 +208,10 @@ const drawIndex = () => $('#index').replaceChildren(...GROUPS.flatMap(([g, name]
 // ---------- ค้นหาและหมวด ----------
 let kind = new URLSearchParams(location.search).get('type');
 if (!KINDS.some(k => k[0] === kind)) kind = 'all';
-const here = c => side === 'all' || ['both', side].includes(madeFor(c.id));
+let build = new URLSearchParams(location.search).get('build');
+if (!SITES.some(s => s.id === build)) build = 'all';
+const forSite = c => { const s = SITES.find(v => v.id === build); return !s || s.page.includes(c.id) || s.also.includes(c.id); };
+const here = c => forSite(c) && (side === 'all' || ['both', side].includes(madeFor(c.id)));
 const drawKinds = () => $('#kinds').replaceChildren(...[['all', ['All', 'ทั้งหมด']], ...KINDS].map(([id, name]) => {
   const chip = el('label', '', { class: 'feel-chip' }), radio = el('input', '', { type: 'radio', name: 'kind', value: id });
   radio.checked = id === kind;
@@ -208,6 +224,50 @@ $('#kinds').onchange = e => {
   e.target.parentNode.scrollIntoView({ block: 'nearest', inline: 'center', behavior: feel.reducedMotion() ? 'instant' : 'smooth' });
   filter();
   for (const c of cards) if (!c.hidden) c.animate({ opacity: [0, 1] }, 220);
+};
+// ---------- ประเภทเว็บที่จะทำ ----------
+const drawBuild = () => {
+  const site = SITES.find(s => s.id === build), box = $('#build');
+  box.hidden = !site;
+  if (!site) return;
+  $('#buildtext').textContent = t(`${site.page.length} parts in order make a whole page. ${site.also.length} more often come in handy.`, `${site.page.length} ชิ้นต่อกันตามลำดับเป็นหนึ่งหน้า และอีก ${site.also.length} ชิ้นที่มักได้ใช้`);
+  $('#seepage').textContent = t('See the whole page', 'ดูทั้งหน้า');
+};
+const drawSites = () => $('#sites').replaceChildren(el('b', t('Building a', 'กำลังทำ')), ...[{ id: 'all', name: ['Anything', 'อะไรก็ได้'] }, ...SITES].map(({ id, name }) => {
+  const chip = el('label', '', { class: 'feel-chip' }), radio = el('input', '', { type: 'radio', name: 'site', value: id });
+  radio.checked = id === build;
+  chip.append(radio, pick(name));
+  return chip;
+}));
+$('#sites').onchange = e => {
+  build = e.target.value;
+  remember('build', build);
+  kind = 'all'; remember('type', kind); // หมวดที่เลือกไว้อาจไม่มีในเว็บประเภทนี้
+  drawKinds(); drawBuild(); filter();
+  for (const c of cards) if (!c.hidden) c.animate({ opacity: [0, 1] }, 220);
+};
+const preview = $('#page');
+const pageCode = live => {
+  const site = SITES.find(s => s.id === build), home = new URL('.', location.href.split(/[?#]/)[0]).href;
+  // ตัวอย่างในหน้านี้ใช้ไฟล์ที่มีเลขเวอร์ชันชุดเดียวกับเว็บ ส่วนโค้ดที่คัดลอกใช้ที่อยู่ธรรมดา
+  const map = live && JSON.parse($('script[type=importmap]').textContent.trim());
+  const full = map && { imports: Object.fromEntries(Object.entries(map.imports).map(([k, v]) => [new URL(k, home).href, new URL(v, home).href])), main: new URL(map.imports['./src/index.js'], home).href };
+  return pageOf(site.page.map(id => COMPONENTS.find(c => c.id === id)), { title: pick(site.name), lang: getLang(), look: getLook(), theme: getComputedStyle(root).colorScheme === 'dark' ? 'dark' : 'light', home, tuned, ...(full && { map: full }) });
+};
+$('#seepage').onclick = () => {
+  const frame = el('iframe', '', { title: t('Page preview', 'ตัวอย่างหน้าเว็บ') });
+  // ลิงก์ในตัวอย่างไม่มีปลายทางจริง
+  frame.srcdoc = pageCode(true).replace('</body>', '<script>addEventListener("click", e => { if (e.target.closest("a")) e.preventDefault(); })</script></body>');
+  $('#pageframe').replaceChildren(frame);
+  $('#pagename').textContent = pick(SITES.find(s => s.id === build).name);
+  $('#pagecopy').textContent = t('Copy page', 'คัดลอกทั้งหน้า');
+  preview.showModal();
+};
+$('#pageclose').onclick = () => preview.close();
+preview.addEventListener('close', () => $('#pageframe').replaceChildren());
+$('#pagewidth').addEventListener('feel-change', e => preview.toggleAttribute('data-phone', e.detail.value === 'phone'));
+$('#pagecopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(pageCode(false)); $('#pagecopy').textContent = t('Copied', 'คัดลอกแล้ว'); feel.pulse($('#pagecopy')); } catch { $('#pagecopy').textContent = t('Copying is blocked here', 'หน้านี้คัดลอกไม่ได้'); }
 };
 const plain = s => s.toLowerCase().replace(/[’']/g, '');
 const filter = () => {
@@ -227,20 +287,25 @@ const drawPalette = () => {
   const groups = Object.fromEntries([...KINDS, ...GROUPS]);
   palette.items = [
     ...COMPONENTS.map(c => ({ value: c.id, label: c.name, group: t('Components', 'ชิ้นส่วน'), hint: pick(groups[c.kind]), words: `${c.tag} ${c.desc.join(' ')}` })),
+    ...SITES.map(s => ({ value: `build:${s.id}`, label: pick(s.name), group: t('Websites', 'ประเภทเว็บ'), words: s.name.join(' ') })),
     ...LOOKS.map(([id, en, th]) => ({ value: `look:${id}`, label: t(`${en} theme`, `ธีม${th}`), group: t('Themes', 'ธีม'), words: `theme ธีม ${en} ${th}` })),
     ...PRINCIPLES.map(p => ({ value: p[0], label: p[2], group: t('Principles', 'หลักการ'), hint: pick(groups[p[1]]), words: `${p[3].join(' ')} ${p[4].join(' ')}` })),
   ];
 };
 $('#find').onclick = () => palette.show();
-palette.addEventListener('feel-select', e => { if (e.detail.value.startsWith('look:')) setLook(e.detail.value.slice(5)); else if (location.hash === `#${e.detail.value}`) route(); else location.hash = e.detail.value; });
+palette.addEventListener('feel-select', e => { if (e.detail.value.startsWith('build:')) { $(`#sites [value=${e.detail.value.slice(6)}]`).click(); $('#sites').scrollIntoView({ block: 'center' }); } else if (e.detail.value.startsWith('look:')) setLook(e.detail.value.slice(5)); else if (location.hash === `#${e.detail.value}`) route(); else location.hash = e.detail.value; });
 
 // ---------- ธีมของทั้งเว็บ ----------
-const LOOKS = [['clear', 'Clear', 'ใส', '#126ad8'], ['moss', 'Moss', 'มอส', '#2f6b45'], ['clay', 'Clay', 'ดินเผา', '#ad4526'], ['dusk', 'Dusk', 'พลบค่ำ', '#5b4bc4'], ['bloom', 'Bloom', 'ดอกไม้', '#be2e60'], ['ink', 'Ink', 'หมึก', 'light-dark(#111, #f5f5f5)']];
+const LOOKS = [['clear', 'Clear', 'ใส', '#126ad8'], ['glass', 'Liquid Glass', 'กระจกเหลว', 'linear-gradient(135deg, #7cc4ff, #ff9fc0 55%, #ffc182)'], ['moss', 'Moss', 'มอส', '#2f6b45'], ['clay', 'Clay', 'ดินเผา', '#ad4526'], ['dusk', 'Dusk', 'พลบค่ำ', '#5b4bc4'], ['bloom', 'Bloom', 'ดอกไม้', '#be2e60'], ['ink', 'Ink', 'หมึก', 'light-dark(#111, #f5f5f5)']];
 const getLook = () => root.dataset.look ?? 'clear';
+// ธีมกระจกต้องใช้สคริปต์ช่วยหักเหแสง เปิดเฉพาะตอนใช้ธีมนี้
+let solid;
+const melt = () => { solid?.(); solid = getLook() === 'glass' ? feel.liquidGlass() : null; };
 const setLook = (id, from) => {
   if (id === getLook()) return;
   feel.switchTheme(() => {
     if (id === 'clear') delete root.dataset.look; else root.dataset.look = id;
+    melt();
     const input = $(`#looks [value=${id}]`);
     input.checked = true;
     remember('look', id === 'clear' ? 'all' : id);
@@ -264,7 +329,8 @@ const draw = () => {
   $('#h1').textContent = t('Small parts, made with care', 'ชิ้นส่วนเล็ก ๆ ที่ใส่ใจ');
   $('#lead').textContent = t(`${n[0]} components and the ${n[1]} principles behind them. Everything here works, so try it, then take the code.`, `${n[0]} component และ ${n[1]} หลักการเบื้องหลัง ทุกชิ้นลองกดได้จริง แล้วหยิบโค้ดไปใช้ได้เลย`);
   $('#skip').textContent = t('Skip to content', 'ข้ามไปที่เนื้อหา');
-  label('#find', t('Search everything', 'ค้นหาทั้งเว็บ')); $('#find').title = 'Ctrl K, ⌘ K'; label('#kinds', t('Kind', 'หมวด')); label('#looks', t('Theme', 'ธีม')); label('.tools .feel-search__clear', t('Clear', 'ล้าง')); label('body > feel-top button', t('Back to top', 'กลับขึ้นบน'));
+  label('#find', t('Search everything', 'ค้นหาทั้งเว็บ')); $('#find').title = 'Ctrl K, ⌘ K'; label('#kinds', t('Kind', 'หมวด')); label('#looks', t('Theme', 'ธีม')); label('#sites', t('What you are building', 'เว็บที่กำลังทำ')); label('#pageclose', t('Close', 'ปิด')); label('#pagewidth', t('Width', 'ความกว้าง'));
+  { const [wide, phone] = $('#pagewidth').querySelectorAll('button'); wide.textContent = t('Desktop', 'จอใหญ่'); phone.textContent = t('Phone', 'มือถือ'); } label('.tools .feel-search__clear', t('Clear', 'ล้าง')); label('body > feel-top button', t('Back to top', 'กลับขึ้นบน'));
   palette.setAttribute('placeholder', t('Search components and principles', 'ค้นหา component และหลักการ'));
   $('#q').placeholder = t('Search', 'ค้นหา'); label('#q', t('Search components and principles', 'ค้นหา component และหลักการ'));
   const [a, b] = $('#nav').children; a.textContent = t('Components', 'ชิ้นส่วน'); b.textContent = t('Principles', 'หลักการ');
@@ -279,7 +345,7 @@ const draw = () => {
   $('#scopy').textContent = t('Copy code', 'คัดลอกโค้ด');
   $('#foot').textContent = t('Names, prices and data in the demos are made up.', 'ชื่อ ราคา และข้อมูลในเดโมเป็นตัวอย่างสมมติ');
   $('#lang').value = getLang();
-  drawLooks(); drawIndex(); drawKinds(); drawPalette(); drawWall(); filter();
+  drawLooks(); drawSites(); drawBuild(); drawIndex(); drawKinds(); drawPalette(); drawWall(); filter();
 };
 $('#lang').addEventListener('feel-change', e => { setLang(e.detail.value); draw(); show(now, false); });
 
@@ -295,3 +361,4 @@ new IntersectionObserver(([e]) => { $('body > feel-top').hidden = e.isIntersecti
 draw();
 show(now, false);
 route();
+melt();

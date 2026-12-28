@@ -93,6 +93,13 @@ export function stagger(target, { gap = 50, duration = 350, distance = 16 } = {}
     { duration, delay: still ? 0 : i * gap, easing: ease.out, fill: 'backwards' }));
 }
 
+/** เรียก fn ครั้งเดียวเมื่อเลื่อนมาเห็น element ใช้คู่กับ stagger หรือ reveal */
+export function whenSeen(el, fn, { threshold = 0.3 } = {}) {
+  const watch = new IntersectionObserver(seen => { if (seen.some(s => s.isIntersecting)) { watch.disconnect(); fn(el); } }, { threshold });
+  watch.observe(el);
+  return () => watch.disconnect();
+}
+
 /** ส่งสำเนาของ element ลอยเป็นเส้นโค้งไปหาเป้าหมาย คืน promise ที่จบเมื่อถึง */
 export async function flyTo(el, target, { duration = 700, lift = 120 } = {}) {
   if (reducedMotion()) { await fade(target).finished; return; }
