@@ -1,14 +1,12 @@
-/* ทั้งเว็บใช้พื้นหลังเดียว วัสดุเดียว (กระจกใส) และสีเน้นสีเดียว สลับโทนที่ data-tone */
+/* ทั้งเว็บใช้พื้นเรียบสีเดียว พื้นผิวแบบเดียว และสีเน้นสีเดียว สลับโทนที่ data-tone */
 :root {
-  color-scheme: light; --canvas: url(img/canvas-light.jpg);
-  --bg: light-dark(#efeeea, #191918); --ink: var(--feel-text); --soft: var(--feel-soft); --line: var(--feel-line);
+  color-scheme: light;
+  --bg: light-dark(#f5f5f3, #161616); --ink: var(--feel-text); --soft: var(--feel-soft); --line: var(--feel-line);
 }
-:root[data-tone=dark] { color-scheme: dark; --canvas: url(img/canvas-dark.jpg) }
+:root[data-tone=dark] { color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 [hidden] { display: none !important }
 html { scroll-behavior: smooth; background: var(--bg) }
-/* ภาพทรายอยู่กับที่ ไม่ใช้ background-attachment เพราะ iOS ไม่รองรับ */
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--canvas) 60% 50% / cover }
 body { margin: 0; color: var(--ink); font: 16px/1.55 Geist, Anuphan, "Helvetica Neue", "Noto Sans Thai", Thonburi, sans-serif; overflow-x: clip }
 :lang(th) { line-height: 1.7 }
 h1, h2, h3, p { margin: 0; font-weight: inherit }
@@ -69,19 +67,16 @@ article { scroll-margin: 90px }
 .target { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 26px; background: var(--feel-surface); box-shadow: var(--feel-shadow); font-weight: 550 }
 .tries { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }.tries .feel-btn { padding-inline: 15px }
 
-/* หลักการ: แผ่นกระจกใสแผ่นเดียว ฝ้าขึ้นที่ด้านซ้ายและล่างให้ตัวหนังสืออ่านง่าย */
-.glass { scroll-margin-top: 80px; --frost: light-dark(rgb(255 255 255 / .8), rgb(20 20 20 / .82)); position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr); height: min(700px, 100svh - 100px); min-height: 600px; border-radius: 34px; overflow: hidden;
-  background: linear-gradient(90deg, var(--frost) 0, var(--frost) 220px, transparent 360px), linear-gradient(0deg, var(--frost) 0, var(--frost) 170px, transparent 330px), light-dark(rgb(255 255 255 / .16), rgb(255 255 255 / .03));
-  box-shadow: 0 0 0 .5px rgb(0 0 0 / .08), 0 30px 70px rgb(0 0 0 / .13) }
-.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(135deg, light-dark(#fff, rgb(255 255 255 / .45)), light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .1)) 40%, light-dark(#fff, rgb(255 255 255 / .35))); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
-.index { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 24px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent }
+/* หลักการ: กรอบเส้นบางบนพื้นเดียวกับทั้งเว็บ */
+.panel { scroll-margin-top: 80px; position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr); height: min(700px, 100svh - 100px); min-height: 600px; border-radius: 34px; overflow: hidden; border: 1px solid var(--line) }
+.index { position: relative; flex: 1; margin-top: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 24px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent }
 #index p { padding: 18px 14px 6px; font-size: 14px; color: var(--soft) }
 #index a { display: flex; align-items: center; min-height: 38px; padding: 4px 14px; border-radius: 14px; text-decoration: none; font-size: 15px; line-height: 1.35 }
 #index a:not([aria-current]):hover { background: color-mix(in srgb, currentColor 6%, transparent) }
 #index [aria-current] { background: color-mix(in srgb, var(--feel-accent) 13%, transparent); color: var(--feel-accent); font-weight: 550 }
 .view { display: flex; flex-direction: column; min-height: 0; padding: 24px 32px 24px 60px }
 .stage { flex: 1; display: grid; place-items: center; align-content: center; position: relative; width: 100%; max-width: 460px; max-height: 300px; margin: auto; line-height: 1.45 }
-.code { flex: 1; margin: 12px 0 20px; padding: 18px; overflow: auto; border-radius: 20px; background: var(--frost); box-shadow: var(--feel-shadow) }
+.code { flex: 1; margin: 12px 0 20px; padding: 18px; overflow: auto; border-radius: 20px; background: var(--feel-surface); box-shadow: var(--feel-shadow) }
 .say { display: grid; gap: 4px; max-width: 68ch; min-height: 136px; align-content: end }
 .say h3 { font-size: 30px; line-height: 1.2; letter-spacing: -.02em; font-weight: 550 }
 #puse a { display: inline-block; padding: 4px 8px 4px 0 }
@@ -97,7 +92,7 @@ article { scroll-margin: 90px }
 .pn { background: var(--feel-surface); color: var(--ink); border-radius: 20px; padding: 14px; box-shadow: var(--feel-shadow); -webkit-backdrop-filter: var(--feel-blur); backdrop-filter: var(--feel-blur); font: inherit }
 .pn .feel-btn--quiet { background: color-mix(in srgb, var(--ink) 8%, transparent) }
 .f { height: 44px; width: 100%; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: inherit; font: inherit }
-.note { position: absolute; bottom: -10px; left: 50%; translate: -50%; width: max-content; max-width: 100%; padding: 4px 14px; border-radius: 99px; text-align: center; font-size: 14px; background: var(--frost) }
+.note { position: absolute; bottom: -10px; left: 50%; translate: -50%; width: max-content; max-width: 100%; padding: 4px 14px; border-radius: 99px; text-align: center; font-size: 14px; background: var(--feel-surface) }
 .note:empty { display: none }
 .sk { display: inline-block; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 14%, transparent) }
 .col { display: flex; flex-direction: column; gap: 10px }.rw { display: flex; gap: 10px; align-items: center }
@@ -133,7 +128,7 @@ dl { margin: 20px 0 }dt { margin-top: 12px }dd { margin: 2px 0 0; color: var(--s
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
 @media (max-width: 860px) {
-  .glass { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; border-radius: 28px; background: linear-gradient(180deg, transparent 0, transparent 250px, var(--frost) 400px), light-dark(rgb(255 255 255 / .16), rgb(255 255 255 / .03)) }
+  .panel { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; border-radius: 28px }
   .view { order: -1; padding: 24px 16px 16px }
   .stage { flex: none; height: 280px; margin-bottom: 40px }.code { flex: none; height: 296px; margin: 0 0 24px }
   .controls { grid-template-columns: 1fr auto; row-gap: 16px }.player { grid-column: 1 / -1; grid-row: 1; justify-self: center }#showcode { grid-column: 2 }

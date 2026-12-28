@@ -180,7 +180,7 @@ const route = () => {
   const id = location.hash.slice(1), c = COMPONENTS.find(v => v.id === id);
   if (c) return openSheet(c);
   if (sheet.open) sheet.close();
-  if (byId[id]) { if (!fits([id, byId[id].group])) setSide('all'); $('.glass').scrollIntoView({ behavior: 'instant' }); show(id); }
+  if (byId[id]) { if (!fits([id, byId[id].group])) setSide('all'); $('.panel').scrollIntoView({ behavior: 'instant' }); show(id); }
 };
 addEventListener('hashchange', route);
 draw();
