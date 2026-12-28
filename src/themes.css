@@ -1,0 +1,64 @@
+/* ธีมสำเร็จรูป ใช้คู่กับ feel.css: <html data-look="moss"> ทุกธีมมีทั้งสว่างและมืด
+   จะทำธีมเองก็ใช้ตัวแปรชุดเดียวกันนี้ */
+:root[data-look=moss] {
+  --feel-page: light-dark(#f2f4ee, #141812);
+  --feel-surface: light-dark(#fff, #222820);
+  --feel-solid: light-dark(#fff, #222820);
+  --feel-text: light-dark(#1b211a, #eef2ea);
+  --feel-soft: light-dark(#535d50, #aab5a5);
+  --feel-line: light-dark(#dbe0d5, #3a4337);
+  --feel-primary: #2f6b45;
+  --feel-accent: light-dark(#2f6b45, #8ad4a4);
+  --feel-radius: 14px;
+  --feel-pill: 14px;
+}
+:root[data-look=clay] {
+  --feel-page: light-dark(#f8f2ea, #1a1512);
+  --feel-surface: light-dark(#fffdf9, #2a221d);
+  --feel-solid: light-dark(#fffdf9, #2a221d);
+  --feel-text: light-dark(#2a1f19, #f6eee7);
+  --feel-soft: light-dark(#6a5a4f, #c0afa3);
+  --feel-line: light-dark(#e6dacd, #473a32);
+  --feel-primary: #ad4526;
+  --feel-accent: light-dark(#ad4526, #f2a486);
+  --feel-radius: 10px;
+  --feel-pill: 10px;
+  --feel-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif Thai", Anuphan, serif;
+}
+:root[data-look=dusk] {
+  --feel-page: light-dark(#f3f2fa, #13121d);
+  --feel-surface: light-dark(#fff, #232134);
+  --feel-solid: light-dark(#fff, #232134);
+  --feel-text: light-dark(#1e1b2e, #f0eefb);
+  --feel-soft: light-dark(#5b5673, #b3aecb);
+  --feel-line: light-dark(#dedaee, #3f3b57);
+  --feel-primary: #5b4bc4;
+  --feel-accent: light-dark(#5b4bc4, #b4a9ff);
+  --feel-radius: 20px;
+  --feel-shadow: 0 0 0 .5px rgb(60 45 150 / .1), 0 2px 4px rgb(60 45 150 / .06), 0 10px 28px rgb(60 45 150 / .12);
+}
+:root[data-look=bloom] {
+  --feel-page: light-dark(#fdf3f5, #1b1316);
+  --feel-surface: light-dark(#fff, #2d2025);
+  --feel-solid: light-dark(#fff, #2d2025);
+  --feel-text: light-dark(#2b1a20, #fbeef2);
+  --feel-soft: light-dark(#6d545c, #c9b0b8);
+  --feel-line: light-dark(#f0dbe1, #4c383f);
+  --feel-primary: #be2e60;
+  --feel-accent: light-dark(#be2e60, #ff9fbd);
+  --feel-radius: 26px;
+}
+:root[data-look=ink] {
+  --feel-page: light-dark(#fff, #0d0d0d);
+  --feel-surface: light-dark(#fff, #151515);
+  --feel-solid: light-dark(#fff, #151515);
+  --feel-text: light-dark(#111, #f5f5f5);
+  --feel-soft: light-dark(#555, #b0b0b0);
+  --feel-line: light-dark(#c9c9c9, #444);
+  --feel-primary: light-dark(#111, #f5f5f5);
+  --feel-on-primary: light-dark(#fff, #111);
+  --feel-accent: light-dark(#111, #f5f5f5);
+  --feel-radius: 0px;
+  --feel-pill: 0px;
+  --feel-shadow: 0 0 0 1px light-dark(#111, #6a6a6a);
+}

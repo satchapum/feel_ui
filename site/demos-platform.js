@@ -69,7 +69,7 @@ export const PLATFORM_DEMOS = {
     return () => { if (!busy) load(); };
   },
   safe(s, on) {
-    s.innerHTML = `<div class="phone" style="background:#1670e3;color:#fff"><i style="position:absolute;left:50%;top:8px;width:52px;height:16px;margin-left:-26px;border-radius:9px;background:#050505;z-index:2"></i><i style="position:absolute;left:50%;bottom:6px;width:62px;height:4px;margin-left:-31px;border-radius:9px;background:#fff;z-index:2"></i>
+    s.innerHTML = `<div class="phone" style="background:#126ad8;color:#fff"><i style="position:absolute;left:50%;top:8px;width:52px;height:16px;margin-left:-26px;border-radius:9px;background:#050505;z-index:2"></i><i style="position:absolute;left:50%;bottom:6px;width:62px;height:4px;margin-left:-31px;border-radius:9px;background:#fff;z-index:2"></i>
       <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:${on ? '36px 14px 22px' : '4px 4px 0'}"><b style="font-size:17px">${t('Where to next?', 'ไปไหนต่อดี')}</b><span style="display:flex;justify-content:space-between"><span>${t('Home', 'หน้าแรก')}</span><span>${t('Trips', 'ทริป')}</span><span>${t('You', 'ฉัน')}</span></span></div></div>${note(on ? t('Colour to the edge, content inside', 'สีเต็มขอบ เนื้อหาอยู่ข้างใน') : t('Text under the camera and home bar', 'ตัวหนังสือชนกล้องและแถบโฮม'))}`;
   },
   keypad(s, on) {

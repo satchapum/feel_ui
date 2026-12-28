@@ -4,40 +4,42 @@
 <meta name="claude:search" content="A minimal gallery of small live UI components on a plain off-white page: slider, calendar, menu, table, upload, toast and more, each with code to copy. Below them, a player shows 66 UX and animation principles for mobile and web, with a filter for each, with a switch to compare using each one against ignoring it. English with a Thai option, light with a dark option. Similar to a component showcase or Laws of UX.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="UI components you can try and copy, and the UX and animation principles behind them. No framework needed.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%231670e3'/%3E%3Ccircle cx='16' cy='12' r='5' fill='%23fff'/%3E%3Cpath d='M8 24h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<script>try { const v = localStorage.getItem('feel-theme') ?? localStorage.getItem('feel-tone'); if (v) document.documentElement.dataset.theme = v } catch {}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23126ad8'/%3E%3Ccircle cx='16' cy='12' r='5' fill='%23fff'/%3E%3Cpath d='M8 24h16' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>try { const v = localStorage.getItem('feel-theme') ?? localStorage.getItem('feel-tone'); if (v) document.documentElement.dataset.theme = v; const l = new URLSearchParams(location.search).get('look') ?? localStorage.getItem('feel-look'); if (/^(moss|clay|dusk|bloom|ink)$/.test(l)) document.documentElement.dataset.look = l } catch {}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Geist:wght@400;500;550;600&display=swap">
-<link rel="stylesheet" href="src/feel.css?v=396d1273ae">
-<link rel="stylesheet" href="site/style.css?v=fff8b8467b">
+<link rel="stylesheet" href="src/feel.css?v=d424b73f7f">
+<link rel="stylesheet" href="src/themes.css?v=759f6b441e">
+<link rel="stylesheet" href="site/style.css?v=b0ab3df6de">
 <script type="importmap">{
  "imports": {
-  "./site/app.js": "./site/app.js?v=56edda4d3c",
+  "./site/app.js": "./site/app.js?v=d71765451c",
   "./site/components-more.js": "./site/components-more.js?v=c274a74150",
-  "./site/components.js": "./site/components.js?v=6de8a71373",
+  "./site/components.js": "./site/components.js?v=c17166b61d",
   "./site/demos-more.js": "./site/demos-more.js?v=fe911f429a",
-  "./site/demos-platform.js": "./site/demos-platform.js?v=2ce496dd1c",
-  "./site/demos.js": "./site/demos.js?v=02c1a69520",
+  "./site/demos-platform.js": "./site/demos-platform.js?v=c9524f5428",
+  "./site/demos.js": "./site/demos.js?v=b33c6e0c93",
   "./site/i18n.js": "./site/i18n.js?v=4d74563943",
   "./site/icons.js": "./site/icons.js?v=1986aa714e",
   "./site/platforms.js": "./site/platforms.js?v=9c58b79bdb",
   "./site/principles.js": "./site/principles.js?v=9d894cd38d",
   "./site/th.js": "./site/th.js?v=aedd525be3",
+  "./site/tune.js": "./site/tune.js?v=d612a68f06",
   "./src/base.js": "./src/base.js?v=3b23a4dc5b",
-  "./src/elements/calendar.js": "./src/elements/calendar.js?v=871d480897",
-  "./src/elements/controls.js": "./src/elements/controls.js?v=365246e37b",
-  "./src/elements/display.js": "./src/elements/display.js?v=f2a1e0de7c",
-  "./src/elements/forms.js": "./src/elements/forms.js?v=ab5d7a1273",
+  "./src/elements/calendar.js": "./src/elements/calendar.js?v=1ab25df1ff",
+  "./src/elements/controls.js": "./src/elements/controls.js?v=bf2d65c3b1",
+  "./src/elements/display.js": "./src/elements/display.js?v=27abe67b2b",
+  "./src/elements/forms.js": "./src/elements/forms.js?v=615c90bfe6",
   "./src/elements/hold.js": "./src/elements/hold.js?v=abae0f25ce",
-  "./src/elements/media.js": "./src/elements/media.js?v=05d370f967",
+  "./src/elements/media.js": "./src/elements/media.js?v=ee5cdab0a8",
   "./src/elements/menu.js": "./src/elements/menu.js?v=392d51898c",
-  "./src/elements/navigate.js": "./src/elements/navigate.js?v=88b22d1d13",
-  "./src/elements/small.js": "./src/elements/small.js?v=ec75f9c070",
-  "./src/elements/submit.js": "./src/elements/submit.js?v=4d08aab1b4",
-  "./src/elements/theme.js": "./src/elements/theme.js?v=49162c7b62",
-  "./src/elements/touch.js": "./src/elements/touch.js?v=f8cd43579c",
+  "./src/elements/navigate.js": "./src/elements/navigate.js?v=1cd412c0e9",
+  "./src/elements/small.js": "./src/elements/small.js?v=24e609423c",
+  "./src/elements/submit.js": "./src/elements/submit.js?v=bc80a47a9a",
+  "./src/elements/theme.js": "./src/elements/theme.js?v=108a40154a",
+  "./src/elements/touch.js": "./src/elements/touch.js?v=7ddcba5bfc",
   "./src/index.js": "./src/index.js?v=4a6cbeafa8",
-  "./src/motion.js": "./src/motion.js?v=a3dffb6d1d",
-  "./src/toast.js": "./src/toast.js?v=de504e8a56"
+  "./src/motion.js": "./src/motion.js?v=d2a13f1bed",
+  "./src/toast.js": "./src/toast.js?v=12a85cdfb6"
  }
 }</script>
 </head><body>
@@ -52,6 +54,7 @@
   <section id="components">
     <h1 id="h1"></h1>
     <p class="lead" id="lead"></p>
+    <div class="kinds" id="looks" role="radiogroup"></div>
     <div class="tools"><feel-search hotkey="/"><input id="q" class="feel-input" type="search" autocomplete="off"></feel-search>
     <feel-segmented id="for" value="all"><button value="all"></button><button value="web"></button><button value="app"></button></feel-segmented>
     <div class="kinds" id="kinds" role="radiogroup"></div></div>
@@ -97,6 +100,7 @@
   <p class="name"><code id="stag"></code><span class="feel-badge" id="sside"></span></p>
   <p id="sdesc"></p>
   <pre><code id="scode"></code></pre>
+  <p id="slook" class="soft" hidden></p>
   <button class="feel-btn" id="scopy"></button>
   <dl id="sapi"></dl>
   <div id="snative"></div>
@@ -105,5 +109,5 @@
 </dialog>
 <feel-palette id="palette" hotkey="k"></feel-palette>
 <feel-top></feel-top>
-<script type="module" src="site/app.js?v=56edda4d3c"></script>
+<script type="module" src="site/app.js?v=d71765451c"></script>
 </body></html>

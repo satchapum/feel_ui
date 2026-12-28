@@ -1,5 +1,5 @@
 import { Base, define, emit, ICON, make, say, svg } from '../base.js';
-import { draw, ease, reducedMotion, shake } from '../motion.js';
+import { draw, ease, play, reducedMotion, shake } from '../motion.js';
 
 const STATES = ['idle', 'loading', 'done', 'error'];
 
@@ -71,8 +71,8 @@ export class FeelSubmit extends Base {
       b.style.width = `${state === 'loading' ? b.offsetHeight : inner.offsetWidth + 40}px`;
     }
     if (!animate || reducedMotion()) return;
-    b.animate({ width: [`${from}px`, `${b.offsetWidth}px`] }, { duration: 350, easing: ease.inOut });
-    face.firstElementChild?.animate({ opacity: [0, 1] }, 250);
+    play(b, { width: [`${from}px`, `${b.offsetWidth}px`] }, { duration: 350, easing: ease.inOut });
+    if (face.firstElementChild) play(face.firstElementChild, { opacity: [0, 1] }, 250);
     if (state === 'done') draw(face.querySelector('svg'), { delay: 150 });
     if (state === 'error') shake(b, { distance: 6 });
   }

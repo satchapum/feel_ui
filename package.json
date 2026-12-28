@@ -7,10 +7,11 @@
   "exports": {
     ".": "./src/index.js",
     "./motion": "./src/motion.js",
-    "./feel.css": "./src/feel.css"
+    "./feel.css": "./src/feel.css",
+    "./themes.css": "./src/themes.css"
   },
   "files": ["src"],
-  "sideEffects": ["./src/index.js", "./src/elements/*.js", "./src/feel.css"],
+  "sideEffects": ["./src/index.js", "./src/elements/*.js", "./src/*.css"],
   "scripts": {
     "dev": "node test/serve.js",
     "stamp": "node test/stamp.js",

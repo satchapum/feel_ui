@@ -199,12 +199,12 @@ describe('feel ui', { concurrency: 4 }, () => {
   });
 
   ui('แผ่นโค้ด: เปิด ปิด และลิงก์ไปหลักการ', async page => {
-    await page.click('#c-menu .cap');
+    await page.click('#c-menu .getcode');
     await text(page.locator('#scode'), '<feel-menu>'); // hashchange มาหลังคลิกเล็กน้อย
     await page.waitForTimeout(500);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('#sheet').open && location.hash === '#components');
-    await page.click('#c-menu .cap');
+    await page.click('#c-menu .getcode');
     await page.click('#sfrom a');
     await text(page.locator('#pname'), 'Origin-aware');
     assert.equal(await page.locator('#sheet').evaluate(d => d.open), false);
@@ -425,7 +425,7 @@ describe('feel ui', { concurrency: 4 }, () => {
   });
 
   ui('โค้ดของทุกชิ้นก๊อปไปวางหน้าเปล่าแล้วใช้ได้ ทั้งสองภาษา', async (page, demo, errors) => {
-    const read = () => page.evaluate(async () => { const { COMPONENTS, sourceOf } = await import('/site/components.js'); return COMPONENTS.map(c => [c.id, sourceOf(c)]); });
+    const read = () => page.evaluate(async () => { const { COMPONENTS, sourceOf } = await import('/site/components.js'); const { controlsOf } = await import('/site/tune.js'); const far = k => ({ range: k.max, colour: '#ad4526', text: `It’s "new" 'x' <b>`, switch: !k.def, choice: k.list?.at(-1)[0] })[k.type]; return COMPONENTS.flatMap(c => [[c.id, sourceOf(c)], [`${c.id} ปรับแล้ว`, sourceOf(c, Object.fromEntries(controlsOf(c.id).map(k => [k.key, far(k)])))]]); });
     const en = await read();
     await page.click('#lang [value=th]');
     let code;
@@ -605,7 +605,7 @@ describe('feel ui', { concurrency: 4 }, () => {
     await page.reload();
     await page.waitForSelector('article');
     assert.deepEqual(await names(), nav);
-    await page.click('#c-tabs .cap');
+    await page.click('#c-tabs .getcode');
     await page.locator('#sfrom a').filter({ hasText: 'Move the way' }).click();
     await text(page.locator('#pname'), 'Move the way');
     assert.match(await page.innerText('#puse'), /Tabs/);
@@ -622,15 +622,101 @@ describe('feel ui', { concurrency: 4 }, () => {
     await page.reload();
     await page.waitForSelector('article');
     assert.equal((await names()).length, app.length);
-    await page.click('#c-switch .cap');
+    await page.click('#c-switch .getcode');
     await text(page.locator('#snative'), 'Android, Compose');
     await page.click('#sclose');
     await page.click('#for [value=web]');
     const web = await names();
     assert.ok(web.includes('c-pages') && !web.includes('c-swipe'));
-    await page.click('#c-pages .cap');
+    await page.click('#c-pages .getcode');
     await text(page.locator('#sname'), 'Pagination');
     assert.equal(await page.isVisible('#snative'), false);
+  });
+
+  ui('ปรับแต่ง: ทุกตัวปรับของทุกชิ้นเปลี่ยนเดโมและโค้ดจริง และคืนค่าเดิมได้', async page => {
+    const bad = await page.evaluate(async () => {
+      const load = p => import(new URL(p, location.href));
+      const { COMPONENTS, sourceOf } = await load('site/components.js'), { controlsOf } = await load('site/tune.js');
+      const bad = [], few = [];
+      for (const c of COMPONENTS) {
+        const card = document.getElementById(c.id), demo = card.querySelector('.demo'), controls = controlsOf(c.id), plain = sourceOf(c);
+        if (controls.length < 2) few.push(c.id);
+        card.querySelector('.adjust').click();
+        const box = card.querySelector('.tune'), sheet = document.querySelector('#sheet');
+        const code = async () => {
+          card.querySelector('.getcode').click();
+          while (!sheet.open) await new Promise(r => setTimeout(r, 2));
+          const text = document.querySelector('#scode').textContent, shut = new Promise(r => sheet.addEventListener('close', r, { once: true }));
+          sheet.close();
+          await shut;
+          return text;
+        };
+        // หนึ่งแถวต่อหนึ่งตัวปรับ เรียงตามลำดับ
+        for (const [i, k] of controls.entries()) {
+          const row = box.children[i], input = row.querySelector('input'), set = (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
+          const targets = () => k.css ? [...demo.querySelectorAll(k.on)].map(e => e.style.cssText).join() : demo.innerHTML;
+          const before = targets();
+          if (k.type === 'range') set(input, Number(input.value) === k.max ? k.min : k.max);
+          else if (k.type === 'text') set(input, 'It’s "new" <b>');
+          else if (k.type === 'switch') input.click();
+          else if (k.type === 'choice') row.querySelector(`button:not([value="${k.def}"])`).click();
+          else row.querySelectorAll('input')[1].click();
+          if (!k.opt && targets() === before) bad.push(`${c.id} ${k.key} demo`);
+          const now = await code();
+          if (now === plain) bad.push(`${c.id} ${k.key} code`);
+          box.querySelector('.reset').click();
+          if (await code() !== plain) bad.push(`${c.id} ${k.key} reset`);
+        }
+        card.querySelector('.adjust').click();
+      }
+      return { bad, few };
+    });
+    assert.deepEqual(bad, { bad: [], few: [] });
+  });
+
+  ui('ปรับแต่ง: ความเร็วมีผลกับแอนิเมชันจริง มุมโค้งและสีมีผลกับหน้าตา และสุ่มได้', async (page, demo) => {
+    const css = (q, k) => page.locator(q).first().evaluate((e, k) => getComputedStyle(e)[k], k);
+    await page.click('#c-button .adjust');
+    await page.locator('#c-button .tune [value="#ad4526"]').check();
+    assert.equal(await css('#c-button .demo .feel-btn:last-child', 'backgroundColor'), 'rgb(173, 69, 38)');
+    await page.locator('#c-button .tune input[type=range]').first().fill('0');
+    assert.equal(await css('#c-button .demo .feel-btn', 'borderRadius'), '0px');
+    await page.click('#c-stepper .adjust');
+    await page.locator('#c-stepper .tune input[type=range]').last().fill('0.25');
+    await demo('c-stepper').getByRole('button', { name: 'Increase' }).click();
+    assert.equal(await demo('c-stepper').locator('output').evaluate(e => e.getAnimations({ subtree: true })[0]?.playbackRate ?? e.parentNode.getAnimations({ subtree: true })[0]?.playbackRate), 0.25);
+    await page.click('#c-button .tune .row button >> nth=0');
+    assert.match(await demo('c-button').locator('.feel-btn').first().getAttribute('style'), /zoom/);
+    await page.click('#c-button .reset');
+    assert.equal(await demo('c-button').locator('.feel-btn').first().getAttribute('style'), null);
+  });
+
+  ui('ธีมของเว็บ: เปลี่ยนทั้งหน้า จำไว้ แชร์ลิงก์ได้ และอ่านออกทุกธีมทั้งสว่างและมืด', async page => {
+    const page$ = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+    const clear = await page$();
+    await page.locator('#looks [value=clay]').check({ force: true });
+    await page.waitForFunction(() => document.documentElement.dataset.look === 'clay' && !document.documentElement.classList.contains('feel-turning'));
+    assert.notEqual(await page$(), clear);
+    assert.match(page.url(), /look=clay/);
+    await page.goto(url);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.look), 'clay');
+    await page.click('#c-tabs .getcode');
+    await text(page.locator('#slook'), 'data-look="clay"');
+    await page.click('#sclose');
+    const weak = await page.evaluate(() => {
+      const root = document.documentElement, ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), probe = document.body.appendChild(document.createElement('i')), out = [];
+      const light = v => { probe.style.color = v; ctx.fillStyle = getComputedStyle(probe).color; ctx.fillRect(0, 0, 1, 1); const c = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722; };
+      const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+      for (const look of ['', 'moss', 'clay', 'dusk', 'bloom', 'ink']) for (const theme of ['light', 'dark']) {
+        root.dataset.look = look; root.dataset.theme = theme;
+        for (const [a, b] of [['text', 'page'], ['text', 'solid'], ['soft', 'page'], ['soft', 'solid'], ['accent', 'page'], ['accent', 'solid'], ['on-primary', 'primary'], ['danger-text', 'solid']]) {
+          const r = ratio(`var(--feel-${a})`, `var(--feel-${b})`);
+          if (r < 4.5) out.push(`${look || 'clear'} ${theme} ${a}/${b} ${r.toFixed(2)}`);
+        }
+      }
+      return out;
+    });
+    assert.deepEqual(weak, []);
   });
 
   ui('ลดการเคลื่อนไหว: ไม่มีการเลื่อน และ component ยังทำงาน', async (page, demo) => {

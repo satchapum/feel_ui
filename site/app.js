@@ -5,9 +5,10 @@ import { MORE_DEMOS } from './demos-more.js';
 import { PLATFORM_DEMOS } from './demos-platform.js';
 import { getLang, setLang, t, translate, word } from './i18n.js';
 import { madeFor, nativeOf } from './platforms.js';
+import { applyHtml, controlsOf, cssOf, drawPanel, optionsOf, shuffle } from './tune.js';
 import { GROUPS, platformOf, PRINCIPLES } from './principles.js';
 
-const $ = (q, e = document) => e.querySelector(q);
+const $ = (q, e = document) => e.querySelector(q), root = document.documentElement;
 const pick = pair => getLang() === 'th' ? pair[1] : pair[0];
 const el = (tag, text, attrs = {}) => { const e = document.createElement(tag); e.textContent = text; for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 const DEMOS = { ...SHARED, ...PLATFORM_DEMOS, ...MORE_DEMOS };
@@ -25,13 +26,44 @@ const wall = $('#wall');
 // toast ในเดโมต้องแปลด้วย เพราะโค้ดเขียนข้อความอังกฤษไว้
 const lib = { ...feel, toast: (m, o = {}) => feel.toast(word(m), { ...o, action: o.action && word(o.action) }) };
 let cards = [];
+const tuned = {}; // ค่าที่ผู้ชมปรับ แยกตาม id ของ component อยู่จนกว่าจะปิดหน้า
+/** วาดเดโมใหม่ตามค่าที่ปรับ ตรงกับโค้ดที่คัดลอกเสมอ */
+const drawDemo = (c, demo) => {
+  const controls = controlsOf(c.id), state = tuned[c.id] ??= {};
+  demo.innerHTML = applyHtml(translate(c.html), controls, state);
+  paint(demo, controls, state);
+  c.run?.({ ...lib, $: q => $(q, demo), opt: optionsOf(controls, state) });
+};
+/** ค่าที่เป็น CSS ใส่ทับได้เลย ไม่ต้องสร้างเดโมใหม่ */
+const paint = (demo, controls, state) => {
+  for (const [on, style] of cssOf(controls, state)) for (const e of demo.querySelectorAll(on)) for (const [k, v] of Object.entries(style)) e.style.setProperty(k, v);
+};
+const openPanel = (c, card) => {
+  const box = $('.tune', card), demo = $('.demo', card), controls = controlsOf(c.id);
+  const draw = () => drawPanel(box, c.id, controls, tuned[c.id], {
+    // มุมโค้งเริ่มจากค่าที่ธีมตั้งไว้
+    read: k => k.live ? Math.min(k.max, parseFloat(getComputedStyle(root).getPropertyValue('--feel-pill')) || 0) : undefined,
+    onChange: (k, v) => { tuned[c.id][k.key] = v; mark(c, card); if (k.css) paint(demo, controls, tuned[c.id]); else drawDemo(c, demo); },
+    onReset: () => { tuned[c.id] = {}; again(); },
+    onShuffle: () => { tuned[c.id] = { ...tuned[c.id], ...shuffle(controls) }; again(); },
+  });
+  const again = () => { const at = document.activeElement?.classList.contains('reset') ? 0 : [...box.querySelectorAll('button')].indexOf(document.activeElement); mark(c, card); drawDemo(c, demo); draw(); if (at >= 0) $('.row button', box).focus({ preventScroll: true }); };
+  draw();
+};
+const mark = (c, card) => card.toggleAttribute('data-tuned', Object.keys(tuned[c.id]).length > 0);
+const togglePanel = (c, card, button) => {
+  const box = $('.tune', card), open = box.hidden;
+  button.setAttribute('aria-expanded', String(open));
+  if (open) { openPanel(c, card); box.hidden = false; if (!feel.reducedMotion()) box.animate({ height: ['0px', `${box.offsetHeight}px`], paddingBlock: ['0px', getComputedStyle(box).paddingBlock], opacity: [0, 1] }, { duration: 260, easing: feel.ease.out }); } else box.hidden = true;
+};
 const drawWall = () => {
   cards = COMPONENTS.map(c => {
     const card = el('article', '', { id: c.id });
-    card.innerHTML = `<div class="demo">${translate(c.html)}</div><button class="cap" aria-haspopup="dialog"><span>${c.name}</span><span class="for">${sideName(madeFor(c.id))}</span><span>${t('Code', 'โค้ด')}</span></button>`;
-    const root = card.firstChild;
-    c.run?.({ ...lib, $: q => $(q, root) });
-    $('.cap', card).onclick = () => { location.hash = c.id; };
+    card.innerHTML = `<div class="demo"></div><div class="cap"><div><b>${c.name}</b><small class="for">${sideName(madeFor(c.id))}</small></div><button class="adjust" aria-expanded="false" aria-label="${t('Adjust', 'ปรับแต่ง')}: ${c.name}">${t('Adjust', 'ปรับแต่ง')}</button><button class="getcode" aria-haspopup="dialog" aria-label="${t('Code', 'โค้ด')}: ${c.name}">${t('Code', 'โค้ด')}</button></div><div class="tune" hidden></div>`;
+    drawDemo(c, card.firstChild);
+    mark(c, card);
+    $('.adjust', card).onclick = e => togglePanel(c, card, e.currentTarget);
+    $('.getcode', card).onclick = () => { location.hash = c.id; };
     return card;
   });
   arrange(true);
@@ -64,7 +96,10 @@ const openSheet = c => {
   $('#sside').textContent = sideName(madeFor(c.id));
   drawNative(c);
   $('#sdesc').textContent = pick(c.desc);
-  $('#scode').textContent = sourceOf(c);
+  $('#scode').textContent = sourceOf(c, tuned[c.id]);
+  const look = LOOKS.find(l => l[0] === getLook());
+  $('#slook').hidden = look[0] === 'clear';
+  $('#slook').replaceChildren(t(`You are viewing the ${look[1]} theme. To get the same look, load feel-ui/themes.css and write `, `ตอนนี้กำลังดูในธีม ${look[2]} ถ้าอยากได้หน้าตาเดียวกัน ให้โหลด feel-ui/themes.css แล้วเขียน `), el('code', `<html data-look="${look[0]}">`));
   $('#sapi').replaceChildren(...c.api.flatMap(([k, en, th]) => { const dt = el('dt', ''); dt.append(el('code', k)); return [dt, el('dd', t(en, th))]; }));
   $('#sfromh').textContent = t('Principles at work', 'หลักการที่ใช้');
   $('#sfrom').replaceChildren(...c.from.map(id => { const a = el('a', '', { href: `#${id}` }); a.append(el('b', byId[id].name), el('span', pick(byId[id].desc))); return a; }));
@@ -192,11 +227,35 @@ const drawPalette = () => {
   const groups = Object.fromEntries([...KINDS, ...GROUPS]);
   palette.items = [
     ...COMPONENTS.map(c => ({ value: c.id, label: c.name, group: t('Components', 'ชิ้นส่วน'), hint: pick(groups[c.kind]), words: `${c.tag} ${c.desc.join(' ')}` })),
+    ...LOOKS.map(([id, en, th]) => ({ value: `look:${id}`, label: t(`${en} theme`, `ธีม${th}`), group: t('Themes', 'ธีม'), words: `theme ธีม ${en} ${th}` })),
     ...PRINCIPLES.map(p => ({ value: p[0], label: p[2], group: t('Principles', 'หลักการ'), hint: pick(groups[p[1]]), words: `${p[3].join(' ')} ${p[4].join(' ')}` })),
   ];
 };
 $('#find').onclick = () => palette.show();
-palette.addEventListener('feel-select', e => { if (location.hash === `#${e.detail.value}`) route(); else location.hash = e.detail.value; });
+palette.addEventListener('feel-select', e => { if (e.detail.value.startsWith('look:')) setLook(e.detail.value.slice(5)); else if (location.hash === `#${e.detail.value}`) route(); else location.hash = e.detail.value; });
+
+// ---------- ธีมของทั้งเว็บ ----------
+const LOOKS = [['clear', 'Clear', 'ใส', '#126ad8'], ['moss', 'Moss', 'มอส', '#2f6b45'], ['clay', 'Clay', 'ดินเผา', '#ad4526'], ['dusk', 'Dusk', 'พลบค่ำ', '#5b4bc4'], ['bloom', 'Bloom', 'ดอกไม้', '#be2e60'], ['ink', 'Ink', 'หมึก', 'light-dark(#111, #f5f5f5)']];
+const getLook = () => root.dataset.look ?? 'clear';
+const setLook = (id, from) => {
+  if (id === getLook()) return;
+  feel.switchTheme(() => {
+    if (id === 'clear') delete root.dataset.look; else root.dataset.look = id;
+    const input = $(`#looks [value=${id}]`);
+    input.checked = true;
+    remember('look', id === 'clear' ? 'all' : id);
+    try { localStorage.setItem('feel-look', id); } catch { /* ไม่จำก็ยังใช้ได้ */ }
+    // แผงที่เปิดอยู่ต้องแสดงค่ามุมโค้งของธีมใหม่
+    COMPONENTS.forEach((c, i) => { if (!$('.tune', cards[i]).hidden) openPanel(c, cards[i]); });
+  }, { from });
+};
+const drawLooks = () => $('#looks').replaceChildren(el('b', t('Theme', 'ธีม')), ...LOOKS.map(([id, en, th, dot]) => {
+  const chip = el('label', '', { class: 'feel-chip' }), radio = el('input', '', { type: 'radio', name: 'look', value: id });
+  radio.checked = id === getLook();
+  radio.onchange = () => setLook(id, chip);
+  chip.append(radio, el('i', '', { style: `background:${dot}` }), t(en, th));
+  return chip;
+}));
 
 // ---------- ภาษาและเส้นทาง ----------
 const label = (q, text) => $(q).setAttribute('aria-label', text);
@@ -205,7 +264,7 @@ const draw = () => {
   $('#h1').textContent = t('Small parts, made with care', 'ชิ้นส่วนเล็ก ๆ ที่ใส่ใจ');
   $('#lead').textContent = t(`${n[0]} components and the ${n[1]} principles behind them. Everything here works, so try it, then take the code.`, `${n[0]} component และ ${n[1]} หลักการเบื้องหลัง ทุกชิ้นลองกดได้จริง แล้วหยิบโค้ดไปใช้ได้เลย`);
   $('#skip').textContent = t('Skip to content', 'ข้ามไปที่เนื้อหา');
-  label('#find', t('Search everything', 'ค้นหาทั้งเว็บ')); $('#find').title = 'Ctrl K, ⌘ K'; label('#kinds', t('Kind', 'หมวด')); label('.tools .feel-search__clear', t('Clear', 'ล้าง')); label('body > feel-top button', t('Back to top', 'กลับขึ้นบน'));
+  label('#find', t('Search everything', 'ค้นหาทั้งเว็บ')); $('#find').title = 'Ctrl K, ⌘ K'; label('#kinds', t('Kind', 'หมวด')); label('#looks', t('Theme', 'ธีม')); label('.tools .feel-search__clear', t('Clear', 'ล้าง')); label('body > feel-top button', t('Back to top', 'กลับขึ้นบน'));
   palette.setAttribute('placeholder', t('Search components and principles', 'ค้นหา component และหลักการ'));
   $('#q').placeholder = t('Search', 'ค้นหา'); label('#q', t('Search components and principles', 'ค้นหา component และหลักการ'));
   const [a, b] = $('#nav').children; a.textContent = t('Components', 'ชิ้นส่วน'); b.textContent = t('Principles', 'หลักการ');
@@ -220,7 +279,7 @@ const draw = () => {
   $('#scopy').textContent = t('Copy code', 'คัดลอกโค้ด');
   $('#foot').textContent = t('Names, prices and data in the demos are made up.', 'ชื่อ ราคา และข้อมูลในเดโมเป็นตัวอย่างสมมติ');
   $('#lang').value = getLang();
-  drawIndex(); drawKinds(); drawPalette(); drawWall(); filter();
+  drawLooks(); drawIndex(); drawKinds(); drawPalette(); drawWall(); filter();
 };
 $('#lang').addEventListener('feel-change', e => { setLang(e.detail.value); draw(); show(now, false); });
 

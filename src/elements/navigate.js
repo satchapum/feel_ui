@@ -1,12 +1,12 @@
 import { Base, define, emit, ICON, make, say, svg, uid } from '../base.js';
-import { draw, ease, reducedMotion } from '../motion.js';
+import { draw, ease, play, reducedMotion } from '../motion.js';
 
-const enter = (el, by) => el.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : `translateX(${by * 18}px)`, 'none'] }, { duration: 260, easing: ease.out });
+const enter = (el, by) => play(el, { opacity: [0, 1], transform: [reducedMotion() ? 'none' : `translateX(${by * 18}px)`, 'none'] }, { duration: 260, easing: ease.out });
 /** กล่องยืดหรือหดไปหาความสูงใหม่หลังจาก change() */
 const resize = (el, change) => {
   const from = el.offsetHeight;
   change();
-  if (!reducedMotion() && el.offsetHeight !== from) el.animate({ height: [`${from}px`, `${el.offsetHeight}px`] }, { duration: 260, easing: ease.out });
+  if (!reducedMotion() && el.offsetHeight !== from) play(el, { height: [`${from}px`, `${el.offsetHeight}px`] }, { duration: 260, easing: ease.out });
 };
 
 /** แท็บ: ปุ่มคู่กับ section ตามลำดับ <feel-tabs aria-label="รายละเอียด"><button>A</button><button>B</button><section>…</section><section>…</section></feel-tabs> */

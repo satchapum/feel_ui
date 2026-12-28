@@ -1,11 +1,11 @@
 import { Base, define, emit, ICON, make, say, svg, uid } from '../base.js';
-import { damp, ease, flip, pop, reducedMotion } from '../motion.js';
+import { damp, ease, flip, play, pop, reducedMotion } from '../motion.js';
 
 /** พับหายไปทั้งความสูง แล้วของข้างล่างเลื่อนขึ้นมาแทน */
 const collapse = async el => {
   el.inert = true;
   el.style.overflow = 'clip';
-  await el.animate(
+  await play(el,
     { height: [`${el.offsetHeight}px`, '0px'], opacity: [1, 0], marginBlock: [getComputedStyle(el).marginBlock, '0px'], paddingBlock: [getComputedStyle(el).paddingBlock, '0px'] },
     { duration: reducedMotion() ? 0 : 240, easing: ease.out, fill: 'forwards' }).finished.catch(() => {});
 };
@@ -38,7 +38,7 @@ export class FeelAlert extends Base {
     this.hidden = this.inert = false;
     this.style.overflow = '';
     for (const a of this.getAnimations()) a.cancel();
-    this.animate({ opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(-8px)', 'none'] }, { duration: 260, easing: ease.out });
+    play(this, { opacity: [0, 1], transform: [reducedMotion() ? 'none' : 'translateY(-8px)', 'none'] }, { duration: 260, easing: ease.out });
     pop(this.firstChild, { delay: 80 });
   }
 }
@@ -193,7 +193,7 @@ export class FeelMore extends Base {
     if (reducedMotion()) return;
     // ตอนย่อ เปิดข้อความเต็มไว้จนพับเสร็จ ไม่ให้บรรทัดหายไปก่อน
     p.classList.add('feel-more__moving');
-    p.animate({ height: [`${from}px`, `${to}px`] }, { duration: 300, easing: ease.out }).finished.catch(() => {}).then(() => p.classList.remove('feel-more__moving'));
+    play(p, { height: [`${from}px`, `${to}px`] }, { duration: 300, easing: ease.out }).finished.catch(() => {}).then(() => p.classList.remove('feel-more__moving'));
   }
 }
 define('feel-more', FeelMore);
@@ -218,8 +218,8 @@ export class FeelAdd extends Base {
     if (from.hidden) return;
     const was = from.offsetWidth;
     from.hidden = true; to.hidden = false;
-    if (!reducedMotion()) to.animate({ width: [`${was}px`, `${to.offsetWidth}px`] }, { duration: 280, easing: ease.out });
-    to.animate({ opacity: [0.3, 1] }, 200);
+    if (!reducedMotion()) play(to, { width: [`${was}px`, `${to.offsetWidth}px`] }, { duration: 280, easing: ease.out });
+    play(to, { opacity: [0.3, 1] }, 200);
   }
 }
 define('feel-add', FeelAdd);
